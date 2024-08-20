@@ -2,7 +2,6 @@ import { defineConfig, loadEnv, PluginOption } from 'vite'
 import vue from '@vitejs/plugin-vue'
 import { resolve } from 'path'
 import viteCompression from 'vite-plugin-compression'
-import importToCDN, { autoComplete } from 'vite-plugin-cdn-import'
 import Components from 'unplugin-vue-components/vite'
 import { AntDesignVueResolver } from 'unplugin-vue-components/resolvers'
 import { visualizer } from 'rollup-plugin-visualizer'
@@ -39,42 +38,6 @@ export default defineConfig(({ mode, command }) => {
                 threshold: 10240,
                 algorithm: 'gzip',
                 ext: '.gz'
-            }),
-            // usePluginImport({
-            //     libraryName: 'ant-design-vue',
-            //     libraryDirectory: 'es',
-            //     style: true
-            // }),
-            importToCDN({
-                // prodUrl: '//unpkg.zhimg.com/{name}@{version}/{path}',
-                modules: [
-                    // autoComplete('vue'),
-                    // {
-                    //     name: 'vue-demi', // 安装vue-demi并导入 因为pinia中有用vue依赖中的vue-demi
-                    //     var: 'VueDemi',
-                    //     path: 'lib/index.iife.min.js'
-                    // },
-                    // autoComplete('axios'),
-                    // // {
-                    // //     name: 'ant-design-vue',
-                    // //     var: 'antd',
-                    // //     path: 'dist/antd.min.js',
-                    // //     css: 'dist/reset.min.css'
-                    // // },
-                    // {
-                    //     name: 'vue-router',
-                    //     var: 'VueRouter',
-                    //     path: 'dist/vue-router.global.min.js'
-                    // },
-                    // {
-                    //     name: 'dayjs',
-                    //     var: 'dayjs',
-                    //     path: [
-                    //         'https://cdn.jsdelivr.net/npm/dayjs@1.11.10/dayjs.min.js',
-                    //         'https://cdn.jsdelivr.net/npm/dayjs@1.11.10/locale/zh-cn.min.js'
-                    //     ]
-                    // }
-                ]
             })
         ])
     }
@@ -111,13 +74,10 @@ export default defineConfig(({ mode, command }) => {
                 ]
             }
         },
-        optimizeDeps: {
-            include: ['ant-design-vue/es/locale/zh_CN', 'ant-design-vue/es/locale/en_US']
-        },
         // 开发服务器配置
         server: {
             host: '0.0.0.0',
-            port: 9527,
+            port: 9528,
             // 请求代理
             proxy: {
                 '/rest': {

@@ -24,7 +24,10 @@
                         :content="background.title"
                         :link="background.titleLink"
                     />
-                    <p class="museumCardCredits backgroundGallery">{{ background.description }}</p>
+                    <p class="museumCardCredits backgroundGallery">
+                        {{ background.description }}
+                        <SoundOutlined @click="getDescriptionAudio(background.description)" />
+                    </p>
                 </div>
                 <CopyrightUrl
                     class="copyrightContainer"
@@ -45,9 +48,8 @@ import { useBackgroundStore, Wallpaper } from '@/store/modules/BackgroundStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import FloatButtonGroup from '@/views/home/component/FloatButtonGroup.vue'
 import { storeToRefs } from 'pinia'
-import { ExportOutlined } from '@ant-design/icons-vue'
+import { SoundOutlined } from '@ant-design/icons-vue'
 import dayjs from 'dayjs'
-import { loginPath } from '@/config'
 import CopyrightUrl from '@/components/common/CopyrightUrl.vue'
 import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
 
@@ -58,6 +60,15 @@ const { background, isVideoPlay, backgroundExpire } = storeToRefs(backgroundStor
 const { isShowMainLayout } = storeToRefs(mainLayoutStore)
 
 const backgroundVideoRef = ref<HTMLVideoElement | null>(null)
+
+const getDescriptionAudio = (description: string) => {
+    if (!description) return
+
+    const audio = new Audio(
+        `https://dds.dui.ai/runtime/v1/synthesize?voiceId=qiumum_0gushi&text=${description}&speed=1&volume=50&audioType=wav`
+    )
+    audio.play()
+}
 
 // 监听背景视频播放状态
 watch(isVideoPlay, (newValue) => {
