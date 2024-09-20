@@ -1,15 +1,13 @@
 <script setup lang="ts">
 import { onMounted, ref, toRefs, reactive, watchEffect } from 'vue'
 import { LikeOutlined, DislikeOutlined, VideoCameraOutlined } from '@ant-design/icons-vue'
-import {
-    useBackgroundStore,
-    backgroundSourceList,
-    backgroundTypeList,
-    Wallpaper
-} from '@/store/modules/BackgroundStore'
+import type { SelectProps } from 'ant-design-vue'
+import { useBackgroundStore, backgroundTypeList, Wallpaper } from '@/store/modules/BackgroundStore'
+import { useDictStore } from '@/store/modules/DictStore'
 import { storeToRefs } from 'pinia'
 import PlaceholderImage from '@/components/common/PlaceholderImage.vue'
 import { getWallpaperPage, WallpaperPageRequest, WallpaperPageResponse } from '@/api/background'
+import { DictItem, getDictList } from '@/api/dict'
 import { debounce } from 'lodash'
 
 const props = defineProps<{
@@ -23,6 +21,8 @@ const backgroundStore = useBackgroundStore()
 const { background } = storeToRefs(backgroundStore)
 const selectedBackgroundIndex = ref(background.value.id)
 const selectedBackground = ref<Wallpaper>(null)
+
+const dictStore = useDictStore()
 
 if (background.value) {
     selectedBackground.value = background.value
@@ -38,12 +38,13 @@ const currentPageSize = ref<number>(14)
 const keyword = ref<string>('')
 const currentType = ref<number>(undefined)
 const currentSource = ref<number>(undefined)
+const backgroundSourceList = ref<SelectProps['options']>(null)
 
 const wallpaperPageRequest = reactive<WallpaperPageRequest>({
     page: currentPage.value,
     size: currentPageSize.value,
-    source: currentType.value,
-    type: currentSource.value,
+    source: currentSource.value,
+    type: currentType.value,
     title: keyword.value
 })
 
@@ -59,6 +60,10 @@ const onTypeChange = () => {
     currentPage.value = 1
 }
 
+const filterSourceOption = (input: string, option: any) => {
+    return option.label.toLowerCase().indexOf(input.toLowerCase()) >= 0
+}
+
 const onSourceChange = () => {
     currentPage.value = 1
 }
@@ -68,6 +73,29 @@ const initGallery = debounce(() => {
         Object.assign(backgroundPageData, res.data)
     })
 }, 300)
+
+const initWallpaperSourceList = () => {
+    const wallpaperSourceDict = dictStore.sysDictList.find(
+        (dict) => dict.dictCode === 'wallpaper_source'
+    )
+
+    if (wallpaperSourceDict) {
+        backgroundSourceList.value = wallpaperSourceDict.dictItems.map((item: DictItem) => ({
+            value: item.value,
+            label: item.name
+        }))
+    }
+}
+
+const getSysDictList = async () => {
+    if (dictStore.sysDictList.length === 0) {
+        const res = await getDictList({ dictCodes: ['wallpaper_source'] })
+        const dictList = res.data
+        dictStore.setSysDictList(dictList)
+    }
+
+    initWallpaperSourceList()
+}
 
 watchEffect(() => {
     Object.assign(wallpaperPageRequest, {
@@ -96,6 +124,7 @@ const getImageSrc = (wallpaper: Wallpaper) => {
 
 onMounted(() => {
     initGallery()
+    getSysDictList()
 })
 
 const selectImage = (index: number) => {
@@ -184,14 +213,15 @@ const handleImageLoad = (title: string) => {
                             >{{ item.tab }}</a-radio-button
                         >
                     </a-radio-group>
-                    <a-radio-group v-model:value="currentSource" @change="onSourceChange">
-                        <a-radio-button
-                            v-for="item in backgroundSourceList"
-                            :key="item.key"
-                            :value="item.key"
-                            >{{ item.tab }}</a-radio-button
-                        >
-                    </a-radio-group>
+                    <a-select
+                        v-model:value="currentSource"
+                        show-search
+                        placeholder="选择壁纸来源"
+                        style="width: 140px"
+                        :options="backgroundSourceList"
+                        :filter-option="filterSourceOption"
+                        @change="onSourceChange"
+                    ></a-select>
                     <a-button @click="reset">重置</a-button>
                 </a-space>
             </div>

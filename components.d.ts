@@ -20,6 +20,7 @@ declare module 'vue' {
     ASelect: typeof import('ant-design-vue/es')['Select']
     ASelectOption: typeof import('ant-design-vue/es')['SelectOption']
     ASpace: typeof import('ant-design-vue/es')['Space']
+    ASpin: typeof import('ant-design-vue/es')['Spin']
     ATypographyParagraph: typeof import('ant-design-vue/es')['TypographyParagraph']
     CopyrightUrl: typeof import('./src/components/common/CopyrightUrl.vue')['default']
     ExportOutUrl: typeof import('./src/components/common/ExportOutUrl.vue')['default']

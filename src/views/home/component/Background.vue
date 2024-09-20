@@ -1,21 +1,30 @@
 <template>
     <div class="background-container" v-if="background">
-        <img
-            v-if="background.type === 1"
-            :src="background.url"
-            alt="background"
-            @load="handleBackgroundLoaded"
-            referrerpolicy="no-referrer"
-        />
-        <video
-            ref="backgroundVideoRef"
-            v-else-if="background.type === 2"
-            :src="background.url"
-            :poster="background.poster"
-            autoplay
-            loop
-            muted
-        ></video>
+        <a-spin :spinning="spinning" size="large" :tip="`${background.title} 加载中...`">
+            <div class="media-wrapper">
+                <img
+                    class="background-image"
+                    v-if="background.type === 1"
+                    :src="background.url"
+                    :alt="background.title"
+                    @load="handleBackgroundLoaded"
+                    @error="handleImageError"
+                    referrerpolicy="no-referrer"
+                />
+                <video
+                    ref="backgroundVideoRef"
+                    v-else-if="background.type === 2"
+                    :src="background.url"
+                    :poster="background.poster"
+                    @loadedmetadata="handleBackgroundLoaded"
+                    autoplay
+                    loop
+                    muted
+                    class="background-video"
+                ></video>
+            </div>
+        </a-spin>
+
         <div class="museumCard" v-if="!isShowMainLayout">
             <div class="museumCardCreditsContainer">
                 <div class="museumCardTitleContainer">
@@ -26,7 +35,10 @@
                     />
                     <p class="museumCardCredits backgroundGallery">
                         {{ background.description }}
-                        <SoundOutlined @click="getDescriptionAudio(background.description)" />
+                        <SoundOutlined
+                            v-if="background.description"
+                            @click="getDescriptionAudio(background.description)"
+                        />
                     </p>
                 </div>
                 <CopyrightUrl
@@ -56,7 +68,7 @@ import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
 const backgroundStore = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
 
-const { background, isVideoPlay, backgroundExpire } = storeToRefs(backgroundStore)
+const { background, isVideoPlay, backgroundExpire, spinning } = storeToRefs(backgroundStore)
 const { isShowMainLayout } = storeToRefs(mainLayoutStore)
 
 const backgroundVideoRef = ref<HTMLVideoElement | null>(null)
@@ -135,7 +147,11 @@ onMounted(() => {
 })
 
 const handleBackgroundLoaded = () => {
-    console.log('background loaded')
+    spinning.value = false
+}
+
+const handleImageError = () => {
+    spinning.value = false
 }
 </script>
 
@@ -147,76 +163,88 @@ const handleBackgroundLoaded = () => {
     width: 100%;
     height: 100%;
     overflow: hidden;
-}
 
-.background-container img,
-.background-container video {
-    object-fit: cover;
-    width: 100%;
-    height: 100%;
-}
+    :deep(.ant-spin) {
+        min-height: 100vh;
+    }
 
-.museumCard {
-    color: rgb(255, 255, 255);
-    opacity: 1;
-    position: absolute;
-    transition: opacity 0.2s ease 0s;
-    z-index: 100;
-    left: initial;
-    right: 12px;
-    bottom: 7px;
+    .media-wrapper {
+        position: relative;
+        min-height: 100vh;
 
-    .museumCardCreditsContainer {
-        background: rgba(0, 0, 0, 0.77);
-        border-bottom: 1px solid transparent;
-        border-radius: 4px;
-        font-family: inherit;
-        font-size: 12px;
-        font-weight: 400;
-        margin-bottom: 10px;
-        max-width: 384px;
-        padding: 8px 4px;
+        .background-image,
+        .background-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            object-fit: cover;
+            width: 100%;
+            height: 100%;
+        }
+    }
 
-        .museumCardTitleContainer {
-            padding: 0px 12px;
+    .museumCard {
+        color: rgb(255, 255, 255);
+        opacity: 1;
+        position: absolute;
+        transition: opacity 0.2s ease 0s;
+        z-index: 100;
+        left: initial;
+        right: 12px;
+        bottom: 7px;
 
-            .museumCardTitle {
-                display: inline-block;
-                width: 362px;
-                color: rgb(255, 255, 255);
-                font-family: inherit;
-                font-size: 20px;
-                font-weight: 400;
-                line-height: 24px;
-                margin: 4px 0;
-                text-decoration: none;
+        .museumCardCreditsContainer {
+            background: rgba(0, 0, 0, 0.77);
+            border-bottom: 1px solid transparent;
+            border-radius: 4px;
+            font-family: inherit;
+            font-size: 12px;
+            font-weight: 400;
+            margin-bottom: 10px;
+            max-width: 384px;
+            padding: 8px 4px;
+
+            .museumCardTitleContainer {
+                padding: 0px 12px;
+
+                .museumCardTitle {
+                    display: inline-block;
+                    width: 362px;
+                    color: rgb(255, 255, 255);
+                    font-family: inherit;
+                    font-size: 20px;
+                    font-weight: 400;
+                    line-height: 24px;
+                    margin: 4px 0;
+                    text-decoration: none;
+                }
+
+                .museumCardCredits {
+                    color: rgba(255, 255, 255, 0.54);
+                    font-size: 13px;
+                    margin: 10px 0 12px !important;
+                }
             }
 
-            .museumCardCredits {
+            .copyrightContainer {
                 color: rgba(255, 255, 255, 0.54);
-                font-size: 13px;
-                margin: 10px 0 12px !important;
+                padding-left: 12px;
+                padding-bottom: 10px;
             }
         }
 
-        .copyrightContainer {
-            color: rgba(255, 255, 255, 0.54);
-            padding-left: 12px;
-            padding-bottom: 10px;
+        button {
+            color: white;
+            width: auto;
         }
-    }
+        button:hover {
+            color: white;
+            background: rgba(240, 240, 240, 0.2);
+        }
 
-    button {
-        color: white;
-        width: auto;
-    }
-    button:hover {
-        color: white;
-        background: rgba(240, 240, 240, 0.2);
-    }
-
-    a .anticon {
-        margin-left: 2px;
+        a .anticon {
+            margin-left: 2px;
+        }
     }
 }
 </style>

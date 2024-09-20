@@ -11,11 +11,10 @@ import Axios, { AxiosResponse, AxiosRequestConfig } from 'axios'
 import { message } from 'ant-design-vue'
 
 // 接口返回统一格式
-type responseType = {
+export interface ApiResponse<T> {
     code: number
-    success: boolean
-    msg: string
-    result: any
+    message: string
+    data: T
 }
 
 const axios = Axios.create({

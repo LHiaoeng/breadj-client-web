@@ -5,17 +5,6 @@ export interface BackgroundSourceType {
     tab: string
 }
 
-export const backgroundSourceList: BackgroundSourceType[] = [
-    {
-        key: 2,
-        tab: '必应'
-    },
-    {
-        key: 1,
-        tab: '英雄联盟'
-    }
-]
-
 export interface BackgroundTypeType {
     key: number
     tab: string
@@ -52,13 +41,15 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
     state: () => ({
         isVideoPlay: false,
         background: {} as Wallpaper,
-        backgroundExpire: 0 // 过期时间。-1:不过期
+        backgroundExpire: 0, // 过期时间。-1:不过期
+        spinning: false
     }),
     actions: {
         setVideoPlay(isVideoPlay: boolean) {
             this.isVideoPlay = isVideoPlay
         },
         setBackground(background: Wallpaper) {
+            this.spinning = true
             this.background = background
         },
         setBackgroundExpire(expire: number) {

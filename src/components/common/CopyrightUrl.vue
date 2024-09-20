@@ -12,7 +12,7 @@ const props = defineProps<Props>()
 const isValidLink = computed(() => {
     const link = props.copyrightLink
     // 判断link是否为空和是否是链接
-    return link && link.startsWith('http')
+    return link && (link.startsWith('http') || link.startsWith('//'))
 })
 </script>
 
