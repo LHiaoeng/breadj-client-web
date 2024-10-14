@@ -82,6 +82,7 @@ export default defineConfig(({ mode, command }) => {
             proxy: {
                 '/rest': {
                     target: 'http://localhost:8080',
+                    // target: 'https://breadj.com',
                     changeOrigin: true
                     // rewrite: (path) => path.replace(/^\/api/, '')
                 }

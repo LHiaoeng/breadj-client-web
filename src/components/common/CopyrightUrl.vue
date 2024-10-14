@@ -22,6 +22,9 @@ const isValidLink = computed(() => {
             <a v-if="isValidLink" :href="copyrightLink" target="_blank">
                 {{ copyright }} <ExportOutlined />
             </a>
+            <template v-else>
+                {{ copyright }}
+            </template>
         </template>
         <template v-else>
             <a v-if="isValidLink" :href="copyrightLink" target="_blank">
