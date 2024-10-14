@@ -205,7 +205,12 @@ const onTabChange = (value: number, type: string) => {
     }
 
     :deep(.ant-input-group-addon) {
+        opacity: 0.2;
         background: white;
+    }
+
+    :deep(.ant-input-affix-wrapper) {
+        opacity: 0.2;
     }
 }
 

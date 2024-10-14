@@ -173,10 +173,10 @@ onMounted(() => {})
 
 .hideComponent {
     display: none;
+}
 
-    .backgroundGalleryHeading {
-        font-weight: 600;
-        font-size: 24px;
-    }
+.backgroundGalleryHeading {
+    font-weight: 600;
+    font-size: 24px;
 }
 </style>
