@@ -122,6 +122,11 @@ const onKeywordChange = () => {
 
 const getImageSrc = (wallpaper: Wallpaper) => {
     if (!wallpaper) return ''
+
+    if (wallpaper.source === 15) {
+        return `//wsrv.nl/?url=${wallpaper.url}&w=320&h=180`
+    }
+
     return wallpaper.poster && wallpaper.poster.trim() !== '' ? wallpaper.poster : wallpaper.url
 }
 
