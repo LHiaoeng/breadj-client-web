@@ -1,12 +1,22 @@
 <script setup lang="ts">
 import { onMounted, ref, toRefs, reactive, watchEffect } from 'vue'
-import { LikeOutlined, DislikeOutlined, VideoCameraOutlined } from '@ant-design/icons-vue'
+import {
+    LikeOutlined,
+    DislikeOutlined,
+    VideoCameraOutlined,
+    ReloadOutlined
+} from '@ant-design/icons-vue'
 import type { SelectProps } from 'ant-design-vue'
 import { useBackgroundStore, backgroundTypeList, Wallpaper } from '@/store/modules/BackgroundStore'
 import { useDictStore } from '@/store/modules/DictStore'
 import { storeToRefs } from 'pinia'
 import PlaceholderImage from '@/components/common/PlaceholderImage.vue'
-import { getWallpaperPage, WallpaperPageRequest, WallpaperPageResponse } from '@/api/background'
+import {
+    getWallpaperPage,
+    WallpaperPageRequest,
+    WallpaperPageResponse,
+    incrementUsage
+} from '@/api/background'
 import { DictItem, getDictList } from '@/api/dict'
 import { debounce } from 'lodash'
 
@@ -29,7 +39,17 @@ if (background.value) {
 }
 
 const setBackground = () => {
+    if (
+        selectedBackground.value &&
+        background.value &&
+        selectedBackground.value.url === background.value.url
+    ) {
+        return
+    }
+
     backgroundStore.setBackground(selectedBackground.value)
+
+    incrementUsage(selectedBackground.value.id)
 }
 
 const pageSizeOptions = ref<string[]>(['14', '21', '28', '42', '56'])
@@ -48,14 +68,6 @@ const wallpaperPageRequest = reactive<WallpaperPageRequest>({
     type: currentType.value,
     title: keyword.value
 })
-
-const reset = () => {
-    currentPage.value = 1
-    currentType.value = undefined
-    currentSource.value = undefined
-    keyword.value = ''
-    wallpaperPageRequest.title = ''
-}
 
 const onTypeChange = () => {
     currentPage.value = 1
@@ -76,6 +88,19 @@ const initGallery = debounce(() => {
         Object.assign(backgroundPageData, res.data)
     })
 }, 300)
+
+const reset = () => {
+    currentPage.value = 1
+    currentType.value = undefined
+    currentSource.value = undefined
+    keyword.value = ''
+    wallpaperPageRequest.title = ''
+}
+
+const reload = () => {
+    currentPage.value = 1
+    initGallery()
+}
 
 const initWallpaperSourceList = () => {
     const wallpaperSourceDict = dictStore.sysDictList.find(
@@ -233,6 +258,7 @@ const handleImageLoad = (title: string) => {
                         @change="onSourceChange"
                     ></a-select>
                     <a-button @click="reset">重置</a-button>
+                    <a-button @click="reload"><ReloadOutlined /></a-button>
                 </a-space>
             </div>
         </a-flex>

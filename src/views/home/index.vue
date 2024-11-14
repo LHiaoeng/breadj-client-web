@@ -1,14 +1,18 @@
 <script setup lang="ts">
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
+import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { storeToRefs } from 'pinia'
 import FloatButtonGroup from '@/views/home/component/FloatButtonGroup.vue'
 import Background from '@/views/home/component/Background.vue'
 import Header from '@/views/home/component/Header.vue'
 import Content from '@/views/home/component/Content.vue'
 import Footer from '@/views/home/component/Footer.vue'
+import BackgroundGallery from '@/views/home/component/BackgroundGallery.vue'
 
 const store = useMainLayoutStore()
 const { isShowMainLayout } = storeToRefs(store)
+const backgroundStore = useBackgroundStore()
+const { backgroundModalOpen } = storeToRefs(backgroundStore)
 
 // 在页面加载完成后计算首屏时间
 window.addEventListener('load', () => {
@@ -21,9 +25,25 @@ window.addEventListener('load', () => {
         console.warn('无法获取首屏时间')
     }
 })
+
+const bgModalHandleCancel = () => {
+    backgroundModalOpen.value = false
+}
 </script>
 
 <template>
+    <a-modal
+        v-model:open="backgroundModalOpen"
+        :footer="null"
+        width="830px"
+        :destroyOnClose="false"
+        @cancel="bgModalHandleCancel"
+    >
+        <BackgroundGallery :modalOpen="backgroundModalOpen" />
+        <template #title>
+            <div class="backgroundGalleryHeading">自定义背景</div>
+        </template>
+    </a-modal>
     <Background />
     <a-flex class="mainLayout" vertical v-show="isShowMainLayout">
         <div class="overlayGradient"></div>

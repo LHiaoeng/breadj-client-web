@@ -89,5 +89,9 @@ export default {
 
     /** post请求 */
     post: (url: string, data?: any, config?: AxiosRequestConfig<any>) =>
-        axios.post<any, any, any>(url, { data, ...config })
+        axios.post<any, any, any>(url, { data, ...config }),
+
+    /** patch请求 */
+    patch: (url: string, data?: any, config?: AxiosRequestConfig<any>) =>
+        axios.patch<any, any, any>(url, { data, ...config })
 }

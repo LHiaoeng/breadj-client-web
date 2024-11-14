@@ -25,6 +25,7 @@ declare module 'vue' {
     ATypographyParagraph: typeof import('ant-design-vue/es')['TypographyParagraph']
     CopyrightUrl: typeof import('./src/components/common/CopyrightUrl.vue')['default']
     ExportOutUrl: typeof import('./src/components/common/ExportOutUrl.vue')['default']
+    Index: typeof import('./src/components/weiboHotList/Index.vue')['default']
     PlaceholderImage: typeof import('./src/components/common/PlaceholderImage.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']

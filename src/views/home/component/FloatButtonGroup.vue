@@ -14,7 +14,6 @@ import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { storeToRefs } from 'pinia'
 import { getRandomWallpaper } from '@/api/background'
-import BackgroundGallery from '@/views/home/component/BackgroundGallery.vue'
 
 defineProps<{
     vertical?: {
@@ -33,7 +32,7 @@ const btnSize = ref<SizeType | 'customize'>('small')
 
 const store = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
-const { isVideoPlay, background } = storeToRefs(store)
+const { isVideoPlay, background, backgroundModalOpen } = storeToRefs(store)
 const { isShowMainLayout } = storeToRefs(mainLayoutStore)
 
 const togglePlayPause = () => {
@@ -47,10 +46,8 @@ const toggleOverlay = () => {
 const getPlayPauseIcon = () => (isVideoPlay.value ? PauseCircleOutlined : PlayCircleOutlined)
 const getBackgroundShowIcon = () => (isShowMainLayout.value ? ArrowsAltOutlined : ShrinkOutlined)
 
-const open = ref<boolean>(false)
-
 const showModal = () => {
-    open.value = true
+    backgroundModalOpen.value = true
 }
 
 // 解析文件名和格式的函数
@@ -138,12 +135,6 @@ onMounted(() => {})
             /></a-button>
         </a-flex>
         <div class="hideComponent">
-            <a-modal v-model:open="open" :footer="null" width="830px" :destroyOnClose="false">
-                <BackgroundGallery :modalOpen="open" />
-                <template #title>
-                    <div class="backgroundGalleryHeading">自定义背景</div>
-                </template>
-            </a-modal>
             <a-image
                 :preview="{
                     visible,

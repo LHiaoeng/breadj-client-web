@@ -42,7 +42,8 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         isVideoPlay: false,
         background: {} as Wallpaper,
         backgroundExpire: 0, // 过期时间。-1:不过期
-        spinning: false
+        spinning: false,
+        backgroundModalOpen: false
     }),
     actions: {
         setVideoPlay(isVideoPlay: boolean) {

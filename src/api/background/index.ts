@@ -23,3 +23,7 @@ export async function getWallpaperPage(req: WallpaperPageRequest): Promise<any> 
 export async function getRandomWallpaper(req: WallpaperPageRequest): Promise<any> {
     return request.get('/wallpaper/getRandomWallpaper', req)
 }
+
+export async function incrementUsage(wallpaperId: number) {
+    return request.patch(`/wallpaper/incrementUsage/${wallpaperId}`)
+}
