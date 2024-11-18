@@ -2,6 +2,7 @@
 import { onUpdated, ref, onMounted, nextTick } from 'vue'
 import type { SizeType } from 'ant-design-vue/es/config-provider'
 import type { Dayjs } from 'dayjs'
+import Website from '@/views/home/component/Website.vue'
 
 const keyword = ref<string>('')
 const selectedEngine = ref<string>('baidu')
@@ -139,59 +140,10 @@ const onTabChange = (value: number, type: string) => {
                 </a-input-search>
             </div>
         </a-space>
-        <!--        <a-flex class="navAndContent" vertical>-->
-        <!--            <a-card-->
-        <!--                style="width: 100%"-->
-        <!--                :tab-list="tabListNoTitle"-->
-        <!--                :active-tab-key="key"-->
-        <!--                @tabChange="(key) => onTabChange(key, 'noTitleKey')"-->
-        <!--            >-->
-        <!--                <a-list-->
-        <!--                    v-show="key === 1"-->
-        <!--                    :loading="initLoading"-->
-        <!--                    item-layout="horizontal"-->
-        <!--                    :data-source="list"-->
-        <!--                >-->
-        <!--                    <template #loadMore>-->
-        <!--                        <div-->
-        <!--                            v-if="!initLoading && !loading"-->
-        <!--                            :style="{-->
-        <!--                                textAlign: 'center',-->
-        <!--                                marginTop: '12px',-->
-        <!--                                height: '32px',-->
-        <!--                                lineHeight: '32px'-->
-        <!--                            }"-->
-        <!--                        >-->
-        <!--                            <a-button @click="onLoadMore">加载更多</a-button>-->
-        <!--                        </div>-->
-        <!--                    </template>-->
-        <!--                    <template #renderItem="{ item }">-->
-        <!--                        <a-list-item>-->
-        <!--                            <template #actions>-->
-        <!--                                <a key="list-loadmore-edit">edit</a>-->
-        <!--                                <a key="list-loadmore-more">more</a>-->
-        <!--                            </template>-->
-        <!--                            <a-skeleton avatar :title="false" :loading="!!item.loading" active>-->
-        <!--                                <a-list-item-meta-->
-        <!--                                    description="Ant Design, a design language for background applications, is refined by Ant UED Team"-->
-        <!--                                >-->
-        <!--                                    <template #title>-->
-        <!--                                        <a target="_blank" href="https://www.antdv.com/">{{-->
-        <!--                                            item.name.last-->
-        <!--                                        }}</a>-->
-        <!--                                    </template>-->
-        <!--                                    <template #avatar>-->
-        <!--                                        <a-avatar :src="item.picture.large" />-->
-        <!--                                    </template>-->
-        <!--                                </a-list-item-meta>-->
-        <!--                                <div>content</div>-->
-        <!--                            </a-skeleton>-->
-        <!--                        </a-list-item>-->
-        <!--                    </template>-->
-        <!--                </a-list>-->
-        <!--                <p v-show="key === 2">生活随记</p>-->
-        <!--            </a-card>-->
-        <!--        </a-flex>-->
+
+        <a-flex class="navAndContent" vertical>
+            <Website />
+        </a-flex>
     </div>
 </template>
 
