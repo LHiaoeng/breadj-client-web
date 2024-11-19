@@ -64,12 +64,12 @@ const bgModalHandleCancel = () => {
         height: 100%;
         position: fixed;
         top: 0;
-        background-image: radial-gradient(rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.5) 100%),
-            radial-gradient(rgba(0, 0, 0, 0) 33%, rgba(0, 0, 0, 0.3) 166%);
-        transform: translateZ(0px);
-        backface-visibility: hidden;
-        perspective: 1000px;
-        transition: all 0.07s ease-out 0s;
+        //background-image: radial-gradient(rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.5) 100%),
+        //    radial-gradient(rgba(0, 0, 0, 0) 33%, rgba(0, 0, 0, 0.3) 166%);
+        //transform: translateZ(0px);
+        //backface-visibility: hidden;
+        //perspective: 1000px;
+        //transition: all 0.07s ease-out 0s;
     }
 
     .header {

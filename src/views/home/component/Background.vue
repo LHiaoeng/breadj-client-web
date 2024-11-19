@@ -1,7 +1,7 @@
 <template>
     <div class="background-container" v-if="background">
         <a-spin :spinning="spinning" size="large" :tip="`${background.title} 加载中...`">
-            <div class="media-wrapper">
+            <div class="media-wrapper backgroundMask" :style="{ opacity: backgroundMaskOpacity }">
                 <img
                     class="background-image"
                     v-if="background.type === 1"
@@ -24,7 +24,6 @@
                 ></video>
             </div>
         </a-spin>
-
         <div class="museumCard" v-if="!isShowMainLayout">
             <div class="museumCardCreditsContainer">
                 <div class="museumCardTitleContainer">
@@ -53,7 +52,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
 
 import { BingRequest, getBingWallpapers } from '@/api/background/bingService'
 import { useBackgroundStore, Wallpaper } from '@/store/modules/BackgroundStore'
@@ -110,7 +109,25 @@ const defaultBackground: Wallpaper = {
         '在远离大陆的蓝焰群岛边缘，坐落着独一无二的港城比尔吉沃特。海蛇猎人、码头帮派和走私偷运者从已知世界的四面八方来到这里安家落户。在这里，富可敌国或是家破人亡都只在转瞬之间。对于那些逃避审判、债务和迫害的人，这个城市能让他们重获新生，因为在比尔吉沃特的蜿蜒街路上，没人会在乎你的过去。话虽如此，每当拂晓之际，粗心大意之人都会漂在港湾中，钱袋空空，喉头见血......\n'
 }
 
+const backgroundMaskOpacity = ref(1)
+
+// 滚动事件处理
+const handleScroll = () => {
+    const scrollPosition = window.scrollY
+
+    // 透明度过渡：在 0-200px 范围内，透明度匀速过渡
+    if (scrollPosition <= 200) {
+        // 透明度从 1 渐变到 0.7
+        backgroundMaskOpacity.value = 1 - (scrollPosition / 200) * (1 - 0.7)
+    } else {
+        // 滚动位置大于等于 200px 时，透明度保持为 1
+        // backgroundMaskOpacity.value = 1
+    }
+}
+
 onMounted(() => {
+    window.addEventListener('scroll', handleScroll)
+
     const req: BingRequest = {
         format: 'js',
         idx: -1,
@@ -144,6 +161,11 @@ onMounted(() => {
             isVideoPlay.value = false
         })
     }
+})
+
+// 在组件卸载前移除滚动事件监听
+onBeforeUnmount(() => {
+    window.removeEventListener('scroll', handleScroll)
 })
 
 const handleBackgroundLoaded = () => {
@@ -181,6 +203,13 @@ const handleImageError = () => {
             width: 100%;
             height: 100%;
         }
+    }
+
+    .backgroundMask {
+        background: #555;
+        height: 100%;
+        width: 100%;
+        opacity: 1;
     }
 
     .museumCard {

@@ -2,6 +2,7 @@
 import { ref, reactive, h, onMounted } from 'vue'
 import type { CSSProperties } from 'vue'
 import type { AnchorProps } from 'ant-design-vue'
+import websiteData from '@/json/website.json'
 
 const targetOffset = ref<number | undefined>(undefined)
 onMounted(() => {
@@ -24,35 +25,7 @@ const handleClick: AnchorProps['onClick'] = (e, link) => {
                 <a-anchor
                     @click="handleClick"
                     :target-offset="targetOffset"
-                    :items="[
-                        {
-                            key: '1',
-                            href: '#div1',
-                            title: 'Basic demo'
-                        },
-                        {
-                            key: '2',
-                            href: '#div2',
-                            title: 'Static demo'
-                        },
-                        {
-                            key: '3',
-                            href: '#div3',
-                            title: 'API',
-                            children: [
-                                {
-                                    key: '4',
-                                    href: '#div4',
-                                    title: 'Anchor Props'
-                                },
-                                {
-                                    key: '5',
-                                    href: '#div5',
-                                    title: 'Link Props'
-                                }
-                            ]
-                        }
-                    ]"
+                    :items="websiteData"
                 ></a-anchor>
             </a-layout-sider>
             <a-layout

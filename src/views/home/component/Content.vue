@@ -65,49 +65,6 @@ onMounted(() => {
             list.value = res.results
         })
 })
-
-const onLoadMore = () => {
-    loading.value = true
-    list.value = data.value.concat(
-        [...new Array(count)].map(() => ({ loading: true, name: {}, picture: {} }))
-    )
-    fetch(fakeDataUrl)
-        .then((res) => res.json())
-        .then((res) => {
-            const newData = data.value.concat(res.results)
-            loading.value = false
-            data.value = newData
-            list.value = newData
-            nextTick(() => {
-                // Resetting window's offsetTop so as to display react-virtualized demo underfloor.
-                // In real scene, you can using public method of react-virtualized:
-                // https://stackoverflow.com/questions/46700726/how-to-use-public-method-updateposition-of-react-virtualized
-                window.dispatchEvent(new Event('resize'))
-            })
-        })
-}
-
-const tabListNoTitle = [
-    {
-        key: 1,
-        tab: '技术文章'
-    },
-    {
-        key: 2,
-        tab: '生活随记'
-    }
-]
-const key = ref(1)
-
-const onTabChange = (value: number, type: string) => {
-    key.value = value
-    // console.log(value, type)
-    // if (type === 'key') {
-    //     key.value = value
-    // } else if (type === 'noTitleKey') {
-    //     noTitleKey.value = value
-    // }
-}
 </script>
 
 <template>
