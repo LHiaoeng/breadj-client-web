@@ -1,127 +1,88 @@
 <script setup lang="ts">
-import { onUpdated, ref, onMounted, nextTick } from 'vue'
-import type { SizeType } from 'ant-design-vue/es/config-provider'
-import type { Dayjs } from 'dayjs'
 import Website from '@/views/home/component/Website.vue'
-
-const keyword = ref<string>('')
-const selectedEngine = ref<string>('baidu')
-const searchInputSize = ref<SizeType>('large')
-
-// 定义 ref 来引用输入框
-const searchInputRef = ref(null)
-
-// 在组件挂载完成后，自动聚焦输入框
-onMounted(() => {
-    searchInputRef.value.focus()
-})
-
-onUpdated(() => {
-    searchInputRef.value.focus()
-})
-
-interface Engine {
-    id: string
-    name: string
-    url: string
-}
-
-const engines: Array<Engine> = [
-    {
-        id: 'google',
-        name: '谷歌',
-        url: 'https://www.google.com/search?q='
-    },
-    { id: 'bing', name: '必应', url: 'https://www.bing.com/search?q=' },
-    { id: 'baidu', name: '百度', url: 'https://www.baidu.com/s?wd=' }
-]
-
-const onSearch = (searchValue: string, e: MouseEvent) => {
-    if (e.type === 'click' && e.target instanceof HTMLInputElement) {
-        return
-    }
-
-    const usrEngine = engines.find((engine) => engine.id === selectedEngine.value)
-
-    if (usrEngine) {
-        const url = `${usrEngine.url}${searchValue}`
-        window.open(url, '_blank') // 在新窗口打开搜索结果
-    }
-}
-
-const count = 1
-const fakeDataUrl = `https://randomuser.me/api/?results=${count}&inc=name,gender,email,nat,picture&noinfo`
-
-const initLoading = ref(true)
-const loading = ref(false)
-const data = ref([])
-const list = ref([])
-onMounted(() => {
-    fetch(fakeDataUrl)
-        .then((res) => res.json())
-        .then((res) => {
-            initLoading.value = false
-            data.value = res.results
-            list.value = res.results
-        })
-})
 </script>
 
 <template>
     <div>
-        <a-space direction="vertical" style="width: 100%">
-            <div class="searchBox">
-                <a-input-search
-                    style="width: 100%"
-                    v-model:value="keyword"
-                    enter-button
-                    @search="onSearch"
-                    :size="searchInputSize"
-                    allow-clear
-                    ref="searchInputRef"
-                >
-                    <template #addonBefore>
-                        <a-select
-                            v-model:value="selectedEngine"
-                            :size="searchInputSize"
-                            class="engine-select"
-                        >
-                            <a-select-option
-                                v-for="(engine, key) in engines"
-                                :key="key"
-                                :value="engine.id"
-                                >{{ engine.name }}</a-select-option
-                            >
-                        </a-select>
-                    </template>
-                </a-input-search>
-            </div>
-        </a-space>
+        <div class="hp_cont">
+            <!--            <div class="searchBox">-->
+            <!--                <a-input-search-->
+            <!--                    style="width: 100%"-->
+            <!--                    v-model:value="keyword"-->
+            <!--                    enter-button-->
+            <!--                    @search="onSearch"-->
+            <!--                    :size="searchInputSize"-->
+            <!--                    allow-clear-->
+            <!--                    ref="searchInputRef"-->
+            <!--                >-->
+            <!--                    <template #addonBefore>-->
+            <!--                        <a-select-->
+            <!--                            v-model:value="selectedEngine"-->
+            <!--                            :size="searchInputSize"-->
+            <!--                            class="engine-select"-->
+            <!--                        >-->
+            <!--                            <a-select-option-->
+            <!--                                v-for="(engine, key) in engines"-->
+            <!--                                :key="key"-->
+            <!--                                :value="engine.id"-->
+            <!--                                >{{ engine.name }}</a-select-option-->
+            <!--                            >-->
+            <!--                        </a-select>-->
+            <!--                    </template>-->
+            <!--                </a-input-search>-->
+            <!--            </div>-->
+        </div>
 
-        <a-flex class="navAndContent" vertical>
-            <Website />
-        </a-flex>
+        <div class="mainContainer">
+            <div class="scrollCont">
+                <div class="vs_cont">
+                    <div class="mc_caro">
+                        <div class="musCard">
+                            <template v-for="_i in 5" :key="_i">
+                                <a-button>Button</a-button>
+                            </template>
+                        </div>
+                    </div>
+                    <div class="vs">
+                        <Website />
+                        <Footer />
+                    </div>
+                </div>
+            </div>
+        </div>
     </div>
 </template>
 
 <style scoped lang="scss">
-.searchBox {
-    padding: 0 30%;
-    margin-top: 50px;
-
-    .engine-select {
-        width: 100px;
-    }
-
-    :deep(.ant-input-group-addon) {
-        opacity: 0.2;
-        background: white;
-    }
-
-    :deep(.ant-input-affix-wrapper) {
-        opacity: 0.2;
-    }
+.hp_cont {
+    width: 80%;
+    margin: auto;
+    position: relative;
 }
+
+//.searchBox {
+//    position: fixed;
+//    left: 0;
+//    right: 0;
+//    margin: auto;
+//    padding: 0 30%;
+//    max-width: none;
+//    top: 20%;
+//    height: 100%;
+//
+//    .engine-select {
+//        width: 100px;
+//    }
+//
+//    :deep(.ant-input-group-addon) {
+//        opacity: 0.2;
+//        background: white;
+//    }
+//
+//    :deep(.ant-input-affix-wrapper) {
+//        opacity: 0.2;
+//    }
+//}
 
 .navAndContent {
     padding: 0 20%;
@@ -129,5 +90,56 @@ onMounted(() => {
     position: relative;
     transition: background-color 0.4s ease-in-out 0s;
     --content-min-width: 750px;
+}
+
+.mainContainer {
+    display: block;
+    top: calc(5vh + 9.0625rem);
+    min-width: 768px;
+    overflow-y: visible;
+    width: 100%;
+    bottom: 0;
+    position: absolute;
+    z-index: 1;
+
+    .scrollCont {
+        outline: none;
+        width: 80%;
+        margin: 0 auto;
+        -ms-overflow-style: none;
+        overflow-x: visible;
+        overflow-y: visible;
+        bottom: 0;
+        position: relative;
+        top: calc(100vh - 410px);
+
+        .vs_cont {
+            transition: all 0.2s;
+            top: calc(100% - 2.9375rem);
+            position: relative;
+            width: 100%;
+            color: #111;
+
+            .mc_caro {
+                margin: auto;
+                text-align: right;
+                bottom: 0;
+                position: relative;
+
+                .musCard {
+                    text-align: left;
+                    right: 0;
+                    display: inline-block;
+                    margin-bottom: 0.5rem;
+                    position: relative;
+                    user-select: none;
+                }
+            }
+
+            .vs {
+                width: 100%;
+            }
+        }
+    }
 }
 </style>

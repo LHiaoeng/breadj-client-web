@@ -98,10 +98,10 @@ onMounted(() => {
 }
 
 .footer.dynamicFooter {
-    max-height: 0;
-    position: fixed;
-    bottom: 0;
-    transition: max-height 0.6s ease-in-out;
+    //max-height: 0;
+    //position: fixed;
+    //bottom: 0;
+    //transition: max-height 0.6s ease-in-out;
 }
 
 .footer.dynamicFooter.showFooter {
