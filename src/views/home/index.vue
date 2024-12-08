@@ -47,45 +47,46 @@ const bgModalHandleCancel = () => {
                 <div class="backgroundGalleryHeading">自定义背景</div>
             </template>
         </a-modal>
-        <Background />
-        <div class="mainLayout" v-show="isShowMainLayout">
-            <div class="overlayGradient"></div>
-            <div class="hp_top_cover_container">
-                <div class="hp_top_cover">
-                    <!--                <video-->
-                    <!--                    src="https://oss.breadj.com/lol/video/OmegaSquad/animated-teemo-omegasquad.webm"-->
-                    <!--                    autoplay-->
-                    <!--                    loop-->
-                    <!--                    muted-->
-                    <!--                    class="background-video"-->
-                    <!--                ></video>-->
-                    <div class="hp_top_cover_dim" style="opacity: 0.419287"></div>
+        <div class="hp_body">
+            <Background />
+            <div class="mainLayout" v-show="isShowMainLayout">
+                <!--            <div class="overlayGradient"></div>-->
+                <div class="hp_top_cover_container">
+                    <div class="hp_top_cover">
+                        <!--                <video-->
+                        <!--                    src="https://oss.breadj.com/lol/video/OmegaSquad/animated-teemo-omegasquad.webm"-->
+                        <!--                    autoplay-->
+                        <!--                    loop-->
+                        <!--                    muted-->
+                        <!--                    class="background-video"-->
+                        <!--                ></video>-->
+                        <!--                    <div class="hp_top_cover_dim" style="opacity: 0.419287"></div>-->
+                    </div>
                 </div>
-            </div>
-            <div class="hp_cont">
-                <!--                <Header class="header" />-->
-                <header class="header">
-                    <!--        <div class="hp_media_container_gradient"></div>-->
-                    <!--        <div class="shaders"><div class="bottom"></div></div>-->
-                    <!--        <div-->
-                    <!--            class="img_cont"-->
-                    <!--            style="-->
-                    <!--                background-image: url('https://www.bing.com/th?id=OHR.LionCubs_ZH-CN8538754038_1920x1080.webp&qlt=50');-->
-                    <!--                display: block;-->
-                    <!--            "-->
-                    <!--        >-->
-                    <!--            <div class="hp_top_cover_dim" style="opacity: 0" data-priority="2"></div>-->
-                    <!--        </div>-->
-                    <a-flex class="headerEnd">
-                        <a-button type="text" size="small"><SettingOutlined /></a-button>
-                    </a-flex>
-                </header>
-                <SearchBox class="searchBox" />
+                <div class="hp_cont">
+                    <!--                <Header class="header" />-->
+                    <header class="header">
+                        <!--        <div class="hp_media_container_gradient"></div>-->
+                        <!--        <div class="shaders"><div class="bottom"></div></div>-->
+                        <!--        <div-->
+                        <!--            class="img_cont"-->
+                        <!--            style="-->
+                        <!--                background-image: url('https://www.bing.com/th?id=OHR.LionCubs_ZH-CN8538754038_1920x1080.webp&qlt=50');-->
+                        <!--                display: block;-->
+                        <!--            "-->
+                        <!--        >-->
+                        <!--            <div class="hp_top_cover_dim" style="opacity: 0" data-priority="2"></div>-->
+                        <!--        </div>-->
+                        <a-flex class="headerEnd">
+                            <a-button type="text" size="small"><SettingOutlined /></a-button>
+                        </a-flex>
+                    </header>
+                    <SearchBox class="searchBox" />
+                </div>
 
-                <Content class="content" />
+                <FloatButtonGroup class="floatButtonGroup" :vertical="true" />
             </div>
-
-            <FloatButtonGroup class="floatButtonGroup" :vertical="true" />
+            <Content />
         </div>
     </div>
 </template>
@@ -93,8 +94,19 @@ const bgModalHandleCancel = () => {
 <style scoped lang="scss">
 .hp_app {
     height: 100%;
-    width: 100%;
-    position: relative;
+
+    .hp_body {
+        min-width: 768px;
+        min-height: 360px;
+        background-color: #555;
+
+        .hp_cont {
+            height: 100%;
+            width: 80%;
+            margin: auto;
+            position: relative;
+        }
+    }
 
     .searchBox {
     }
@@ -172,9 +184,17 @@ const bgModalHandleCancel = () => {
         }
 
         .content {
-            position: relative;
-            flex: 1;
+            //position: relative;
+            //flex: 1;
+            //width: 100%;
+
+            display: block;
+            top: calc(5vh + 9.0625rem);
+            min-width: 768px;
+            overflow: hidden;
             width: 100%;
+            bottom: 0;
+            position: absolute;
         }
 
         .floatButtonGroup {

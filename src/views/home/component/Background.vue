@@ -1,7 +1,7 @@
 <template>
-    <div class="background-container" v-if="background">
+    <div class="background-container" v-if="background" :style="{ opacity: backgroundMaskOpacity }">
         <a-spin :spinning="spinning" size="large" :tip="`${background.title} 加载中...`">
-            <div class="media-wrapper backgroundMask" :style="{ opacity: backgroundMaskOpacity }">
+            <div class="media-wrapper backgroundMask">
                 <img
                     class="background-image"
                     v-if="background.type === 1"
@@ -48,6 +48,11 @@
             </div>
             <FloatButtonGroup justify="flex-end" />
         </div>
+        <!--        <div class="shaders">-->
+        <!--            <div class="topLeft"></div>-->
+        <!--            <div class="topRight"></div>-->
+        <!--            <div class="bottom"></div>-->
+        <!--        </div>-->
     </div>
 </template>
 
@@ -67,7 +72,8 @@ import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
 const backgroundStore = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
 
-const { background, isVideoPlay, backgroundExpire, spinning } = storeToRefs(backgroundStore)
+const { background, isVideoPlay, backgroundExpire, spinning, backgroundMaskOpacity } =
+    storeToRefs(backgroundStore)
 const { isShowMainLayout } = storeToRefs(mainLayoutStore)
 
 const backgroundVideoRef = ref<HTMLVideoElement | null>(null)
@@ -109,25 +115,7 @@ const defaultBackground: Wallpaper = {
         '在远离大陆的蓝焰群岛边缘，坐落着独一无二的港城比尔吉沃特。海蛇猎人、码头帮派和走私偷运者从已知世界的四面八方来到这里安家落户。在这里，富可敌国或是家破人亡都只在转瞬之间。对于那些逃避审判、债务和迫害的人，这个城市能让他们重获新生，因为在比尔吉沃特的蜿蜒街路上，没人会在乎你的过去。话虽如此，每当拂晓之际，粗心大意之人都会漂在港湾中，钱袋空空，喉头见血......\n'
 }
 
-const backgroundMaskOpacity = ref(1)
-
-// 滚动事件处理
-const handleScroll = () => {
-    const scrollPosition = window.scrollY
-
-    // 透明度过渡：在 0-200px 范围内，透明度匀速过渡
-    if (scrollPosition <= 200) {
-        // 透明度从 1 渐变到 0.7
-        backgroundMaskOpacity.value = 1 - (scrollPosition / 200) * (1 - 0.7)
-    } else {
-        // 滚动位置大于等于 200px 时，透明度保持为 1
-        // backgroundMaskOpacity.value = 1
-    }
-}
-
 onMounted(() => {
-    window.addEventListener('scroll', handleScroll)
-
     const req: BingRequest = {
         format: 'js',
         idx: -1,
@@ -163,11 +151,6 @@ onMounted(() => {
     }
 })
 
-// 在组件卸载前移除滚动事件监听
-onBeforeUnmount(() => {
-    window.removeEventListener('scroll', handleScroll)
-})
-
 const handleBackgroundLoaded = () => {
     spinning.value = false
 }
@@ -179,11 +162,11 @@ const handleImageError = () => {
 
 <style scoped lang="scss">
 .background-container {
-    position: fixed;
-    top: 0;
-    left: 0;
     width: 100%;
-    height: 100%;
+    height: 100vh;
+    left: 0;
+    top: 0;
+    position: absolute;
     overflow: hidden;
 
     :deep(.ant-spin) {
@@ -273,6 +256,45 @@ const handleImageError = () => {
 
         a .anticon {
             margin-left: 2px;
+        }
+    }
+
+    .shaders {
+        position: fixed;
+        inset: 0; // 替代 left: 0; top: 0; height: 100vh; width: 100%;
+
+        // 提取公共样式
+        %shader-base {
+            position: absolute;
+            height: 28%;
+            width: 100%;
+        }
+
+        // 提取可重用的渐变颜色
+        $shadow-dark: rgba(0, 0, 0, 0.5);
+        $shadow-transparent: transparent;
+        $shadow-bottom: rgba(0, 0, 0, 0.6);
+
+        .topLeft {
+            @extend %shader-base;
+            left: 0;
+            background: linear-gradient(to bottom left, $shadow-dark -20%, $shadow-transparent 30%);
+        }
+
+        .topRight {
+            @extend %shader-base;
+            right: 0;
+            background: linear-gradient(
+                to bottom right,
+                $shadow-dark -20%,
+                $shadow-transparent 30%
+            );
+        }
+
+        .bottom {
+            @extend %shader-base;
+            bottom: 0;
+            background: linear-gradient(to bottom, $shadow-transparent 0%, $shadow-bottom 100%);
         }
     }
 }

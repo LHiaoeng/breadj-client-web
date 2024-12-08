@@ -18,4 +18,18 @@ const locale = ref<Locale>(zhCN)
     </a-config-provider>
 </template>
 
-<style lang="scss"></style>
+<style lang="scss">
+:root {
+    --bg-color: rgba(34, 34, 34, 0.9);
+}
+
+html,
+body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-color);
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+}
+</style>

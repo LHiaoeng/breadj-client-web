@@ -43,7 +43,8 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         background: {} as Wallpaper,
         backgroundExpire: 0, // 过期时间。-1:不过期
         spinning: false,
-        backgroundModalOpen: false
+        backgroundModalOpen: false,
+        backgroundMaskOpacity: 1
     }),
     actions: {
         setVideoPlay(isVideoPlay: boolean) {
@@ -55,7 +56,16 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         },
         setBackgroundExpire(expire: number) {
             this.backgroundExpire = expire
+        },
+        setBackgroundModalOpen(backgroundModalOpen: boolean) {
+            this.backgroundModalOpen = backgroundModalOpen
+        },
+        setBackgroundMaskOpacity(backgroundMaskOpacity: number) {
+            this.backgroundMaskOpacity = backgroundMaskOpacity
         }
     },
-    persist: true
+    persist: {
+        storage: localStorage,
+        paths: ['background', 'backgroundExpire']
+    }
 })

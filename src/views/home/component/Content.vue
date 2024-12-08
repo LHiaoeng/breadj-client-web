@@ -1,117 +1,109 @@
 <script setup lang="ts">
 import Website from '@/views/home/component/Website.vue'
+import Footer from '@/views/home/component/Footer.vue'
+
+import { useBackgroundStore } from '@/store/modules/BackgroundStore'
+import { storeToRefs } from 'pinia'
+import { onMounted, onUnmounted } from 'vue'
+
+const backgroundStore = useBackgroundStore()
+
+// const { backgroundMaskOpacity } = storeToRefs(backgroundStore)
+
+// // 滚动事件处理
+// const handleScroll = () => {
+//     const scrollPosition = window.scrollY
+//
+//     // 透明度过渡：在 0-200px 范围内，透明度匀速过渡
+//     if (scrollPosition <= 200) {
+//         // 透明度从 1 渐变到 0.7
+//         const backgroundMaskOpacity = 1 - (scrollPosition / 200) * (1 - 0.7)
+//         console.log(backgroundMaskOpacity)
+//         backgroundStore.setBackgroundMaskOpacity(backgroundMaskOpacity)
+//         // backgroundMaskOpacity.value = 1 - (scrollPosition / 200) * (1 - 0.7)
+//     } else {
+//         // 滚动位置大于等于 200px 时，透明度保持为 1
+//         // backgroundMaskOpacity.value = 1
+//     }
+// }
+
+// 滚动处理函数
+const handleScroll = (event) => {
+    // 获取滚动位置
+    const { scrollTop } = event.target
+    const { scrollHeight } = event.target
+    const { clientHeight } = event.target
+
+    console.log('当前滚动位置:', scrollTop)
+    console.log('内容总高度:', scrollHeight)
+    console.log('可视区域高度:', clientHeight)
+
+    // 判断是否滚动到底部
+    if (scrollHeight - scrollTop <= clientHeight + 1) {
+        console.log('已滚动到底部!')
+        // 这里可以触发加载更多数据等操作
+    }
+    const scrollPosition = scrollTop
+    console.log('滚动距离:', scrollPosition)
+    // 透明度过渡：在 0-200px 范围内，透明度匀速过渡
+    if (scrollPosition <= 200) {
+        // 透明度从 1 渐变到 0.7
+        const backgroundMaskOpacity = 1 - (scrollPosition / 200) * (1 - 0.7)
+        console.log('backgroundMaskOpacity', backgroundMaskOpacity)
+        backgroundStore.setBackgroundMaskOpacity(backgroundMaskOpacity)
+        // backgroundMaskOpacity.value = 1 - (scrollPosition / 200) * (1 - 0.7)
+    }
+}
+
+// onMounted(() => {
+//     console.log('document.body.scrollHeight', document.body.scrollHeight)
+//     window.addEventListener('scroll', handleScroll)
+// })
+//
+// onUnmounted(() => {
+//     window.removeEventListener('scroll', handleScroll)
+// })
 </script>
 
 <template>
-    <div>
-        <div class="hp_cont">
-            <!--            <div class="searchBox">-->
-            <!--                <a-input-search-->
-            <!--                    style="width: 100%"-->
-            <!--                    v-model:value="keyword"-->
-            <!--                    enter-button-->
-            <!--                    @search="onSearch"-->
-            <!--                    :size="searchInputSize"-->
-            <!--                    allow-clear-->
-            <!--                    ref="searchInputRef"-->
-            <!--                >-->
-            <!--                    <template #addonBefore>-->
-            <!--                        <a-select-->
-            <!--                            v-model:value="selectedEngine"-->
-            <!--                            :size="searchInputSize"-->
-            <!--                            class="engine-select"-->
-            <!--                        >-->
-            <!--                            <a-select-option-->
-            <!--                                v-for="(engine, key) in engines"-->
-            <!--                                :key="key"-->
-            <!--                                :value="engine.id"-->
-            <!--                                >{{ engine.name }}</a-select-option-->
-            <!--                            >-->
-            <!--                        </a-select>-->
-            <!--                    </template>-->
-            <!--                </a-input-search>-->
-            <!--            </div>-->
-        </div>
-
-        <div class="mainContainer">
-            <div class="scrollCont">
-                <div class="vs_cont">
-                    <div class="mc_caro">
-                        <div class="musCard">
-                            <template v-for="_i in 5" :key="_i">
-                                <a-button>Button</a-button>
-                            </template>
-                        </div>
-                    </div>
-                    <div class="vs">
-                        <Website />
-                        <Footer />
+    <div class="content">
+        <div class="scrollCont" @scroll="handleScroll">
+            <div class="vs_cont">
+                <div class="mc_caro">
+                    <div class="musCard">
+                        <template v-for="_i in 5" :key="_i">
+                            <a-button>Button</a-button>
+                        </template>
                     </div>
                 </div>
+                <div class="vs">
+                    <Website />
+                </div>
+                <Footer />
             </div>
         </div>
     </div>
 </template>
 
 <style scoped lang="scss">
-.hp_cont {
-    width: 80%;
-    margin: auto;
-    position: relative;
-}
-
-//.searchBox {
-//    position: fixed;
-//    left: 0;
-//    right: 0;
-//    margin: auto;
-//    padding: 0 30%;
-//    max-width: none;
-//    top: 20%;
-//    height: 100%;
-//
-//    .engine-select {
-//        width: 100px;
-//    }
-//
-//    :deep(.ant-input-group-addon) {
-//        opacity: 0.2;
-//        background: white;
-//    }
-//
-//    :deep(.ant-input-affix-wrapper) {
-//        opacity: 0.2;
-//    }
-//}
-
-.navAndContent {
-    padding: 0 20%;
-    margin-top: 120px;
-    position: relative;
-    transition: background-color 0.4s ease-in-out 0s;
-    --content-min-width: 750px;
-}
-
-.mainContainer {
+.content {
     display: block;
     top: calc(5vh + 9.0625rem);
     min-width: 768px;
-    overflow-y: visible;
+    overflow: hidden;
     width: 100%;
     bottom: 0;
     position: absolute;
-    z-index: 1;
 
     .scrollCont {
         outline: none;
-        width: 80%;
-        margin: 0 auto;
+        width: calc(100% + 20px);
         -ms-overflow-style: none;
-        overflow-x: visible;
-        overflow-y: visible;
+        overflow-x: hidden;
+        overflow-y: scroll;
+        height: 100%;
         bottom: 0;
-        position: relative;
-        top: calc(100vh - 410px);
+        position: absolute;
 
         .vs_cont {
             transition: all 0.2s;

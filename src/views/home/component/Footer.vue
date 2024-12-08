@@ -29,7 +29,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <footer :class="['footer', { 'dynamicFooter showFooter': isFixedFooter }]">
+    <footer class="footer">
         <div class="wrapper">
             <div class="links">
                 <span>© 2024 BreadJ</span>
@@ -97,14 +97,14 @@ onMounted(() => {
     }
 }
 
-.footer.dynamicFooter {
-    //max-height: 0;
-    //position: fixed;
-    //bottom: 0;
-    //transition: max-height 0.6s ease-in-out;
-}
-
-.footer.dynamicFooter.showFooter {
-    max-height: 100%;
-}
+//.footer.dynamicFooter {
+//    //max-height: 0;
+//    //position: fixed;
+//    //bottom: 0;
+//    //transition: max-height 0.6s ease-in-out;
+//}
+//
+//.footer.dynamicFooter.showFooter {
+//    max-height: 100%;
+//}
 </style>

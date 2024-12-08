@@ -55,7 +55,7 @@ export default defineConfig(({ mode, command }) => {
             // css预处理器
             preprocessorOptions: {
                 scss: {
-                    additionalData: '@import "./src/styles/global.scss";'
+                    additionalData: '@use "@/styles/global.scss";'
                 }
             },
             postcss: {
