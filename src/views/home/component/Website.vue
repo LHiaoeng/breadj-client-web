@@ -4,10 +4,10 @@ import type { CSSProperties } from 'vue'
 import type { AnchorProps } from 'ant-design-vue'
 import websiteData from '@/json/website.json'
 
-const targetOffset = ref<number | undefined>(undefined)
-onMounted(() => {
-    targetOffset.value = window.innerHeight / 2
-})
+const scrollContainer = ref<HTMLElement | null>(document.querySelector('.scrollCont'))
+
+const targetOffset = ref<number | undefined>(250)
+
 const baseStyle: CSSProperties = {
     width: '100%',
     height: '300px'
@@ -23,6 +23,7 @@ const handleClick: AnchorProps['onClick'] = (e, link) => {
         <a-layout>
             <a-layout-sider :style="{ background: '#fff' }">
                 <a-anchor
+                    :get-container="() => scrollContainer"
                     @click="handleClick"
                     :target-offset="targetOffset"
                     :items="websiteData"

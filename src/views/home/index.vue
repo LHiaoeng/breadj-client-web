@@ -53,30 +53,18 @@ const bgModalHandleCancel = () => {
                 <!--            <div class="overlayGradient"></div>-->
                 <div class="hp_top_cover_container">
                     <div class="hp_top_cover">
-                        <!--                <video-->
-                        <!--                    src="https://oss.breadj.com/lol/video/OmegaSquad/animated-teemo-omegasquad.webm"-->
-                        <!--                    autoplay-->
-                        <!--                    loop-->
-                        <!--                    muted-->
-                        <!--                    class="background-video"-->
-                        <!--                ></video>-->
-                        <!--                    <div class="hp_top_cover_dim" style="opacity: 0.419287"></div>-->
+                        <!--                        <video-->
+                        <!--                            src="https://oss.breadj.com/lol/video/OmegaSquad/animated-teemo-omegasquad.webm"-->
+                        <!--                            autoplay-->
+                        <!--                            loop-->
+                        <!--                            muted-->
+                        <!--                            class="background-video"-->
+                        <!--                        ></video>-->
+                        <!--                        <div class="hp_top_cover_dim" style="opacity: 0.419287"></div>-->
                     </div>
                 </div>
                 <div class="hp_cont">
-                    <!--                <Header class="header" />-->
                     <header class="header">
-                        <!--        <div class="hp_media_container_gradient"></div>-->
-                        <!--        <div class="shaders"><div class="bottom"></div></div>-->
-                        <!--        <div-->
-                        <!--            class="img_cont"-->
-                        <!--            style="-->
-                        <!--                background-image: url('https://www.bing.com/th?id=OHR.LionCubs_ZH-CN8538754038_1920x1080.webp&qlt=50');-->
-                        <!--                display: block;-->
-                        <!--            "-->
-                        <!--        >-->
-                        <!--            <div class="hp_top_cover_dim" style="opacity: 0" data-priority="2"></div>-->
-                        <!--        </div>-->
                         <a-flex class="headerEnd">
                             <a-button type="text" size="small"><SettingOutlined /></a-button>
                         </a-flex>
@@ -98,7 +86,7 @@ const bgModalHandleCancel = () => {
     .hp_body {
         min-width: 768px;
         min-height: 360px;
-        background-color: #555;
+        //background-color: #555;
 
         .hp_cont {
             height: 100%;
@@ -116,7 +104,7 @@ const bgModalHandleCancel = () => {
         //flex-direction: column;
         min-width: 768px;
         min-height: 360px;
-        background-color: #555;
+        //background-color: #555;
 
         .overlayGradient {
             width: 100%;

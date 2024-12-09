@@ -2,6 +2,9 @@
 import { onUpdated, ref, onMounted } from 'vue'
 import type { SizeType } from 'ant-design-vue/es/config-provider'
 import { onUnmounted } from 'vue-demi'
+import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
+
+const mainLayoutStore = useMainLayoutStore()
 
 const keyword = ref<string>('')
 const selectedEngine = ref<string>('baidu')
@@ -12,8 +15,6 @@ const showShadow = ref(false)
 
 // 定义 ref 来引用输入框
 const searchInputRef = ref(null)
-
-const searchInputTop = ref(20)
 
 // 在组件挂载完成后，自动聚焦输入框
 onMounted(() => {
@@ -62,30 +63,24 @@ const onSearch = (searchValue: string, e: MouseEvent) => {
     }
 }
 
-const handleScroll = () => {
-    const scrollPosition = window.scrollY
-
+const handleScroll = (scrollPosition: number) => {
+    console.log(scrollPosition)
+    let searchInputTop = 20
     // 初始top 为 20 ，滚动到 200px 时，top 值从 20 减到 9
     if (scrollPosition <= 200) {
-        searchInputTop.value = 20 - (scrollPosition / 200) * (20 - 9)
+        searchInputTop = 20 - (scrollPosition / 200) * (20 - 9)
     } else {
-        searchInputTop.value = 9
+        searchInputTop = 9
     }
+
+    return searchInputTop
 }
-
-onMounted(() => {
-    window.addEventListener('scroll', handleScroll)
-})
-
-onUnmounted(() => {
-    window.removeEventListener('scroll', handleScroll)
-})
 </script>
 
 <template>
     <div>
         <div class="dimmer" :class="{ dim: showShadow }"></div>
-        <div class="searchBox" :style="{ top: searchInputTop + '%' }">
+        <div class="searchBox" :style="{ top: handleScroll(mainLayoutStore.scrollPosition) + '%' }">
             <a-input-search
                 style="width: 100%"
                 v-model:value="keyword"

@@ -3,10 +3,12 @@ import Website from '@/views/home/component/Website.vue'
 import Footer from '@/views/home/component/Footer.vue'
 
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
+import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { storeToRefs } from 'pinia'
 import { onMounted, onUnmounted } from 'vue'
 
 const backgroundStore = useBackgroundStore()
+const mainLayoutStore = useMainLayoutStore()
 
 // const { backgroundMaskOpacity } = storeToRefs(backgroundStore)
 
@@ -37,6 +39,8 @@ const handleScroll = (event) => {
     console.log('当前滚动位置:', scrollTop)
     console.log('内容总高度:', scrollHeight)
     console.log('可视区域高度:', clientHeight)
+
+    mainLayoutStore.setScrollPosition(scrollTop)
 
     // 判断是否滚动到底部
     if (scrollHeight - scrollTop <= clientHeight + 1) {
@@ -95,6 +99,13 @@ const handleScroll = (event) => {
     bottom: 0;
     position: absolute;
 
+    .hp_cont {
+        height: 100%;
+        width: 80%;
+        margin: auto;
+        position: relative;
+    }
+
     .scrollCont {
         outline: none;
         width: calc(100% + 20px);
@@ -109,7 +120,8 @@ const handleScroll = (event) => {
             transition: all 0.2s;
             top: calc(100% - 2.9375rem);
             position: relative;
-            width: 100%;
+            width: 80%;
+            margin: auto;
             color: #111;
 
             .mc_caro {
@@ -119,6 +131,7 @@ const handleScroll = (event) => {
                 position: relative;
 
                 .musCard {
+                    height: 2.5rem;
                     text-align: left;
                     right: 0;
                     display: inline-block;
