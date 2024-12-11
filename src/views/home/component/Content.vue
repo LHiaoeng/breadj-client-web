@@ -36,26 +36,22 @@ const handleScroll = (event) => {
     const { scrollHeight } = event.target
     const { clientHeight } = event.target
 
-    console.log('当前滚动位置:', scrollTop)
-    console.log('内容总高度:', scrollHeight)
-    console.log('可视区域高度:', clientHeight)
+    // console.log('当前滚动位置:', scrollTop)
+    // console.log('内容总高度:', scrollHeight)
+    // console.log('可视区域高度:', clientHeight)
 
     mainLayoutStore.setScrollPosition(scrollTop)
 
     // 判断是否滚动到底部
     if (scrollHeight - scrollTop <= clientHeight + 1) {
-        console.log('已滚动到底部!')
         // 这里可以触发加载更多数据等操作
     }
     const scrollPosition = scrollTop
-    console.log('滚动距离:', scrollPosition)
     // 透明度过渡：在 0-200px 范围内，透明度匀速过渡
     if (scrollPosition <= 200) {
         // 透明度从 1 渐变到 0.7
         const backgroundMaskOpacity = 1 - (scrollPosition / 200) * (1 - 0.7)
-        console.log('backgroundMaskOpacity', backgroundMaskOpacity)
         backgroundStore.setBackgroundMaskOpacity(backgroundMaskOpacity)
-        // backgroundMaskOpacity.value = 1 - (scrollPosition / 200) * (1 - 0.7)
     }
 }
 
