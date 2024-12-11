@@ -6,12 +6,6 @@ import websiteData from '@/json/website.json'
 
 const scrollContainer = ref<HTMLElement | null>(null)
 
-const targetOffset = ref<number | undefined>(350)
-
-const baseStyle: CSSProperties = {
-    width: '100%',
-    height: '300px'
-}
 const handleClick: AnchorProps['onClick'] = (e, link) => {
     e.preventDefault()
     console.log(link)
@@ -20,36 +14,6 @@ const handleClick: AnchorProps['onClick'] = (e, link) => {
 onMounted(() => {
     scrollContainer.value = document.querySelector('.scrollCont')
 })
-
-interface DataItem {
-    title: string
-}
-const data: DataItem[] = [
-    {
-        title: 'Ant Design Title 1'
-    },
-    {
-        title: 'Ant Design Title 2'
-    },
-    {
-        title: 'Ant Design Title 3'
-    },
-    {
-        title: 'Ant Design Title 4'
-    },
-    {
-        title: 'Ant Design Title 1'
-    },
-    {
-        title: 'Ant Design Title 2'
-    },
-    {
-        title: 'Ant Design Title 3'
-    },
-    {
-        title: 'Ant Design Title 4'
-    }
-]
 </script>
 
 <template>
@@ -59,7 +23,6 @@ const data: DataItem[] = [
                 :get-container="() => scrollContainer"
                 wrapper-class="anchorWrapper"
                 @click="handleClick"
-                :target-offset="targetOffset"
                 :items="websiteData"
             ></a-anchor>
         </div>
@@ -70,94 +33,24 @@ const data: DataItem[] = [
                 size="small"
                 v-for="(item, index) in new Array(5)"
                 :key="item"
-                :id="`div${index}`"
+                :id="`div${index + 1}`"
                 class="itemCard"
             >
-                <!--                <a-list :grid="{ gutter: 16, column: 4 }" :data-source="data">-->
-                <!--                    <template #renderItem="{ item }">-->
-                <!--                        <a-list-item>-->
-                <!--                            <a-list-item-meta-->
-                <!--                                description="Ant Design, a design language for background applications, is refined by Ant UED Team"-->
-                <!--                            >-->
-                <!--                                <template #title>-->
-                <!--                                    <a href="https://www.antdv.com/">{{ item.title }}</a>-->
-                <!--                                </template>-->
-                <!--                                <template #avatar>-->
-                <!--                                    <a-avatar-->
-                <!--                                        src="https://api.ekumao.com/api/favicon?url=https://0x3.com/"-->
-                <!--                                    />-->
-                <!--                                </template>-->
-                <!--                            </a-list-item-meta>-->
-                <!--                        </a-list-item>-->
-                <!--                    </template>-->
-                <!--                </a-list>-->
-
-                <!--                <a-card-grid style="width: 25%; text-align: center">Content</a-card-grid>-->
-                <!--                <a-card-grid style="width: 25%; text-align: center">Content</a-card-grid>-->
-                <!--                <a-card-grid style="width: 25%; text-align: center">Content</a-card-grid>-->
-                <!--                <a-card-grid style="width: 25%; text-align: center">Content</a-card-grid>-->
-                <!--                <a-card-grid style="width: 25%; text-align: center"-->
-                <!--                    ><a-card-meta title="Card title" description="This is the description">-->
-                <!--                        <template #avatar>-->
-                <!--                            <a-avatar src="https://joeschmoe.io/api/v1/random" />-->
-                <!--                        </template> </a-card-meta-->
-                <!--                ></a-card-grid>-->
-                <!--                <a-card-grid style="width: 25%; text-align: center">Content</a-card-grid>-->
-
-                <a-row :gutter="16">
-                    <a-col :span="8">
-                        <a-card hoverable>
-                            <a-card-meta
-                                title="Card title"
-                                description="This is the descriptionThis is the descriptionThis is the descriptionThis is the descriptionThis is the descriptionThis is the descriptionThis is the descriptionThis is the description"
-                            >
-                                <template #avatar>
-                                    <a-avatar
-                                        shape="square"
-                                        size="large"
-                                        src="https://api.ekumao.com/api/favicon?url=https://0x3.com/"
-                                    />
-                                </template>
-                            </a-card-meta>
-                        </a-card>
-                    </a-col>
-                    <a-col :span="8">
-                        <a-card title="Card title" :bordered="false">
-                            <p>card content</p>
-                        </a-card>
-                    </a-col>
-                    <a-col :span="8">
-                        <a-card title="Card title" :bordered="false">
-                            <p>card content</p>
-                        </a-card>
-                    </a-col>
-                    <a-col :span="8">
-                        <a-card title="Card title" :bordered="false">
-                            <p>card content</p>
-                        </a-card>
-                    </a-col>
-                    <a-col :span="8">
-                        <a-card title="Card title" :bordered="false">
-                            <p>card content</p>
-                        </a-card> </a-col
-                    ><a-col :span="8">
-                        <a-card title="Card title" :bordered="false">
-                            <p>card content</p>
-                        </a-card> </a-col
-                    ><a-col :span="8">
-                        <a-card title="Card title" :bordered="false">
-                            <p>card content</p>
-                        </a-card> </a-col
-                    ><a-col :span="8">
-                        <a-card title="Card title" :bordered="false">
-                            <p>card content</p>
-                        </a-card> </a-col
-                    ><a-col :span="8">
-                        <a-card title="Card title" :bordered="false">
-                            <p>card content</p>
-                        </a-card>
-                    </a-col>
-                </a-row>
+                <a-card-grid
+                    style="width: 20%; text-align: center"
+                    v-for="item in new Array(10)"
+                    :key="item"
+                >
+                    <a-card-meta title="Card title" description="This is the description">
+                        <template #avatar>
+                            <a-avatar
+                                shape="square"
+                                size="large"
+                                src="https://api.ekumao.com/api/favicon?url=https://0x3.com/"
+                            />
+                        </template>
+                    </a-card-meta>
+                </a-card-grid>
             </a-card>
         </a-flex>
     </a-flex>
@@ -183,6 +76,10 @@ const data: DataItem[] = [
 
 .leftCont {
     width: 300px;
+
+    :deep(.ant-affix) {
+        z-index: 1;
+    }
 
     :deep(.anchorWrapper) {
         background: rgba(255, 255, 255, 0.8);
