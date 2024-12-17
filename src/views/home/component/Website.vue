@@ -11,6 +11,13 @@ const handleClick: AnchorProps['onClick'] = (e, link) => {
     console.log(link)
 }
 
+const websiteCardList = websiteData.map((item) => item.children).flat()
+
+// card点击事件，参数是href,打开一个新tab页
+const cardClick = (href: string) => {
+    window.open(href, '_blank')
+}
+
 onMounted(() => {
     scrollContainer.value = document.querySelector('.scrollCont')
 })
@@ -29,24 +36,25 @@ onMounted(() => {
 
         <a-flex class="rightCont" flex="1" vertical gap="middle">
             <a-card
-                title="Card Title"
+                :title="item.title"
                 size="small"
-                v-for="(item, index) in new Array(5)"
-                :key="item"
-                :id="`div${index + 1}`"
+                v-for="item in websiteCardList"
+                :key="item.key"
+                :id="`websiteCard${item.key}`"
                 class="itemCard"
             >
                 <a-card-grid
                     style="width: 20%; text-align: center"
-                    v-for="item in new Array(10)"
-                    :key="item"
+                    v-for="site in item.websiteList"
+                    :key="site.key"
+                    @click="cardClick(site.href)"
                 >
-                    <a-card-meta title="Card title" description="This is the description">
+                    <a-card-meta :title="site.title">
                         <template #avatar>
                             <a-avatar
                                 shape="square"
                                 size="large"
-                                src="https://api.ekumao.com/api/favicon?url=https://0x3.com/"
+                                :src="`https://api.ekumao.com/api/favicon?url=${site.href}`"
                             />
                         </template>
                     </a-card-meta>
@@ -65,7 +73,7 @@ onMounted(() => {
 
     .anchorCont {
         background: red;
-        width: 300px;
+        //width: 300px;
     }
 
     .webCont {
@@ -75,7 +83,7 @@ onMounted(() => {
 }
 
 .leftCont {
-    width: 300px;
+    //width: 300px;
 
     :deep(.ant-affix) {
         z-index: 1;

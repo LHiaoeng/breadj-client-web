@@ -71,8 +71,6 @@ const bgModalHandleCancel = () => {
                     </header>
                     <SearchBox class="searchBox" />
                 </div>
-
-                <FloatButtonGroup class="floatButtonGroup" :vertical="true" />
             </div>
             <Content />
         </div>

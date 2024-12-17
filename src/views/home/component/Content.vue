@@ -6,6 +6,7 @@ import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { storeToRefs } from 'pinia'
 import { onMounted, onUnmounted } from 'vue'
+import FloatButtonGroup from '@/views/home/component/FloatButtonGroup.vue'
 
 const backgroundStore = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
@@ -71,9 +72,7 @@ const handleScroll = (event) => {
             <div class="vs_cont">
                 <div class="mc_caro">
                     <div class="musCard">
-                        <template v-for="_i in 5" :key="_i">
-                            <a-button>Button</a-button>
-                        </template>
+                        <FloatButtonGroup class="floatButtonGroup" />
                     </div>
                 </div>
                 <div class="vs">

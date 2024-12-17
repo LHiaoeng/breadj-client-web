@@ -130,9 +130,9 @@ onMounted(() => {})
             <a-button :size="btnSize" type="text" title="编辑背景" @click="showModal"
                 ><PictureOutlined
             /></a-button>
-            <a-button :size="btnSize" type="text" title="展开背景" @click="toggleOverlay"
-                ><component :is="getBackgroundShowIcon()"
-            /></a-button>
+            <!--            <a-button :size="btnSize" type="text" title="展开背景" @click="toggleOverlay"-->
+            <!--                ><component :is="getBackgroundShowIcon()"-->
+            <!--            /></a-button>-->
         </a-flex>
         <div class="hideComponent">
             <a-image
