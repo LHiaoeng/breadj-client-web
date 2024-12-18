@@ -66,7 +66,7 @@ const bgModalHandleCancel = () => {
                 <div class="hp_cont">
                     <header class="header">
                         <a-flex class="headerEnd">
-                            <a-button type="text" size="small"><SettingOutlined /></a-button>
+                            <!--                            <a-button type="text" size="small"><SettingOutlined /></a-button>-->
                         </a-flex>
                     </header>
                     <SearchBox class="searchBox" />

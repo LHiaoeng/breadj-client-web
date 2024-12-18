@@ -28,7 +28,7 @@ defineProps<{
 
 type SizeType = 'small' | 'middle' | 'large' | undefined
 
-const btnSize = ref<SizeType | 'customize'>('small')
+const btnSize = ref<SizeType | 'customize'>('middle')
 
 const store = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()

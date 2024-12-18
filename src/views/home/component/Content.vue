@@ -5,30 +5,12 @@ import Footer from '@/views/home/component/Footer.vue'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { storeToRefs } from 'pinia'
-import { onMounted, onUnmounted } from 'vue'
+import { onMounted, onUnmounted, ref } from 'vue'
 import FloatButtonGroup from '@/views/home/component/FloatButtonGroup.vue'
+import BackToTop from '@/views/home/component/BackToTop.vue'
 
 const backgroundStore = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
-
-// const { backgroundMaskOpacity } = storeToRefs(backgroundStore)
-
-// // 滚动事件处理
-// const handleScroll = () => {
-//     const scrollPosition = window.scrollY
-//
-//     // 透明度过渡：在 0-200px 范围内，透明度匀速过渡
-//     if (scrollPosition <= 200) {
-//         // 透明度从 1 渐变到 0.7
-//         const backgroundMaskOpacity = 1 - (scrollPosition / 200) * (1 - 0.7)
-//         console.log(backgroundMaskOpacity)
-//         backgroundStore.setBackgroundMaskOpacity(backgroundMaskOpacity)
-//         // backgroundMaskOpacity.value = 1 - (scrollPosition / 200) * (1 - 0.7)
-//     } else {
-//         // 滚动位置大于等于 200px 时，透明度保持为 1
-//         // backgroundMaskOpacity.value = 1
-//     }
-// }
 
 // 滚动处理函数
 const handleScroll = (event) => {
@@ -55,20 +37,12 @@ const handleScroll = (event) => {
         backgroundStore.setBackgroundMaskOpacity(backgroundMaskOpacity)
     }
 }
-
-// onMounted(() => {
-//     console.log('document.body.scrollHeight', document.body.scrollHeight)
-//     window.addEventListener('scroll', handleScroll)
-// })
-//
-// onUnmounted(() => {
-//     window.removeEventListener('scroll', handleScroll)
-// })
 </script>
 
 <template>
     <div class="content">
         <div class="scrollCont" @scroll="handleScroll">
+            <back-to-top :scroll-cont-ref="scrollContRef" />
             <div class="vs_cont">
                 <div class="mc_caro">
                     <div class="musCard">
@@ -110,6 +84,13 @@ const handleScroll = (event) => {
         height: 100%;
         bottom: 0;
         position: absolute;
+
+        .back-to-top-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 10;
+        }
 
         .vs_cont {
             transition: all 0.2s;

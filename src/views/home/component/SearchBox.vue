@@ -64,8 +64,7 @@ const onSearch = (searchValue: string, e: MouseEvent) => {
 }
 
 const handleScroll = (scrollPosition: number) => {
-    console.log(scrollPosition)
-    let searchInputTop = 20
+    let searchInputTop: number
     // 初始top 为 20 ，滚动到 200px 时，top 值从 20 减到 9
     if (scrollPosition <= 200) {
         searchInputTop = 20 - (scrollPosition / 200) * (20 - 9)
@@ -137,17 +136,20 @@ const handleScroll = (scrollPosition: number) => {
     top: 20%;
     z-index: 2;
 
-    //.engine-select {
-    //    width: 100px;
-    //}
-    //
-    //:deep(.ant-input-group-addon) {
-    //    opacity: 0.2;
-    //    background: white;
-    //}
-    //
-    //:deep(.ant-input-affix-wrapper) {
-    //    opacity: 0.2;
-    //}
+    .engine-select {
+        width: 100px;
+    }
+
+    :deep(.ant-select-selector) {
+        background-color: #ffffff !important;
+    }
+
+    :deep(.ant-input-group-addon) {
+        opacity: 0.8;
+    }
+
+    :deep(.ant-input-affix-wrapper) {
+        opacity: 0.8;
+    }
 }
 </style>

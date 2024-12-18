@@ -13,10 +13,6 @@ export default defineConfig(({ mode, command }) => {
     const env = loadEnv(mode, process.cwd())
 
     let plugins: (PluginOption | PluginOption[])[] = [
-        // 我的入口文件是ts类型，所以下面必须加上.ts$，否则在main.ts无法使用require
-        // requireTransform({
-        //     fileRegex: /.js$|.vue$|.png$|.ts$|.jpg$/
-        // }), // 配置require
         vue(),
         visualizer({ open: true }),
         Components({
@@ -49,7 +45,6 @@ export default defineConfig(({ mode, command }) => {
             alias: {
                 '@': resolve(__dirname, 'src')
             }
-            // mainFields: ['browser']
         },
         css: {
             // css预处理器

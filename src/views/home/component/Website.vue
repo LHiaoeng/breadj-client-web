@@ -11,14 +11,24 @@ const handleClick: AnchorProps['onClick'] = (e, link) => {
     console.log(link)
 }
 
-const websiteCardList = websiteData.map((item) => item.children).flat()
+const websiteCardList = ref(null)
 
 // card点击事件，参数是href,打开一个新tab页
 const cardClick = (href: string) => {
     window.open(href, '_blank')
 }
 
+const getWebsiteData = async () => {
+    const url = new URL('/website.json', import.meta.url).href
+
+    const res = await fetch(url)
+    const data = await res.json()
+
+    websiteCardList.value = data.map((item) => item.children).flat()
+}
+
 onMounted(() => {
+    getWebsiteData()
     scrollContainer.value = document.querySelector('.scrollCont')
 })
 </script>
@@ -34,7 +44,7 @@ onMounted(() => {
             ></a-anchor>
         </div>
 
-        <a-flex class="rightCont" flex="1" vertical gap="middle">
+        <a-flex class="rightCont" flex="1" vertical gap="large">
             <a-card
                 :title="item.title"
                 size="small"
