@@ -67,6 +67,7 @@ const handleScroll = (event) => {
     width: 100%;
     bottom: 0;
     position: absolute;
+    z-index: 2;
 
     .hp_cont {
         height: 100%;

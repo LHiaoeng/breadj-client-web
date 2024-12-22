@@ -1,6 +1,11 @@
 <template>
     <div class="background-container" v-if="background" :style="{ opacity: backgroundMaskOpacity }">
-        <a-spin :spinning="spinning" size="large" :tip="`${background.title} 加载中...`">
+        <a-spin
+            :spinning="spinning"
+            wrapperClassName="bgSpin"
+            size="large"
+            :tip="`${background.title} 加载中...`"
+        >
             <div class="media-wrapper backgroundMask">
                 <img
                     class="background-image"
@@ -171,6 +176,7 @@ const handleImageError = () => {
 
     :deep(.ant-spin) {
         min-height: 100vh;
+        z-index: 1 !important;
     }
 
     .media-wrapper {

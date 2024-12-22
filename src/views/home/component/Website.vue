@@ -93,8 +93,6 @@ onMounted(() => {
 }
 
 .leftCont {
-    //width: 300px;
-
     :deep(.ant-affix) {
         z-index: 1;
     }
@@ -104,6 +102,42 @@ onMounted(() => {
         padding: 12px 24px 12px 12px;
         margin-block-start: 0;
         border-radius: 8px;
+
+        overflow: hidden;
+        overflow-y: auto;
+        height: 300px;
+
+        /* 设置滚动条的宽度 */
+        ::-webkit-scrollbar {
+            width: 4px; /* 垂直滚动条 */
+        }
+
+        /* 设置滚动条的轨道样式 */
+        ::-webkit-scrollbar-track {
+            background-color: #f0f0f0; /* 滚动条轨道颜色 */
+            border-radius: 10px; /* 圆角轨道 */
+        }
+
+        /* 设置滚动条滑块样式 */
+        ::-webkit-scrollbar-thumb {
+            background-color: #888; /* 滑块的颜色 */
+            border-radius: 10px; /* 圆角滑块 */
+            border: 2px solid #f0f0f0; /* 滑块边框 */
+        }
+
+        /* 滚动条滑块在悬停时的样式 */
+        ::-webkit-scrollbar-thumb:hover {
+            background-color: #555; /* 悬停时滑块颜色 */
+        }
+
+        /* 对于 Firefox */
+        scrollbar-width: thin; /* 设置滚动条的宽度 */
+        scrollbar-color: #888 #f0f0f0; /* 滑块和轨道颜色 */
+
+        /* 如果希望对某些元素单独应用，可以加上特定的选择器 */
+        .some-element {
+            overflow: auto;
+        }
     }
 }
 
