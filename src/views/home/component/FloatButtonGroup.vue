@@ -8,12 +8,16 @@ import {
     ShrinkOutlined,
     DownloadOutlined,
     EyeOutlined,
-    ReloadOutlined
+    ReloadOutlined,
+    InfoOutlined,
+    SoundOutlined
 } from '@ant-design/icons-vue'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { storeToRefs } from 'pinia'
 import { getRandomWallpaper } from '@/api/background'
+import CopyrightUrl from '@/components/common/CopyrightUrl.vue'
+import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
 
 defineProps<{
     vertical?: {
@@ -127,6 +131,33 @@ onMounted(() => {})
             <a-button :size="btnSize" type="text" title="随机背景" @click="randomBackground"
                 ><ReloadOutlined />
             </a-button>
+            <a-tooltip placement="top">
+                <template #title>
+                    <div class="museumCardCreditsContainer">
+                        <div class="museumCardTitleContainer">
+                            <export-out-url
+                                class="museumCardTitle"
+                                :content="background.title"
+                                :link="background.titleLink"
+                            />
+                            <p class="museumCardCredits backgroundGallery">
+                                {{ background.description }}
+                                <SoundOutlined
+                                    v-if="background.description"
+                                    @click="getDescriptionAudio(background.description)"
+                                />
+                            </p>
+                        </div>
+                        <CopyrightUrl
+                            class="copyrightContainer"
+                            :copyright="background.copyright"
+                            :copyright-link="background.copyrightLink"
+                        />
+                    </div>
+                </template>
+                <a-button :size="btnSize" type="text" title="背景详情"><InfoOutlined /></a-button>
+            </a-tooltip>
+
             <a-button :size="btnSize" type="text" title="编辑背景" @click="showModal"
                 ><PictureOutlined
             /></a-button>
@@ -169,5 +200,37 @@ onMounted(() => {})
 .backgroundGalleryHeading {
     font-weight: 600;
     font-size: 24px;
+}
+
+.museumCardCreditsContainer {
+    border-bottom: 1px solid transparent;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 12px;
+    font-weight: 400;
+    margin-bottom: 10px;
+
+    .museumCardTitleContainer {
+        .museumCardTitle {
+            display: inline-block;
+            color: rgb(255, 255, 255);
+            font-family: inherit;
+            font-size: 20px;
+            font-weight: 400;
+            line-height: 24px;
+            margin: 4px 0;
+            text-decoration: none;
+        }
+
+        .museumCardCredits {
+            color: rgba(255, 255, 255, 0.54);
+            font-size: 13px;
+            margin: 10px 0 12px !important;
+        }
+    }
+
+    .copyrightContainer {
+        color: rgba(255, 255, 255, 0.54);
+    }
 }
 </style>
