@@ -18,7 +18,7 @@ import {
     incrementUsage
 } from '@/api/background'
 import { DictItem, getDictList } from '@/api/dict'
-import { debounce } from 'lodash'
+import { debounce } from '@/utils/util'
 
 const props = defineProps<{
     modalOpen: boolean

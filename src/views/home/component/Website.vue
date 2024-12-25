@@ -2,7 +2,7 @@
 import { ref, reactive, h, onMounted } from 'vue'
 import type { CSSProperties } from 'vue'
 import type { AnchorProps } from 'ant-design-vue'
-import websiteData from '@/json/website.json'
+// import websiteData from '@/json/website.json'
 
 const scrollContainer = ref<HTMLElement | null>(null)
 
@@ -18,11 +18,15 @@ const cardClick = (href: string) => {
     window.open(href, '_blank')
 }
 
+const websiteData = ref(null)
+
 const getWebsiteData = async () => {
     const url = new URL('/website.json', import.meta.url).href
 
     const res = await fetch(url)
     const data = await res.json()
+
+    websiteData.value = data
 
     websiteCardList.value = data.map((item) => item.children).flat()
 }
@@ -41,6 +45,7 @@ onMounted(() => {
                 wrapper-class="anchorWrapper"
                 @click="handleClick"
                 :items="websiteData"
+                :wrapper-style="{ 'max-height': 'calc(100vh - 194px - 65px)' }"
             ></a-anchor>
         </div>
 
@@ -54,7 +59,7 @@ onMounted(() => {
                 class="itemCard"
             >
                 <a-card-grid
-                    style="width: 20%; text-align: center"
+                    style="width: 20%"
                     v-for="site in item.websiteList"
                     :key="site.key"
                     @click="cardClick(site.href)"
@@ -83,7 +88,6 @@ onMounted(() => {
 
     .anchorCont {
         background: red;
-        //width: 300px;
     }
 
     .webCont {
@@ -102,10 +106,9 @@ onMounted(() => {
         padding: 12px 24px 12px 12px;
         margin-block-start: 0;
         border-radius: 8px;
-
+        max-height: calc(100vh - 194px - 65px);
         overflow: hidden;
         overflow-y: auto;
-        height: 300px;
 
         /* 设置滚动条的宽度 */
         ::-webkit-scrollbar {
@@ -144,6 +147,13 @@ onMounted(() => {
 .rightCont {
     .itemCard {
         background: rgba(255, 255, 255, 0.8);
+
+        .ant-card-grid {
+            border-radius: 8px;
+            &:hover {
+                cursor: pointer;
+            }
+        }
     }
 }
 </style>

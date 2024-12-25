@@ -97,7 +97,7 @@ const handleScroll = (event) => {
             transition: all 0.2s;
             top: calc(100% - 2.9375rem);
             position: relative;
-            width: 80%;
+            width: 60%;
             margin: auto;
             color: #111;
 
