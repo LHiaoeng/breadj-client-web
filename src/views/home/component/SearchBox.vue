@@ -101,8 +101,8 @@ const handleScroll = (scrollPosition: number) => {
                             v-for="(engine, key) in engines"
                             :key="key"
                             :value="engine.id"
-                            >{{ engine.name }}</a-select-option
-                        >
+                            >{{ engine.name }}
+                        </a-select-option>
                     </a-select>
                 </template>
             </a-input-search>
@@ -120,13 +120,14 @@ const handleScroll = (scrollPosition: number) => {
     pointer-events: none;
     transition: background-color 0.2s;
     background-color: transparent;
-    z-index: 2;
+    z-index: 4;
 }
 
 .dimmer.dim {
     pointer-events: all;
     background-color: rgba(0, 0, 0, 0.6);
 }
+
 .searchBox {
     width: 760px;
     position: fixed;
@@ -134,7 +135,7 @@ const handleScroll = (scrollPosition: number) => {
     right: 0;
     margin: 0 auto;
     top: 20%;
-    z-index: 2;
+    z-index: 4;
 
     .engine-select {
         width: 100px;
