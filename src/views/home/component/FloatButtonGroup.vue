@@ -96,6 +96,15 @@ const setVisible = (value: boolean): void => {
 
 const targetElement = ref<HTMLElement | null>(null)
 
+const getDescriptionAudio = (description: string) => {
+    if (!description) return
+
+    const audio = new Audio(
+        `https://dds.dui.ai/runtime/v1/synthesize?voiceId=qiumum_0gushi&text=${description}&speed=1&volume=50&audioType=wav`
+    )
+    audio.play()
+}
+
 onMounted(() => {})
 </script>
 
