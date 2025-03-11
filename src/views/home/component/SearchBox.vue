@@ -92,11 +92,7 @@ const handleScroll = (scrollPosition: number) => {
         <div class="dimmer" :class="{ dim: showShadow }"></div>
         <div class="searchBox" :style="{ top: handleScroll(mainLayoutStore.scrollPosition) + '%' }">
             <a-space-compact block :size="searchInputSize">
-                <a-select
-                    v-model:value="selectedEngine"
-                    @focus="searchInputFocus"
-                    class="engine-select"
-                >
+                <a-select v-model:value="selectedEngine" class="engine-select">
                     <a-select-option v-for="(engine, key) in engines" :key="key" :value="engine.id"
                         >{{ engine.name }}
                     </a-select-option>
