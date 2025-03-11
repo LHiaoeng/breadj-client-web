@@ -9,17 +9,21 @@ interface SuggestionResponse {
     s: string[]
 }
 
-// 将 window.sug 修改为全局对象，并更新 globalStore
-window.baiduSug = (data: SuggestionResponse) => {
+window.baiduSug = (data: any) => {
     const searchSuggestionStore = useSearchSuggestionStore()
     try {
-        searchSuggestionStore.setSuggestions(data.s)
+        if (typeof data === 'object' && data !== null && 'q' in data && 's' in data) {
+            const suggestionResponse = data as SuggestionResponse
+            searchSuggestionStore.setSuggestions(suggestionResponse.s)
+        } else {
+            searchSuggestionStore.setSuggestions([])
+        }
     } catch (error) {
         searchSuggestionStore.setSuggestions([])
     }
 }
 
-export const fetchBaiduSuggestions = (query: string) => {
+const fetchBaiduSuggestions = (query: string) => {
     // 构造请求参数
     const params = new URLSearchParams({
         wd: query, // 搜索关键字
@@ -34,3 +38,5 @@ export const fetchBaiduSuggestions = (query: string) => {
     // 发送 JSONP 请求
     jsonp(`${BAI_DU_SUGGESTION_API_URL}?${params}`)
 }
+
+export default fetchBaiduSuggestions
