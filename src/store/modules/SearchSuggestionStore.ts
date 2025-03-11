@@ -1,4 +1,5 @@
 import { defineStore } from 'pinia'
+import { DataSourceItemType } from 'ant-design-vue/es/auto-complete/'
 
 interface SearchSuggestionType {
     value: string
@@ -6,12 +7,14 @@ interface SearchSuggestionType {
 
 export const useSearchSuggestionStore = defineStore('SearchSuggestionStore', {
     state: () => ({
-        suggestions: [] as SearchSuggestionType[]
+        suggestions: [] as DataSourceItemType[]
     }),
     actions: {
         setSuggestions(suggestions: string[]) {
             this.suggestions =
-                suggestions.length > 0 ? suggestions.map((item) => ({ value: item })) : []
+                suggestions.length > 0
+                    ? suggestions.map((item) => ({ value: item, label: item }))
+                    : []
         }
     }
 })

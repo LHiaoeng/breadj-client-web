@@ -54,7 +54,7 @@
                     },
                     {
                         "title": "苏宁易购",
-                       "href": "https://www.suning.com/"
+                        "href": "https://www.suning.com/"
                     }
                 ]
             },
@@ -81,7 +81,7 @@
                     }
                 ]
             }
-            ,{
+        ,{
                 "key": "10",
                 "href": "#websiteCard10",
                 "title": "门户",
@@ -109,7 +109,7 @@
     {
         "key": "2",
         "title": "娱乐",
-         "children": [
+        "children": [
             {
                 "key": "11",
                 "href": "#websiteCard11",
@@ -155,7 +155,7 @@
                     },
                     {
                         "title": "苏宁易购",
-                       "href": "https://www.suning.com/"
+                        "href": "https://www.suning.com/"
                     }
                 ]
             },
@@ -246,6 +246,10 @@
                     {
                         "title": "稀土掘金",
                         "href": "https://juejin.cn/"
+                    },
+                    {
+                        "title": "LINUX DO",
+                        "href": "https://linux.do/"
                     }
                 ]
             },
@@ -302,6 +306,66 @@
                     {
                         "title": "Unsplash",
                         "href": "https://unsplash.com/"
+                    }
+                ]
+            },
+            {
+                "key": "20",
+                "href": "#websiteCard20",
+                "title": "插画",
+                "websiteList": [
+                    {
+                        "title": "ArtStation",
+                        "href": "https://artstation.com/"
+                    },
+                    {
+                        "title": "Pixiv",
+                        "href": "https://www.pixiv.net/"
+                    }
+                ]
+            }
+        ]
+    },
+    {
+        "key": "21",
+        "title": "AI",
+        "href": "#websiteCard22",
+        "children": [
+            {
+                "key": "22",
+                "href": "#websiteCard22",
+                "title": "AI导航站",
+                "websiteList": [
+                    {
+                        "title": "AI工具集",
+                        "href": "https://ai-bot.cn/"
+                    },
+                    {
+                        "title": "AI大全",
+                        "href": "https://www.msn.com/zh-cn/gaming/ai"
+                    }
+                ]
+            },
+            {
+                "key": "23",
+                "href": "#websiteCard23",
+                "title": "AI对话工具",
+                "websiteList": [
+                    {
+                        "title": "chatGPT",
+                        "href": "https://chatgpt.com/"
+                    },
+                    {
+                        "title": "Claude",
+                        "href": "https://claude.ai"
+                    },
+                    {
+                        "title": "DeepSeek",
+                        "href": "https://chat.deepseek.com/"
+                    },
+                    {
+                        "title": "Fuclaude",
+                        "href": "https://demo.fuclaude.com/"
                     }
                 ]
             }

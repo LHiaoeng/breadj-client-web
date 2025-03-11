@@ -10,7 +10,7 @@ interface SuggestionResponse {
 }
 
 // 将 window.sug 修改为全局对象，并更新 globalStore
-window.sug = (data: SuggestionResponse) => {
+window.baiduSug = (data: SuggestionResponse) => {
     const searchSuggestionStore = useSearchSuggestionStore()
     try {
         searchSuggestionStore.setSuggestions(data.s)
@@ -23,7 +23,7 @@ export const fetchBaiduSuggestions = (query: string) => {
     // 构造请求参数
     const params = new URLSearchParams({
         wd: query, // 搜索关键字
-        cb: 'sug' // 回调函数名，指向全局对象的方法
+        cb: 'baiduSug' // 回调函数名，指向全局对象的方法
     })
 
     if (query.length === 0) {

@@ -1,10 +1,12 @@
 <script setup lang="ts">
 import { onUpdated, ref, onMounted } from 'vue'
 import type { SizeType } from 'ant-design-vue/es/config-provider'
-import { onUnmounted } from 'vue-demi'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
+import { fetchBaiduSuggestions } from '@/services/suggestionService/baidu'
+import { useSearchSuggestionStore } from '@/store/modules/SearchSuggestionStore'
 
 const mainLayoutStore = useMainLayoutStore()
+const suggestionStore = useSearchSuggestionStore()
 
 const keyword = ref<string>('')
 const selectedEngine = ref<string>('baidu')
@@ -32,6 +34,10 @@ const searchInputFocus = () => {
 
 const searchInputBlur = () => {
     showShadow.value = false
+}
+
+const searchInputChange = () => {
+    fetchBaiduSuggestions(keyword.value)
 }
 
 interface Engine {
@@ -63,6 +69,11 @@ const onSearch = (searchValue: string, e: MouseEvent) => {
     }
 }
 
+const onSelect = (value: string) => {
+    console.log('Selected value:', value)
+    keyword.value = value
+}
+
 const handleScroll = (scrollPosition: number) => {
     let searchInputTop: number
     // 初始top 为 20 ，滚动到 200px 时，top 值从 20 减到 9
@@ -80,32 +91,38 @@ const handleScroll = (scrollPosition: number) => {
     <div>
         <div class="dimmer" :class="{ dim: showShadow }"></div>
         <div class="searchBox" :style="{ top: handleScroll(mainLayoutStore.scrollPosition) + '%' }">
-            <a-input-search
-                style="width: 100%"
-                v-model:value="keyword"
-                enter-button
-                @search="onSearch"
-                :size="searchInputSize"
-                allow-clear
-                ref="searchInputRef"
-                @focus="searchInputFocus"
-                @blur="searchInputBlur"
-            >
-                <template #addonBefore>
-                    <a-select
-                        v-model:value="selectedEngine"
+            <a-space-compact block :size="searchInputSize">
+                <a-select
+                    v-model:value="selectedEngine"
+                    @focus="searchInputFocus"
+                    class="engine-select"
+                >
+                    <a-select-option v-for="(engine, key) in engines" :key="key" :value="engine.id"
+                        >{{ engine.name }}
+                    </a-select-option>
+                </a-select>
+                <a-auto-complete
+                    v-model:value="keyword"
+                    :options="suggestionStore.suggestions"
+                    @focus="searchInputFocus"
+                    @blur="searchInputBlur"
+                    @change="searchInputChange"
+                    ref="searchInputRef"
+                    :backfill="true"
+                    @select="onSearch"
+                    :defaultActiveFirstOption="false"
+                    :defaultOpen="true"
+                    style="width: 100%"
+                >
+                    <a-input-search
+                        allow-clear
+                        enter-button
                         :size="searchInputSize"
-                        class="engine-select"
+                        @search="onSearch"
                     >
-                        <a-select-option
-                            v-for="(engine, key) in engines"
-                            :key="key"
-                            :value="engine.id"
-                            >{{ engine.name }}
-                        </a-select-option>
-                    </a-select>
-                </template>
-            </a-input-search>
+                    </a-input-search>
+                </a-auto-complete>
+            </a-space-compact>
         </div>
     </div>
 </template>
@@ -129,7 +146,7 @@ const handleScroll = (scrollPosition: number) => {
 }
 
 .searchBox {
-    width: 760px;
+    width: 50%;
     position: fixed;
     left: 0;
     right: 0;
@@ -137,12 +154,8 @@ const handleScroll = (scrollPosition: number) => {
     top: 20%;
     z-index: 4;
 
-    .engine-select {
-        width: 100px;
-    }
-
-    :deep(.ant-select-selector) {
-        background-color: #ffffff !important;
+    :deep(.ant-select-selector, .ant-select) {
+        opacity: 0.8 !important;
     }
 
     :deep(.ant-input-group-addon) {

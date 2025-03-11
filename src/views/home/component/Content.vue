@@ -4,13 +4,14 @@ import Footer from '@/views/home/component/Footer.vue'
 
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
-import { storeToRefs } from 'pinia'
-import { onMounted, onUnmounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import FloatButtonGroup from '@/views/home/component/FloatButtonGroup.vue'
 import BackToTop from '@/views/home/component/BackToTop.vue'
 
 const backgroundStore = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
+
+const scrollElement = ref<HTMLElement | null>(null)
 
 // 滚动处理函数
 const handleScroll = (event) => {
@@ -37,12 +38,17 @@ const handleScroll = (event) => {
         backgroundStore.setBackgroundMaskOpacity(backgroundMaskOpacity)
     }
 }
+
+onMounted(() => {
+    scrollElement.value = document.querySelector('.scrollCont')
+    console.log('scrollElement', scrollElement)
+})
 </script>
 
 <template>
     <div class="content">
-        <div class="scrollCont" @scroll="handleScroll">
-            <back-to-top :scroll-cont-ref="scrollContRef" />
+        <div class="scrollCont" @scroll="handleScroll" ref="scrollElement">
+            <!--            <back-to-top :scroll-cont-ref="scrollContRef" />-->
             <div class="vs_cont">
                 <div class="mc_caro">
                     <div class="musCard">
@@ -54,6 +60,7 @@ const handleScroll = (event) => {
                 </div>
                 <Footer />
             </div>
+            <a-back-top :visibility-height="200" :target="() => scrollElement" />
         </div>
     </div>
 </template>
@@ -93,11 +100,15 @@ const handleScroll = (event) => {
             z-index: 10;
         }
 
+        :deep(.ant-float-btn) {
+            opacity: 0.8;
+        }
+
         .vs_cont {
             transition: all 0.2s;
             top: calc(100% - 2.9375rem);
             position: relative;
-            width: 60%;
+            width: 50%;
             margin: auto;
             color: #111;
 

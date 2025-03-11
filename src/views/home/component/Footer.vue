@@ -20,9 +20,9 @@ const additionalClasses = () => {
 }
 
 onMounted(() => {
-    console.log('document.body.scrollHeight', document.body.scrollHeight)
-    console.log('window.innerHeight', window.innerHeight)
-    console.log('isFixedFooter', isFixedFooter.value)
+    // console.log('document.body.scrollHeight', document.body.scrollHeight)
+    // console.log('window.innerHeight', window.innerHeight)
+    // console.log('isFixedFooter', isFixedFooter.value)
     // 监听页面滚动事件
     window.addEventListener('scroll', handleScroll)
 })
