@@ -1,5 +1,5 @@
 import jsonp from 'jsonp'
-import { useSearchSuggestionStore } from '@/store/modules/SearchSuggestionStore'
+import useSearchSuggestionStore from '@/store/modules/SearchSuggestionStore'
 
 const BING_SUGGESTION_API_URL = 'https://sg1.api.bing.com/qsonhs.aspx'
 

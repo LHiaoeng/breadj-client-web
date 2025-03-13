@@ -2,8 +2,9 @@
 import { onUpdated, ref, onMounted } from 'vue'
 import type { SizeType } from 'ant-design-vue/es/config-provider'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
-import { fetchBaiduSuggestions } from '@/services/suggestionService/baidu'
-import { useSearchSuggestionStore } from '@/store/modules/SearchSuggestionStore'
+import useSearchSuggestionStore from '@/store/modules/SearchSuggestionStore'
+import { getSuggestionService, checkEngineAvailability } from '@/services/suggestionService/index'
+import debounceRef from '@/utils/debounceRef'
 
 const mainLayoutStore = useMainLayoutStore()
 const suggestionStore = useSearchSuggestionStore()
@@ -18,10 +19,32 @@ const showShadow = ref(false)
 // 定义 ref 来引用输入框
 const searchInputRef = ref(null)
 
-// 在组件挂载完成后，自动聚焦输入框
-onMounted(() => {
-    // searchInputRef.value.focus()
-})
+interface Engine {
+    id: string
+    name: string
+    url: string
+}
+
+// 定义引擎列表，新增 available 属性
+const engines: Array<Engine & { available: boolean }> = [
+    { id: 'google', name: '谷歌', url: 'https://www.google.com/search?q=', available: true },
+    { id: 'bing', name: '必应', url: 'https://www.bing.com/search?q=', available: true },
+    { id: 'baidu', name: '百度', url: 'https://www.baidu.com/s?wd=', available: true }
+]
+
+// // 检测所有搜索引擎的可用性
+// const checkEnginesAvailability = async () => {
+//     for (const engine of engines) {
+//         const available = await checkEngineAvailability(engine.id)
+//         console.log(`${engine.name} 可用性：${available}`)
+//         engine.available = available
+//     }
+// }
+//
+// // 在组件挂载完成后，自动聚焦输入框
+// onMounted(async () => {
+//     await checkEnginesAvailability()
+// })
 
 onUpdated(() => {
     // searchInputRef.value.focus()
@@ -36,25 +59,9 @@ const searchInputBlur = () => {
     showShadow.value = false
 }
 
-const searchInputChange = () => {
-    fetchBaiduSuggestions(keyword.value)
-}
-
-interface Engine {
-    id: string
-    name: string
-    url: string
-}
-
-const engines: Array<Engine> = [
-    {
-        id: 'google',
-        name: '谷歌',
-        url: 'https://www.google.com/search?q='
-    },
-    { id: 'bing', name: '必应', url: 'https://www.bing.com/search?q=' },
-    { id: 'baidu', name: '百度', url: 'https://www.baidu.com/s?wd=' }
-]
+const searchInputChange = debounceRef(async () => {
+    await getSuggestionService(selectedEngine.value, keyword.value)
+}, 200)
 
 const onSearch = (searchValue: string, e: MouseEvent) => {
     if (e.type === 'click' && e.target instanceof HTMLInputElement) {
@@ -62,16 +69,10 @@ const onSearch = (searchValue: string, e: MouseEvent) => {
     }
 
     const usrEngine = engines.find((engine) => engine.id === selectedEngine.value)
-
     if (usrEngine) {
         const url = `${usrEngine.url}${searchValue}`
         window.open(url, '_blank') // 在新窗口打开搜索结果
     }
-}
-
-const onSelect = (value: string) => {
-    console.log('Selected value:', value)
-    keyword.value = value
 }
 
 const handleScroll = (scrollPosition: number) => {
@@ -93,8 +94,13 @@ const handleScroll = (scrollPosition: number) => {
         <div class="searchBox" :style="{ top: handleScroll(mainLayoutStore.scrollPosition) + '%' }">
             <a-space-compact block :size="searchInputSize">
                 <a-select v-model:value="selectedEngine" class="engine-select">
-                    <a-select-option v-for="(engine, key) in engines" :key="key" :value="engine.id"
-                        >{{ engine.name }}
+                    <a-select-option
+                        v-for="(engine, key) in engines"
+                        :key="key"
+                        :value="engine.id"
+                        :disabled="!engine.available"
+                    >
+                        {{ engine.name }}
                     </a-select-option>
                 </a-select>
                 <a-auto-complete

@@ -79,6 +79,7 @@ export default defineConfig(({ mode, command }) => {
                     // target: 'http://localhost:8080',
                     target: 'https://breadj.com',
                     changeOrigin: true
+                    // secure: false
                     // rewrite: (path) => path.replace(/^\/api/, '')
                 }
             }

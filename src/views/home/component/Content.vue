@@ -41,7 +41,6 @@ const handleScroll = (event) => {
 
 onMounted(() => {
     scrollElement.value = document.querySelector('.scrollCont')
-    console.log('scrollElement', scrollElement)
 })
 </script>
 

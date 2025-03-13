@@ -1,5 +1,5 @@
 import jsonp from 'jsonp'
-import { useSearchSuggestionStore } from '@/store/modules/SearchSuggestionStore'
+import useSearchSuggestionStore from '@/store/modules/SearchSuggestionStore'
 
 const BAI_DU_SUGGESTION_API_URL = 'https://suggestion.baidu.com/su'
 

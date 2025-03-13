@@ -1,20 +1,21 @@
 import { customRef } from 'vue'
 
-export function debounceRef<T>(value: T, delay = 200) {
+function debounceRef<T>(initialValue: T, delay = 200) {
     let timeout: any
-    return customRef<T>((track, trigger) => {
-        return {
-            get() {
-                track()
-                return value
-            },
-            set(newValue: T) {
-                clearTimeout(timeout)
-                timeout = setTimeout(() => {
-                    value = newValue
-                    trigger()
-                }, delay)
-            }
+    let currentValue = initialValue // 使用局部变量
+    return customRef<T>((track, trigger) => ({
+        get() {
+            track()
+            return currentValue
+        },
+        set(newValue: T) {
+            clearTimeout(timeout)
+            timeout = setTimeout(() => {
+                currentValue = newValue // 修改局部变量
+                trigger()
+            }, delay)
         }
-    })
+    }))
 }
+
+export default debounceRef

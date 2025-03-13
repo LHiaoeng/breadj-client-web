@@ -1,13 +1,9 @@
 import { defineStore } from 'pinia'
-import { DataSourceItemType } from 'ant-design-vue/es/auto-complete/'
+import { DefaultOptionType } from 'ant-design-vue/es/select'
 
-interface SearchSuggestionType {
-    value: string
-}
-
-export const useSearchSuggestionStore = defineStore('SearchSuggestionStore', {
+const useSearchSuggestionStore = defineStore('SearchSuggestionStore', {
     state: () => ({
-        suggestions: [] as DataSourceItemType[]
+        suggestions: [] as DefaultOptionType[]
     }),
     actions: {
         setSuggestions(suggestions: string[]) {
@@ -18,3 +14,5 @@ export const useSearchSuggestionStore = defineStore('SearchSuggestionStore', {
         }
     }
 })
+
+export default useSearchSuggestionStore
