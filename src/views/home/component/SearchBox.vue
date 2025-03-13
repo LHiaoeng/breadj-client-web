@@ -2,7 +2,7 @@
 import { onUpdated, ref, onMounted } from 'vue'
 import type { SizeType } from 'ant-design-vue/es/config-provider'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
-import { fetchBaiduSuggestions } from '@/services/suggestionService/baidu'
+import fetchBaiduSuggestions from '@/services/suggestionService/baidu'
 import { useSearchSuggestionStore } from '@/store/modules/SearchSuggestionStore'
 
 const mainLayoutStore = useMainLayoutStore()
