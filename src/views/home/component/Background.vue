@@ -167,7 +167,7 @@ const handleImageError = () => {
 
 <style scoped lang="scss">
 .background-container {
-    width: 100%;
+    width: 100vw;
     height: 100vh;
     left: 0;
     top: 0;

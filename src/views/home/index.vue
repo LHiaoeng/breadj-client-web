@@ -50,24 +50,14 @@ const bgModalHandleCancel = () => {
         <div class="hp_body">
             <Background />
             <div class="mainLayout" v-show="isShowMainLayout">
-                <!--            <div class="overlayGradient"></div>-->
                 <div class="hp_top_cover_container">
-                    <div class="hp_top_cover">
-                        <!--                        <video-->
-                        <!--                            src="https://oss.breadj.com/lol/video/OmegaSquad/animated-teemo-omegasquad.webm"-->
-                        <!--                            autoplay-->
-                        <!--                            loop-->
-                        <!--                            muted-->
-                        <!--                            class="background-video"-->
-                        <!--                        ></video>-->
-                        <!--                        <div class="hp_top_cover_dim" style="opacity: 0.419287"></div>-->
-                    </div>
+                    <div class="hp_top_cover"></div>
                 </div>
                 <div class="hp_cont">
                     <header class="header">
-                        <a-flex class="headerEnd">
-                            <!--                            <a-button type="text" size="small"><SettingOutlined /></a-button>-->
-                        </a-flex>
+                        <!--                        <a-flex class="headerEnd">-->
+                        <!--                            <a-button type="text" size="small"><SettingOutlined /></a-button>-->
+                        <!--                        </a-flex>-->
                     </header>
                     <SearchBox class="searchBox" />
                 </div>
@@ -79,13 +69,7 @@ const bgModalHandleCancel = () => {
 
 <style scoped lang="scss">
 .hp_app {
-    height: 100%;
-
     .hp_body {
-        min-width: 768px;
-        min-height: 360px;
-        //background-color: #555;
-
         .hp_cont {
             height: 100%;
             width: 80%;
@@ -98,30 +82,18 @@ const bgModalHandleCancel = () => {
     }
 
     .mainLayout {
-        //display: flex;
-        //flex-direction: column;
-        min-width: 768px;
-        min-height: 360px;
-        //background-color: #555;
-
         .overlayGradient {
             width: 100%;
             height: 100%;
             position: fixed;
             top: 0;
-            //background-image: radial-gradient(rgba(0, 0, 0, 0) 0%, rgba(0, 0, 0, 0.5) 100%),
-            //    radial-gradient(rgba(0, 0, 0, 0) 33%, rgba(0, 0, 0, 0.3) 166%);
-            //transform: translateZ(0px);
-            //backface-visibility: hidden;
-            //perspective: 1000px;
-            //transition: all 0.07s ease-out 0s;
         }
 
         .hp_top_cover_container {
             overflow: hidden;
             position: fixed;
             top: 0;
-            height: 194px;
+            height: 200px;
             z-index: 2;
             width: 100%;
 
@@ -163,19 +135,14 @@ const bgModalHandleCancel = () => {
                 display: flex;
                 position: fixed;
                 width: 80%;
-                min-width: 614.4px;
                 height: 5vh;
                 z-index: 3;
             }
         }
 
         .content {
-            //position: relative;
-            //flex: 1;
-            //width: 100%;
-
             display: block;
-            top: calc(5vh + 9.0625rem);
+            top: 200px;
             min-width: 768px;
             overflow: hidden;
             width: 100%;

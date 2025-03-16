@@ -47,7 +47,6 @@ onMounted(() => {
 <template>
     <div class="content">
         <div class="scrollCont" @scroll="handleScroll" ref="scrollElement">
-            <!--            <back-to-top :scroll-cont-ref="scrollContRef" />-->
             <div class="vs_cont">
                 <div class="mc_caro">
                     <div class="musCard">
@@ -67,8 +66,8 @@ onMounted(() => {
 <style scoped lang="scss">
 .content {
     display: block;
-    top: calc(5vh + 9.0625rem);
-    min-width: 768px;
+    //top: calc(5vh + 9.0625rem);
+    top: 200px;
     overflow: hidden;
     width: 100%;
     bottom: 0;
@@ -105,7 +104,7 @@ onMounted(() => {
 
         .vs_cont {
             transition: all 0.2s;
-            top: calc(100% - 2.9375rem);
+            top: calc(100% - 48px);
             position: relative;
             width: 50%;
             margin: auto;

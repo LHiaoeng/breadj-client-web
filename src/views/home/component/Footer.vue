@@ -57,7 +57,6 @@ onMounted(() => {
 <style scoped lang="scss">
 .footer {
     width: 100%;
-    min-width: 768px;
     padding: 0 10%;
     position: relative;
     white-space: nowrap;
