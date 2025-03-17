@@ -83,7 +83,11 @@ onMounted(() => {
 
     .scrollCont {
         outline: none;
-        width: calc(100% + 20px);
+        //width: calc(100% + 20px);
+        width: 100%;
+        /* 隐藏Firefox滚动条 */
+        scrollbar-width: none;
+        /* 隐藏IE/Edge旧版滚动条 */
         -ms-overflow-style: none;
         overflow-x: hidden;
         overflow-y: scroll;
@@ -131,6 +135,11 @@ onMounted(() => {
                 width: 100%;
             }
         }
+    }
+
+    /* 隐藏Chrome/Safari/Edge的滚动条 */
+    .scrollCont::-webkit-scrollbar {
+        display: none;
     }
 }
 </style>
