@@ -50,3 +50,7 @@ export const emptyNodeName = '_EmptyNode'
 export const redirectPath = '/redirect'
 // 登录页的地址
 export const loginPath = '/login'
+
+export const enableDarkMode = true
+
+export const colorPrimary = '#1890FF'

@@ -8,8 +8,10 @@ import Header from '@/views/home/component/Header.vue'
 import Content from '@/views/home/component/Content.vue'
 import Footer from '@/views/home/component/Footer.vue'
 import BackgroundGallery from '@/views/home/component/BackgroundGallery.vue'
-import { SettingOutlined } from '@ant-design/icons-vue'
+import { MenuOutlined } from '@ant-design/icons-vue'
 import SearchBox from '@/views/home/component/SearchBox.vue'
+import { ref } from 'vue'
+import SettingDrawer from '@/components/SettingDrawer'
 
 const store = useMainLayoutStore()
 const { isShowMainLayout } = storeToRefs(store)
@@ -31,6 +33,12 @@ window.addEventListener('load', () => {
 const bgModalHandleCancel = () => {
     backgroundModalOpen.value = false
 }
+
+const settingDrawerRef = ref(null)
+
+const showSettingDrawer = () => {
+    settingDrawerRef.value.open = true
+}
 </script>
 
 <template>
@@ -47,6 +55,7 @@ const bgModalHandleCancel = () => {
                 <div class="backgroundGalleryHeading">自定义背景</div>
             </template>
         </a-modal>
+        <SettingDrawer ref="settingDrawerRef" />
         <div class="hp_body">
             <Background />
             <div class="mainLayout" v-show="isShowMainLayout">
@@ -55,9 +64,13 @@ const bgModalHandleCancel = () => {
                 </div>
                 <div class="hp_cont">
                     <header class="header">
-                        <!--                        <a-flex class="headerEnd">-->
-                        <!--                            <a-button type="text" size="small"><SettingOutlined /></a-button>-->
-                        <!--                        </a-flex>-->
+                        <a-flex class="headerStart"> </a-flex>
+
+                        <a-flex class="headerEnd" justify="center">
+                            <a-button type="text" @click="showSettingDrawer"
+                                ><MenuOutlined
+                            /></a-button>
+                        </a-flex>
                     </header>
                     <SearchBox class="searchBox" />
                 </div>
@@ -131,12 +144,25 @@ const bgModalHandleCancel = () => {
             height: 100%;
 
             .header {
-                min-height: 64px;
                 display: flex;
-                position: fixed;
-                width: 80%;
+                //justify-content: space-between;
+                justify-content: flex-end;
+                align-items: center;
+
+                width: 100%;
                 height: 5vh;
+
+                position: fixed;
+                top: 0;
+                left: 0;
                 z-index: 3;
+                padding: 0 24px;
+
+                .headerStart {
+                }
+
+                .headerEnd {
+                }
             }
         }
 

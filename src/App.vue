@@ -4,16 +4,27 @@
 import { ref } from 'vue'
 import type { Locale } from 'ant-design-vue/es/locale-provider'
 import zhCN from 'ant-design-vue/es/locale/zh_CN'
+import { useSystemStore } from '@/store/modules/SystemStore'
 // import locale_zh from 'dayjs/locale/zh-cn'
 // import dayjs from 'dayjs'
 
 const locale = ref<Locale>(zhCN)
 
 // dayjs.locale('zh-cn')
+
+const systemStore = useSystemStore()
 </script>
 
 <template>
-    <a-config-provider :locale="locale">
+    <a-config-provider
+        :locale="locale"
+        :theme="{
+            algorithm: systemStore.getAlgorithm,
+            token: {
+                colorPrimary: systemStore.colorPrimary
+            }
+        }"
+    >
         <router-view />
     </a-config-provider>
 </template>
