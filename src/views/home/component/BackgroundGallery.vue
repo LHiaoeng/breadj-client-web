@@ -63,10 +63,12 @@ const getImgColorPalette = (imageURL: string, type: number) => {
         })
     })
 
-    const wsrvProxyURL = '//wsrv.nl/?url='
+    // const wsrvProxyURL = '//wsrv.nl/?url='
+    const sougouProxyURL =
+        'https://img02.sogoucdn.com/v2/thumb/retype_exclude_gif/ext/auto/q/95/crop/xy/ai/t/0/?appid=122&url='
 
     img.crossOrigin = 'Anonymous'
-    img.src = wsrvProxyURL + encodeURIComponent(imageURL)
+    img.src = sougouProxyURL + encodeURIComponent(imageURL)
 }
 
 const setBackground = () => {
