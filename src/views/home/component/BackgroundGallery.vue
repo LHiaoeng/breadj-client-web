@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, toRefs, reactive, watchEffect } from 'vue'
+import { onMounted, ref, toRefs, reactive, watchEffect, computed } from 'vue'
 import {
     LikeOutlined,
     DislikeOutlined,
@@ -18,7 +18,12 @@ import {
     incrementUsage
 } from '@/api/background'
 import { DictItem, getDictList } from '@/api/dict'
-import { debounce } from '@/utils/util'
+import { debounce, rgbToHex } from '@/utils/util'
+import { theme } from 'ant-design-vue'
+import ColorThief from 'colorthief'
+
+const { useToken } = theme
+const { token } = useToken()
 
 const props = defineProps<{
     modalOpen: boolean
@@ -38,6 +43,32 @@ if (background.value) {
     selectedBackground.value = background.value
 }
 
+const getImgColorPalette = (imageURL: string, type: number) => {
+    if (type === 2) {
+        backgroundStore.setBackgroundColorPalette({ color: '', palette: [] })
+        return
+    }
+
+    const colorThief = new ColorThief()
+
+    const img = new Image()
+
+    img.addEventListener('load', () => {
+        const [r, g, b] = colorThief.getColor(img)
+        const palette = colorThief.getPalette(img)
+
+        backgroundStore.setBackgroundColorPalette({
+            color: rgbToHex(r, g, b),
+            palette: palette.map(([red, green, blue]) => rgbToHex(red, green, blue))
+        })
+    })
+
+    const wsrvProxyURL = '//wsrv.nl/?url='
+
+    img.crossOrigin = 'Anonymous'
+    img.src = wsrvProxyURL + encodeURIComponent(imageURL)
+}
+
 const setBackground = () => {
     if (
         selectedBackground.value &&
@@ -46,6 +77,8 @@ const setBackground = () => {
     ) {
         return
     }
+
+    getImgColorPalette(selectedBackground.value.url, selectedBackground.value.type)
 
     backgroundStore.setBackground(selectedBackground.value)
 
@@ -165,13 +198,20 @@ const selectImage = (index: number) => {
     selectedBackground.value = backgroundPageData.records.find(({ id }) => id === index)
 }
 
+const themeVariables = computed(() => {
+    return {
+        '--primary-color': token.value.colorPrimary,
+        '--border-radius': token.value.borderRadius
+    }
+})
+
 const handleImageLoad = (title: string) => {
     console.log(`${title} Image loaded successfully`)
 }
 </script>
 
 <template>
-    <a-flex vertical>
+    <a-flex vertical :style="themeVariables">
         <a-flex class="previewAndInformationSection">
             <div class="previewWindow">
                 <img
@@ -407,7 +447,7 @@ const handleImageLoad = (title: string) => {
 
         :deep(.ant-image) {
             img {
-                border-radius: 8px;
+                border-radius: calc(var(--border-radius) * 1px);
                 object-fit: cover;
             }
             img:hover {
@@ -415,7 +455,8 @@ const handleImageLoad = (title: string) => {
             }
 
             img.selected {
-                outline: 2px solid #1677ff;
+                outline: 2px solid var(--primary-color);
+                outline-offset: -2px;
             }
         }
     }

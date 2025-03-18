@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { theme } from 'ant-design-vue'
+import { defaultColorPrimary } from '@/config'
 
 export interface SystemStateType {
     themeStyle: string
@@ -31,7 +32,7 @@ export const useSystemStore = defineStore('SystemStore', {
         title: '面包街',
         isShowMainLayout: true,
         themeStyle: 'light',
-        colorPrimary: '#1890ff',
+        colorPrimary: defaultColorPrimary,
         compactStyle: false
     }),
     actions: {

@@ -53,4 +53,4 @@ export const loginPath = '/login'
 
 export const enableDarkMode = true
 
-export const colorPrimary = '#1890FF'
+export const defaultColorPrimary = '#1890FF'
