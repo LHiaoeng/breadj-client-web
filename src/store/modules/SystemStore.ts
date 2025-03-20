@@ -1,10 +1,11 @@
 import { defineStore } from 'pinia'
 import { theme } from 'ant-design-vue'
-import { defaultColorPrimary } from '@/config'
+import { defaultBgOpacity, defaultColorPrimary } from '@/config'
 
 export interface SystemStateType {
     themeStyle: string
     colorPrimary: string
+    bgOpacity: number
     isShowMainLayout: boolean
     title: string
     compactStyle: boolean
@@ -33,6 +34,7 @@ export const useSystemStore = defineStore('SystemStore', {
         isShowMainLayout: true,
         themeStyle: 'light',
         colorPrimary: defaultColorPrimary,
+        bgOpacity: defaultBgOpacity,
         compactStyle: false
     }),
     actions: {
@@ -41,6 +43,9 @@ export const useSystemStore = defineStore('SystemStore', {
         },
         setColorPrimary(colorPrimary: string) {
             this.colorPrimary = colorPrimary
+        },
+        setBgOpacity(bgOpacity: number) {
+            this.bgOpacity = bgOpacity
         }
     },
     getters: {
@@ -51,6 +56,6 @@ export const useSystemStore = defineStore('SystemStore', {
     },
     persist: {
         storage: localStorage,
-        paths: ['themeStyle', 'colorPrimary', 'compactStyle']
+        paths: ['themeStyle', 'colorPrimary', 'compactStyle', 'bgOpacity']
     }
 })

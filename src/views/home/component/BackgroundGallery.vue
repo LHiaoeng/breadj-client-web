@@ -18,9 +18,9 @@ import {
     incrementUsage
 } from '@/api/background'
 import { DictItem, getDictList } from '@/api/dict'
-import { debounce, rgbToHex } from '@/utils/util'
+import { debounce } from '@/utils/util'
+import { getImgColorPalette } from '@/utils/colorThiefUtil'
 import { theme } from 'ant-design-vue'
-import ColorThief from 'colorthief'
 
 const { useToken } = theme
 const { token } = useToken()
@@ -43,32 +43,30 @@ if (background.value) {
     selectedBackground.value = background.value
 }
 
-const getImgColorPalette = (imageURL: string, type: number) => {
+const setImgColorPalette = async (imageURL: string, type: number) => {
     if (type === 2) {
-        backgroundStore.setBackgroundColorPalette({ color: '', palette: [] })
+        backgroundStore.setBackgroundColorPalette(new Set<string>())
         return
     }
 
-    const colorThief = new ColorThief()
+    if (!imageURL) {
+        console.warn('无效的图片 URL，无法获取调色板')
+        backgroundStore.setBackgroundColorPalette(new Set<string>())
+        return
+    }
 
-    const img = new Image()
+    let colors: Set<string> | null = null
+    try {
+        colors = await getImgColorPalette(imageURL)
+        if (!colors || !(colors instanceof Set)) {
+            throw new Error('获取到的调色板数据无效')
+        }
+    } catch (error) {
+        console.error('获取背景图片调色板失败:', error)
+    }
 
-    img.addEventListener('load', () => {
-        const [r, g, b] = colorThief.getColor(img)
-        const palette = colorThief.getPalette(img)
-
-        backgroundStore.setBackgroundColorPalette({
-            color: rgbToHex(r, g, b),
-            palette: palette.map(([red, green, blue]) => rgbToHex(red, green, blue))
-        })
-    })
-
-    // const wsrvProxyURL = '//wsrv.nl/?url='
-    const sougouProxyURL =
-        'https://img02.sogoucdn.com/v2/thumb/retype_exclude_gif/ext/auto/q/95/crop/xy/ai/t/0/?appid=122&url='
-
-    img.crossOrigin = 'Anonymous'
-    img.src = sougouProxyURL + encodeURIComponent(imageURL)
+    // 统一出口：确保始终设置颜色，失败时用空 Set 替代
+    backgroundStore.setBackgroundColorPalette(colors || new Set<string>())
 }
 
 const setBackground = () => {
@@ -80,9 +78,9 @@ const setBackground = () => {
         return
     }
 
-    getImgColorPalette(selectedBackground.value.url, selectedBackground.value.type)
-
     backgroundStore.setBackground(selectedBackground.value)
+
+    setImgColorPalette(selectedBackground.value.url, selectedBackground.value.type)
 
     incrementUsage(selectedBackground.value.id)
 }
@@ -364,7 +362,7 @@ const handleImageLoad = (title: string) => {
     .previewWindow {
         width: 320px;
         height: 180px;
-        border-radius: 8px;
+        border-radius: calc(var(--border-radius) * 1px);
         position: relative;
 
         .picture,
@@ -372,7 +370,7 @@ const handleImageLoad = (title: string) => {
             width: 320px;
             height: 180px;
             object-fit: cover;
-            border-radius: 8px;
+            border-radius: calc(var(--border-radius) * 1px);
         }
 
         .playbackButtonSection {

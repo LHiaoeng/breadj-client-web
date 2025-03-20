@@ -4,6 +4,7 @@ import { ref, computed } from 'vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { type CollapseProps } from 'ant-design-vue'
+import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
 import { colorList, themeStyleList } from './settingConfig'
 
 const systemStore = useSystemStore()
@@ -13,10 +14,11 @@ const open = ref(false)
 
 const colorStyle = computed(() => systemStore.colorPrimary)
 const themeStyle = computed(() => systemStore.themeStyle)
+const opacityValue = ref(systemStore.bgOpacity)
 const compactStyle = ref(systemStore.compactStyle)
 const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
-const activeKey = ref(['4'])
-const appearanceActiveKey = ref(['1', '2', '3'])
+const activeKey = ref(['5'])
+const appearanceActiveKey = ref(['1', '2', '3', '4'])
 
 const changeThemeStyle = (e) => {
     const { value } = e.target
@@ -42,7 +44,7 @@ defineExpose({
                 v-model:activeKey="activeKey"
                 :expand-icon-position="expandIconPosition"
             >
-                <a-collapse-panel key="4">
+                <a-collapse-panel key="5">
                     <template #header> <BgColorsOutlined /> 外观</template>
                     <a-collapse
                         v-model:activeKey="appearanceActiveKey"
@@ -56,6 +58,14 @@ defineExpose({
                                     :options="themeStyleList"
                                 />
                             </a-space>
+                        </a-collapse-panel>
+                        <a-collapse-panel key="3" header="紧凑模式">
+                            <a-switch
+                                v-model:checked="compactStyle"
+                                checked-children="开"
+                                un-checked-children="关"
+                                @change="(checked) => (systemStore.compactStyle = checked)"
+                            />
                         </a-collapse-panel>
                         <a-collapse-panel key="2" header="主题色">
                             <a-card title="常用主题色" size="small">
@@ -76,10 +86,16 @@ defineExpose({
                             </a-card>
                             <a-divider />
                             <a-card title="背景图片调色板" size="small">
+                                <!--                                <export-out-url-->
+                                <!--                                    :link="backgroundStore.background.url"-->
+                                <!--                                    :content="backgroundStore.background.title"-->
+                                <!--                                />-->
+
                                 <a-space wrap>
                                     <a-tag
-                                        v-for="(item, index) in backgroundStore
-                                            .backgroundColorPalette.palette"
+                                        v-for="(
+                                            item, index
+                                        ) in backgroundStore.backgroundColorPalette"
                                         :key="index"
                                         class="theme-color-block"
                                         :color="item"
@@ -90,12 +106,13 @@ defineExpose({
                                 </a-space>
                             </a-card>
                         </a-collapse-panel>
-                        <a-collapse-panel key="3" header="紧凑模式">
-                            <a-switch
-                                v-model:checked="compactStyle"
-                                checked-children="开"
-                                un-checked-children="关"
-                                @change="(checked) => (systemStore.compactStyle = checked)"
+                        <a-collapse-panel key="4" header="透明度">
+                            <a-slider
+                                v-model:value="opacityValue"
+                                @change="(value) => (systemStore.bgOpacity = value)"
+                                :min="0.1"
+                                :max="1"
+                                :step="0.1"
                             />
                         </a-collapse-panel>
                     </a-collapse>

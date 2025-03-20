@@ -1,8 +1,20 @@
 <script setup lang="ts">
-import { ref, reactive, h, onMounted } from 'vue'
-import type { CSSProperties } from 'vue'
+import { ref, reactive, h, onMounted, computed } from 'vue'
 import type { AnchorProps } from 'ant-design-vue'
-// import websiteData from '@/json/website.json'
+import { useSystemStore } from '@/store/modules/SystemStore'
+import { theme } from 'ant-design-vue'
+
+const { useToken } = theme
+const { token } = useToken()
+
+const systemStore = useSystemStore()
+
+const themeVariables = computed(() => {
+    return {
+        '--colorBgContainer': token.value.colorBgContainer,
+        '--bgOpacity': systemStore.bgOpacity
+    }
+})
 
 const scrollContainer = ref<HTMLElement | null>(null)
 
@@ -38,7 +50,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <a-flex align="flex-start" gap="large">
+    <a-flex align="flex-start" gap="large" :style="themeVariables">
         <div class="leftCont">
             <a-anchor
                 :get-container="() => scrollContainer"
@@ -102,7 +114,8 @@ onMounted(() => {
     }
 
     :deep(.anchorWrapper) {
-        background: rgba(255, 255, 255, 0.8);
+        background: var(--colorBgContainer);
+        opacity: var(--bgOpacity);
         padding: 12px 24px 12px 12px;
         margin-block-start: 0;
         border-radius: 8px;
@@ -146,7 +159,7 @@ onMounted(() => {
 
 .rightCont {
     .itemCard {
-        background: rgba(255, 255, 255, 0.8);
+        opacity: var(--bgOpacity);
 
         .ant-card-grid {
             border-radius: 8px;

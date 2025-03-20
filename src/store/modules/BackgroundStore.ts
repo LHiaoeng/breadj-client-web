@@ -21,11 +21,6 @@ export const backgroundTypeList: BackgroundTypeType[] = [
     }
 ]
 
-export interface BackgroundColorPalette {
-    color: string // 主颜色值
-    palette: string[] // 颜色集合
-}
-
 export interface Wallpaper {
     id?: number
     type?: number
@@ -50,7 +45,7 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         spinning: false,
         backgroundModalOpen: false,
         backgroundMaskOpacity: 1,
-        backgroundColorPalette: {}
+        backgroundColorPalette: [] as Set<string>[]
     }),
     actions: {
         setVideoPlay(isVideoPlay: boolean) {
@@ -69,7 +64,7 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         setBackgroundMaskOpacity(backgroundMaskOpacity: number) {
             this.backgroundMaskOpacity = backgroundMaskOpacity
         },
-        setBackgroundColorPalette(backgroundColorPalette: BackgroundColorPalette) {
+        setBackgroundColorPalette(backgroundColorPalette: Set<string>) {
             this.backgroundColorPalette = backgroundColorPalette
         }
     },

@@ -8,12 +8,3 @@ export function debounce(fn: Function, delay = 200) {
         }, delay)
     }
 }
-
-//  颜色rgb格式转十六进制
-export const rgbToHex = (r, g, b) =>
-    `#${[r, g, b]
-        .map((x) => {
-            const hex = x.toString(16)
-            return hex.length === 1 ? `0${hex}` : hex
-        })
-        .join('')}`

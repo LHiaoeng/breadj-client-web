@@ -17,10 +17,10 @@ const isValidLink = computed(() => {
 </script>
 
 <template>
-    <template>
+    <div>
         <a v-if="isValidLink" :href="link" target="_blank">{{ content }} <ExportOutlined /> </a>
         <template v-else> {{ content }} </template>
-    </template>
+    </div>
 </template>
 
 <style scoped lang="scss">
