@@ -1,10 +1,16 @@
 <script setup lang="ts">
-import { onUpdated, ref, onMounted } from 'vue'
+import { onUpdated, ref, onMounted, computed } from 'vue'
 import type { SizeType } from 'ant-design-vue/es/config-provider'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import useSearchSuggestionStore from '@/store/modules/SearchSuggestionStore'
 import { getSuggestionService, checkEngineAvailability } from '@/services/suggestionService/index'
 import debounceRef from '@/utils/debounceRef'
+import { useSystemStore } from '@/store/modules/SystemStore'
+import { theme } from 'ant-design-vue'
+
+const { useToken } = theme
+const { token } = useToken()
+const systemStore = useSystemStore()
 
 const mainLayoutStore = useMainLayoutStore()
 const suggestionStore = useSearchSuggestionStore()
@@ -86,12 +92,20 @@ const handleScroll = (scrollPosition: number) => {
 
     return searchInputTop
 }
+
+const themeVariables = computed(() => {
+    return {
+        '--colorBgContainer': token.value.colorBgContainer,
+        '--bgOpacity': systemStore.bgOpacity,
+        top: `${handleScroll(mainLayoutStore.scrollPosition)}%`
+    }
+})
 </script>
 
 <template>
     <div>
         <div class="dimmer" :class="{ dim: showShadow }"></div>
-        <div class="searchBox" :style="{ top: handleScroll(mainLayoutStore.scrollPosition) + '%' }">
+        <div class="searchBox" :style="themeVariables">
             <a-space-compact block :size="searchInputSize">
                 <a-select v-model:value="selectedEngine" class="engine-select">
                     <a-select-option
@@ -155,17 +169,18 @@ const handleScroll = (scrollPosition: number) => {
     margin: 0 auto;
     top: 20%;
     z-index: 4;
+    opacity: var(--bgOpacity);
 
-    :deep(.ant-select-selector, .ant-select) {
-        opacity: 0.8 !important;
-    }
-
-    :deep(.ant-input-group-addon) {
-        opacity: 0.8;
-    }
-
-    :deep(.ant-input-affix-wrapper) {
-        opacity: 0.8;
-    }
+    //:deep(.ant-select-selector, .ant-select) {
+    //    opacity: 0.8 !important;
+    //}
+    //
+    //:deep(.ant-input-group-addon) {
+    //    opacity: 0.8;
+    //}
+    //
+    //:deep(.ant-input-affix-wrapper) {
+    //    opacity: 0.8;
+    //}
 }
 </style>

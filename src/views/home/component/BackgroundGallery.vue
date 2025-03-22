@@ -425,9 +425,8 @@ const handleImageLoad = (title: string) => {
 }
 
 .backgroundSelectionSection {
-    //background-color: #4a4a4a;
     box-shadow: 0px 1.6px 3.6px rgba(0, 0, 0, 0.13), 0px 0px 2.9px rgba(0, 0, 0, 0.11);
-    border-radius: 8px;
+    border-radius: calc(var(--border-radius) * 1px);
     width: 100%;
     padding: 16px;
 
