@@ -67,6 +67,15 @@ defineExpose({
                                 @change="(checked) => (systemStore.compactStyle = checked)"
                             />
                         </a-collapse-panel>
+                        <a-collapse-panel key="4" header="透明度">
+                            <a-slider
+                                v-model:value="opacityValue"
+                                @change="(value) => (systemStore.bgOpacity = value)"
+                                :min="0.1"
+                                :max="1"
+                                :step="0.1"
+                            />
+                        </a-collapse-panel>
                         <a-collapse-panel key="2" header="主题色">
                             <a-card title="常用主题色" size="small">
                                 <a-space wrap>
@@ -99,19 +108,20 @@ defineExpose({
                                         />
                                     </a-form-item>
                                     <a-divider />
+                                    <a-form-item label="当前背景图">
+                                        <a
+                                            v-if="backgroundStore.background.url"
+                                            :href="backgroundStore.background.url"
+                                            target="_blank"
+                                            >{{ backgroundStore.background.title }}
+                                            <ExportOutlined />
+                                        </a>
+                                    </a-form-item>
                                     <a-spin :spinning="backgroundStore.paletteSpinning">
-                                        <a-form-item label="当前背景图">
-                                            <a
-                                                v-if="backgroundStore.background.url"
-                                                :href="backgroundStore.background.url"
-                                                target="_blank"
-                                                >{{ backgroundStore.background.title }}
-                                                <ExportOutlined />
-                                            </a>
-                                        </a-form-item>
                                         <a-form-item label="主色">
                                             <a-tag
                                                 class="theme-color-block"
+                                                v-if="backgroundStore.background.dominantColor"
                                                 :color="backgroundStore.background.dominantColor"
                                                 @click="
                                                     changeColor(
@@ -144,15 +154,6 @@ defineExpose({
                                     </a-spin>
                                 </a-form>
                             </a-card>
-                        </a-collapse-panel>
-                        <a-collapse-panel key="4" header="透明度">
-                            <a-slider
-                                v-model:value="opacityValue"
-                                @change="(value) => (systemStore.bgOpacity = value)"
-                                :min="0.1"
-                                :max="1"
-                                :step="0.1"
-                            />
                         </a-collapse-panel>
                     </a-collapse>
                 </a-collapse-panel>
