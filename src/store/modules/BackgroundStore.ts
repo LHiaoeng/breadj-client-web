@@ -61,9 +61,7 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
             this.background = background
 
             const imgPath =
-                background.urlBase ||
-                background.poster ||
-                (background.type === 1 ? background.url : undefined)
+                background.poster || (background.type === 1 ? background.url : undefined)
 
             if (imgPath) {
                 this.paletteSpinning = true
