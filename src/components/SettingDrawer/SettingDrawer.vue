@@ -1,6 +1,11 @@
 <script setup lang="ts">
-import { BgColorsOutlined, CheckOutlined, ExportOutlined } from '@ant-design/icons-vue'
-import { ref, computed } from 'vue'
+import { h, ref, computed } from 'vue'
+import {
+    BgColorsOutlined,
+    CheckOutlined,
+    ExportOutlined,
+    ReloadOutlined
+} from '@ant-design/icons-vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { type CollapseProps } from 'ant-design-vue'
@@ -109,13 +114,27 @@ defineExpose({
                                     </a-form-item>
                                     <a-divider />
                                     <a-form-item label="当前背景图">
-                                        <a
-                                            v-if="backgroundStore.background.url"
-                                            :href="backgroundStore.background.url"
-                                            target="_blank"
-                                            >{{ backgroundStore.background.title }}
-                                            <ExportOutlined />
-                                        </a>
+                                        <a-space warp
+                                            ><a
+                                                v-if="backgroundStore.background.url"
+                                                :href="backgroundStore.background.url"
+                                                target="_blank"
+                                                >{{ backgroundStore.background.title }}
+                                                <ExportOutlined />
+                                            </a>
+                                            <a-tooltip title="重新获取调色盘">
+                                                <a-button
+                                                    size="small"
+                                                    :icon="h(ReloadOutlined)"
+                                                    @click="
+                                                        () => {
+                                                            backgroundStore.setBgColorPalette(
+                                                                backgroundStore.background
+                                                            )
+                                                        }
+                                                    "
+                                                ></a-button> </a-tooltip
+                                        ></a-space>
                                     </a-form-item>
                                     <a-spin :spinning="backgroundStore.paletteSpinning">
                                         <a-form-item label="主色">

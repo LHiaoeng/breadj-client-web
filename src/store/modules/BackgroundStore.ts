@@ -60,6 +60,9 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
             this.spinning = true
             this.background = background
 
+            this.setBgColorPalette(background)
+        },
+        setBgColorPalette(background: Wallpaper) {
             const imgPath =
                 background.poster || (background.type === 1 ? background.url : undefined)
 
@@ -99,9 +102,6 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         },
         setBackgroundMaskOpacity(backgroundMaskOpacity: number) {
             this.backgroundMaskOpacity = backgroundMaskOpacity
-        },
-        setBackgroundColorPalette(backgroundColorPalette: Set<string>) {
-            this.backgroundColorPalette = backgroundColorPalette
         }
     },
     persist: {
