@@ -60,6 +60,6 @@ export const useSystemStore = defineStore('SystemStore', {
     },
     persist: {
         storage: localStorage,
-        paths: ['themeStyle', 'colorPrimary', 'compactStyle', 'bgOpacity']
+        paths: ['themeStyle', 'colorPrimary', 'compactStyle', 'bgOpacity', 'useBgColorPrimary']
     }
 })
