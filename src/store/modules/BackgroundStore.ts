@@ -1,4 +1,7 @@
 import { defineStore } from 'pinia'
+import { getImgColorPalette } from '@/utils/colorThiefUtil'
+import { computed } from 'vue'
+import { useSystemStore } from './SystemStore'
 
 export interface BackgroundSourceType {
     key: number
@@ -35,6 +38,8 @@ export interface Wallpaper {
     source?: number
     launchTime?: string
     bingCountry?: string
+    dominantColor?: string // 主色
+    palette?: Set<string>[] // 背景调色盘
 }
 
 export const useBackgroundStore = defineStore('BackgroundStore', {
@@ -45,7 +50,7 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         spinning: false,
         backgroundModalOpen: false,
         backgroundMaskOpacity: 1,
-        backgroundColorPalette: [] as Set<string>[]
+        paletteSpinning: false
     }),
     actions: {
         setVideoPlay(isVideoPlay: boolean) {
@@ -54,6 +59,39 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         setBackground(background: Wallpaper) {
             this.spinning = true
             this.background = background
+
+            const imgPath =
+                background.urlBase ||
+                background.poster ||
+                (background.type === 1 ? background.url : undefined)
+
+            if (imgPath) {
+                this.paletteSpinning = true
+
+                // 异步获取图片调色盘
+                getImgColorPalette(imgPath)
+                    .then((palette) => {
+                        this.paletteSpinning = false
+
+                        if (palette && palette.size > 0) {
+                            const paletteArray = Array.from(palette)
+                            const [dominantColor, ...restColors] = paletteArray
+
+                            this.background.dominantColor = dominantColor
+                            this.background.palette = restColors
+
+                            const systemStore = useSystemStore()
+                            const useBgColorPrimary = computed(() => systemStore.useBgColorPrimary)
+
+                            if (useBgColorPrimary.value) {
+                                systemStore.setColorPrimary(dominantColor)
+                            }
+                        }
+                    })
+                    .catch(() => {
+                        this.paletteSpinning = false
+                    })
+            }
         },
         setBackgroundExpire(expire: number) {
             this.backgroundExpire = expire

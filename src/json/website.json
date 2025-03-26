@@ -54,7 +54,7 @@
                     },
                     {
                         "title": "苏宁易购",
-                       "href": "https://www.suning.com/"
+                        "href": "https://www.suning.com/"
                     }
                 ]
             },
@@ -80,8 +80,8 @@
                         "href": "https://youku.com/"
                     }
                 ]
-            }
-            ,{
+            },
+            {
                 "key": "10",
                 "href": "#websiteCard10",
                 "title": "门户",
@@ -109,7 +109,7 @@
     {
         "key": "2",
         "title": "娱乐",
-         "children": [
+        "children": [
             {
                 "key": "11",
                 "href": "#websiteCard11",
@@ -155,7 +155,7 @@
                     },
                     {
                         "title": "苏宁易购",
-                       "href": "https://www.suning.com/"
+                        "href": "https://www.suning.com/"
                     }
                 ]
             },

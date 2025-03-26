@@ -19,7 +19,6 @@ import {
 } from '@/api/background'
 import { DictItem, getDictList } from '@/api/dict'
 import { debounce } from '@/utils/util'
-import { getImgColorPalette } from '@/utils/colorThiefUtil'
 import { theme } from 'ant-design-vue'
 
 const { useToken } = theme
@@ -43,32 +42,6 @@ if (background.value) {
     selectedBackground.value = background.value
 }
 
-const setImgColorPalette = async (imageURL: string, type: number) => {
-    if (type === 2) {
-        backgroundStore.setBackgroundColorPalette(new Set<string>())
-        return
-    }
-
-    if (!imageURL) {
-        console.warn('无效的图片 URL，无法获取调色板')
-        backgroundStore.setBackgroundColorPalette(new Set<string>())
-        return
-    }
-
-    let colors: Set<string> | null = null
-    try {
-        colors = await getImgColorPalette(imageURL)
-        if (!colors || !(colors instanceof Set)) {
-            throw new Error('获取到的调色板数据无效')
-        }
-    } catch (error) {
-        console.error('获取背景图片调色板失败:', error)
-    }
-
-    // 统一出口：确保始终设置颜色，失败时用空 Set 替代
-    backgroundStore.setBackgroundColorPalette(colors || new Set<string>())
-}
-
 const setBackground = () => {
     if (
         selectedBackground.value &&
@@ -79,8 +52,6 @@ const setBackground = () => {
     }
 
     backgroundStore.setBackground(selectedBackground.value)
-
-    setImgColorPalette(selectedBackground.value.url, selectedBackground.value.type)
 
     incrementUsage(selectedBackground.value.id)
 }

@@ -1,10 +1,9 @@
 <script setup lang="ts">
-import { BgColorsOutlined, CheckOutlined } from '@ant-design/icons-vue'
+import { BgColorsOutlined, CheckOutlined, ExportOutlined } from '@ant-design/icons-vue'
 import { ref, computed } from 'vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { type CollapseProps } from 'ant-design-vue'
-import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
 import { colorList, themeStyleList } from './settingConfig'
 
 const systemStore = useSystemStore()
@@ -14,6 +13,7 @@ const open = ref(false)
 
 const colorStyle = computed(() => systemStore.colorPrimary)
 const themeStyle = computed(() => systemStore.themeStyle)
+const useBgColorPrimary = computed(() => systemStore.useBgColorPrimary)
 const opacityValue = ref(systemStore.bgOpacity)
 const compactStyle = ref(systemStore.compactStyle)
 const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
@@ -37,7 +37,7 @@ defineExpose({
 
 <template>
     <div class="setting-drawer">
-        <a-drawer v-model:open="open" title="系统设置" placement="right">
+        <a-drawer v-model:open="open" title="偏好设置" placement="right">
             <a-collapse
                 ghost
                 :bordered="false"
@@ -86,24 +86,63 @@ defineExpose({
                             </a-card>
                             <a-divider />
                             <a-card title="背景图片调色板" size="small">
-                                <!--                                <export-out-url-->
-                                <!--                                    :link="backgroundStore.background.url"-->
-                                <!--                                    :content="backgroundStore.background.title"-->
-                                <!--                                />-->
-
-                                <a-space wrap>
-                                    <a-tag
-                                        v-for="(
-                                            item, index
-                                        ) in backgroundStore.backgroundColorPalette"
-                                        :key="index"
-                                        class="theme-color-block"
-                                        :color="item"
-                                        @click="changeColor(item)"
-                                    >
-                                        <CheckOutlined v-if="item === colorStyle" />
-                                    </a-tag>
-                                </a-space>
+                                <a-form layout="vertical">
+                                    <a-form-item label="使用背景图片主色作为主题色">
+                                        <a-switch
+                                            v-model:checked="useBgColorPrimary"
+                                            checked-children="开"
+                                            un-checked-children="关"
+                                            @change="
+                                                (checked) =>
+                                                    (systemStore.useBgColorPrimary = checked)
+                                            "
+                                        />
+                                    </a-form-item>
+                                    <a-divider />
+                                    <a-spin :spinning="backgroundStore.paletteSpinning">
+                                        <a-form-item label="当前背景图">
+                                            <a
+                                                v-if="backgroundStore.background.url"
+                                                :href="backgroundStore.background.url"
+                                                target="_blank"
+                                                >{{ backgroundStore.background.title }}
+                                                <ExportOutlined />
+                                            </a>
+                                        </a-form-item>
+                                        <a-form-item label="主色">
+                                            <a-tag
+                                                class="theme-color-block"
+                                                :color="backgroundStore.background.dominantColor"
+                                                @click="
+                                                    changeColor(
+                                                        backgroundStore.background.dominantColor
+                                                    )
+                                                "
+                                            >
+                                                <CheckOutlined
+                                                    v-if="
+                                                        backgroundStore.background.dominantColor ===
+                                                        colorStyle
+                                                    "
+                                                />
+                                            </a-tag>
+                                        </a-form-item>
+                                        <a-form-item label="调色盘">
+                                            <a-space wrap>
+                                                <a-tag
+                                                    v-for="(item, index) in backgroundStore
+                                                        .background.palette"
+                                                    :key="index"
+                                                    class="theme-color-block"
+                                                    :color="item"
+                                                    @click="changeColor(item)"
+                                                >
+                                                    <CheckOutlined v-if="item === colorStyle" />
+                                                </a-tag>
+                                            </a-space>
+                                        </a-form-item>
+                                    </a-spin>
+                                </a-form>
                             </a-card>
                         </a-collapse-panel>
                         <a-collapse-panel key="4" header="透明度">

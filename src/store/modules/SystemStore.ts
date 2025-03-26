@@ -4,6 +4,7 @@ import { defaultBgOpacity, defaultColorPrimary } from '@/config'
 
 export interface SystemStateType {
     themeStyle: string
+    useBgColorPrimary: boolean
     colorPrimary: string
     bgOpacity: number
     isShowMainLayout: boolean
@@ -33,6 +34,7 @@ export const useSystemStore = defineStore('SystemStore', {
         title: '面包街',
         isShowMainLayout: true,
         themeStyle: 'light',
+        useBgColorPrimary: false,
         colorPrimary: defaultColorPrimary,
         bgOpacity: defaultBgOpacity,
         compactStyle: false
@@ -46,11 +48,13 @@ export const useSystemStore = defineStore('SystemStore', {
         },
         setBgOpacity(bgOpacity: number) {
             this.bgOpacity = bgOpacity
+        },
+        setUseBgColorPrimary(useBgColorPrimary: boolean) {
+            this.useBgColorPrimary = useBgColorPrimary
         }
     },
     getters: {
         getAlgorithm: (state) => {
-            console.log('getAlgorithm', state.themeStyle, state.compactStyle)
             return computeAlgorithm(state.themeStyle, state.compactStyle)
         }
     },
