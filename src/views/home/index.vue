@@ -42,147 +42,141 @@ const showSettingDrawer = () => {
 </script>
 
 <template>
-    <div class="hp_app">
-        <a-modal
-            v-model:open="backgroundModalOpen"
-            :footer="null"
-            width="830px"
-            :destroyOnClose="false"
-            @cancel="bgModalHandleCancel"
-        >
-            <BackgroundGallery :modalOpen="backgroundModalOpen" />
-            <template #title>
-                <div class="backgroundGalleryHeading">自定义背景</div>
-            </template>
-        </a-modal>
-        <SettingDrawer ref="settingDrawerRef" />
-        <div class="hp_body">
-            <Background />
-            <div class="mainLayout" v-show="isShowMainLayout">
-                <div class="hp_top_cover_container">
-                    <div class="hp_top_cover"></div>
-                </div>
-                <div class="hp_cont">
-                    <header class="header">
-                        <a-flex class="headerStart"> </a-flex>
-
-                        <a-flex class="headerEnd" justify="center">
-                            <a-button type="text" @click="showSettingDrawer"
-                                ><MenuOutlined
-                            /></a-button>
-                        </a-flex>
-                    </header>
-                    <SearchBox class="searchBox" />
-                </div>
+    <a-modal
+        v-model:open="backgroundModalOpen"
+        :footer="null"
+        width="830px"
+        :destroyOnClose="false"
+        @cancel="bgModalHandleCancel"
+    >
+        <BackgroundGallery :modalOpen="backgroundModalOpen" />
+        <template #title>
+            <div class="backgroundGalleryHeading">自定义背景</div>
+        </template>
+    </a-modal>
+    <SettingDrawer ref="settingDrawerRef" />
+    <div class="hp_body">
+        <Background />
+        <div class="mainLayout" v-show="isShowMainLayout">
+            <div class="hp_top_cover_container">
+                <div class="hp_top_cover"></div>
             </div>
-            <Content />
+            <div class="hp_cont">
+                <header class="header">
+                    <a-flex class="headerStart"> </a-flex>
+
+                    <a-flex class="headerEnd" justify="center">
+                        <a-button type="text" @click="showSettingDrawer"><MenuOutlined /></a-button>
+                    </a-flex>
+                </header>
+                <SearchBox class="searchBox" />
+            </div>
         </div>
+        <Content />
     </div>
 </template>
 
 <style scoped lang="scss">
-.hp_app {
-    .hp_body {
-        .hp_cont {
-            height: 100%;
-            width: 80%;
-            margin: auto;
-            position: relative;
-        }
+.hp_body {
+    .hp_cont {
+        height: 100%;
+        width: 80%;
+        margin: auto;
+        position: relative;
+    }
+}
+
+.searchBox {
+}
+
+.mainLayout {
+    .overlayGradient {
+        width: 100%;
+        height: 100%;
+        position: fixed;
+        top: 0;
     }
 
-    .searchBox {
-    }
+    .hp_top_cover_container {
+        overflow: hidden;
+        position: fixed;
+        top: 0;
+        height: 200px;
+        z-index: 2;
+        width: 100%;
 
-    .mainLayout {
-        .overlayGradient {
+        .hp_top_cover {
+            top: 0;
+            left: 0;
             width: 100%;
-            height: 100%;
-            position: fixed;
-            top: 0;
-        }
-
-        .hp_top_cover_container {
-            overflow: hidden;
-            position: fixed;
-            top: 0;
-            height: 200px;
+            height: 100vh;
             z-index: 2;
-            width: 100%;
+            //background-position: center;
+            //background-size: cover;
 
-            .hp_top_cover {
-                top: 0;
-                left: 0;
+            .background-video {
+                //position: absolute;
+                //top: 0;
+                //left: 0;
+                object-fit: cover;
                 width: 100%;
-                height: 100vh;
-                z-index: 2;
-                //background-position: center;
-                //background-size: cover;
+                height: 100%;
+            }
 
-                .background-video {
-                    //position: absolute;
-                    //top: 0;
-                    //left: 0;
-                    object-fit: cover;
-                    width: 100%;
-                    height: 100%;
-                }
-
-                .hp_top_cover_dim {
-                    background: #555;
-                    height: 100%;
-                    width: 100%;
-                    opacity: 0;
-                }
+            .hp_top_cover_dim {
+                background: #555;
+                height: 100%;
+                width: 100%;
+                opacity: 0;
             }
         }
+    }
 
-        .hp_cont {
-            width: 80%;
-            margin: auto;
-            position: relative;
-            height: 100%;
+    .hp_cont {
+        width: 80%;
+        margin: auto;
+        position: relative;
+        height: 100%;
 
-            .header {
-                display: flex;
-                //justify-content: space-between;
-                justify-content: flex-end;
-                align-items: center;
+        .header {
+            display: flex;
+            //justify-content: space-between;
+            justify-content: flex-end;
+            align-items: center;
 
-                width: 100%;
-                height: 5vh;
-
-                position: fixed;
-                top: 0;
-                left: 0;
-                z-index: 3;
-                padding: 0 24px;
-
-                .headerStart {
-                }
-
-                .headerEnd {
-                }
-            }
-        }
-
-        .content {
-            display: block;
-            top: 200px;
-            min-width: 768px;
-            overflow: hidden;
             width: 100%;
-            bottom: 0;
-            position: absolute;
-        }
+            height: 5vh;
 
-        .floatButtonGroup {
             position: fixed;
-            bottom: 7px;
-            right: 12px;
-            z-index: 100;
-            transition: opacity 0.2s ease 0s;
+            top: 0;
+            left: 0;
+            z-index: 3;
+            padding: 0 24px;
+
+            .headerStart {
+            }
+
+            .headerEnd {
+            }
         }
+    }
+
+    .content {
+        display: block;
+        top: 200px;
+        min-width: 768px;
+        overflow: hidden;
+        width: 100%;
+        bottom: 0;
+        position: absolute;
+    }
+
+    .floatButtonGroup {
+        position: fixed;
+        bottom: 7px;
+        right: 12px;
+        z-index: 100;
+        transition: opacity 0.2s ease 0s;
     }
 }
 </style>

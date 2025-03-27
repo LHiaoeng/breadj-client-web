@@ -76,7 +76,7 @@ defineExpose({
                             <a-slider
                                 v-model:value="opacityValue"
                                 @change="(value) => (systemStore.bgOpacity = value)"
-                                :min="0.1"
+                                :min="0"
                                 :max="1"
                                 :step="0.1"
                             />

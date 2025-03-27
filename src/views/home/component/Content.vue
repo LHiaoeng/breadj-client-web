@@ -4,9 +4,23 @@ import Footer from '@/views/home/component/Footer.vue'
 
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
 import FloatButtonGroup from '@/views/home/component/FloatButtonGroup.vue'
-import BackToTop from '@/views/home/component/BackToTop.vue'
+import { theme } from 'ant-design-vue'
+import { useSystemStore } from '@/store/modules/SystemStore'
+
+const { useToken } = theme
+const { token } = useToken()
+const systemStore = useSystemStore()
+
+const themeVariables = computed(() => {
+    return {
+        '--controlHeight': token.value.controlHeight,
+        '--margin': token.value.margin,
+        '--padding': token.value.padding,
+        '--bgOpacity': systemStore.bgOpacity
+    }
+})
 
 const backgroundStore = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
@@ -45,7 +59,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="content">
+    <div class="content" :style="themeVariables">
         <div class="scrollCont" @scroll="handleScroll" ref="scrollElement">
             <div class="vs_cont">
                 <div class="mc_caro">
@@ -66,7 +80,6 @@ onMounted(() => {
 <style scoped lang="scss">
 .content {
     display: block;
-    //top: calc(5vh + 9.0625rem);
     top: 200px;
     overflow: hidden;
     width: 100%;
@@ -94,6 +107,7 @@ onMounted(() => {
         height: 100%;
         bottom: 0;
         position: absolute;
+        opacity: var(--bgOpacity);
 
         .back-to-top-btn {
             position: fixed;
@@ -102,13 +116,11 @@ onMounted(() => {
             z-index: 10;
         }
 
-        :deep(.ant-float-btn) {
-            opacity: 0.8;
-        }
-
         .vs_cont {
-            transition: all 0.2s;
-            top: calc(100% - 48px);
+            top: calc(
+                100% - (var(--controlHeight) * 1px) - (var(--margin) * 1px) -
+                    ((var(--padding) / 2) * 1px)
+            );
             position: relative;
             width: 50%;
             margin: auto;
@@ -121,11 +133,10 @@ onMounted(() => {
                 position: relative;
 
                 .musCard {
-                    height: 2.5rem;
                     text-align: left;
                     right: 0;
                     display: inline-block;
-                    margin-bottom: 0.5rem;
+                    margin-bottom: calc(var(--margin) * 1px);
                     position: relative;
                     user-select: none;
                 }

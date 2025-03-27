@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import {
     PlayCircleOutlined,
     PauseCircleOutlined,
@@ -18,6 +18,18 @@ import { storeToRefs } from 'pinia'
 import { getRandomWallpaper } from '@/api/background'
 import CopyrightUrl from '@/components/common/CopyrightUrl.vue'
 import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
+import { theme } from 'ant-design-vue'
+
+const { useToken } = theme
+const { token } = useToken()
+
+const themeVariables = computed(() => {
+    return {
+        '--colorBgContainer': token.value.colorBgContainer,
+        '--borderRadiusLG': token.value.borderRadiusLG,
+        '--padding': token.value.padding
+    }
+})
 
 defineProps<{
     vertical?: {
@@ -94,8 +106,6 @@ const setVisible = (value: boolean): void => {
     visible.value = value
 }
 
-const targetElement = ref<HTMLElement | null>(null)
-
 const getDescriptionAudio = (description: string) => {
     if (!description) return
 
@@ -109,14 +119,8 @@ onMounted(() => {})
 </script>
 
 <template>
-    <div>
-        <a-flex
-            class="container"
-            gap="small"
-            :vertical="vertical"
-            :justify="justify"
-            ref="targetElement"
-        >
+    <div class="container" :style="themeVariables">
+        <a-space :size="0">
             <a-button
                 :size="btnSize"
                 v-if="background.type === 1"
@@ -173,7 +177,7 @@ onMounted(() => {})
             <!--            <a-button :size="btnSize" type="text" title="展开背景" @click="toggleOverlay"-->
             <!--                ><component :is="getBackgroundShowIcon()"-->
             <!--            /></a-button>-->
-        </a-flex>
+        </a-space>
         <div class="hideComponent">
             <a-image
                 :preview="{
@@ -188,27 +192,13 @@ onMounted(() => {})
 
 <style scoped lang="scss">
 .container {
-    background: rgba(0, 0, 0, 0.77);
-    border-radius: 4px;
-    padding: 2px;
-
-    button {
-        color: white;
-        width: auto;
-    }
-    button:hover {
-        color: white;
-        background: rgba(240, 240, 240, 0.2);
-    }
+    background: var(--colorBgContainer);
+    border-radius: calc(var(--borderRadiusLG) * 1px);
+    padding: calc(var(--padding) / 4 * 1px);
 }
 
 .hideComponent {
     display: none;
-}
-
-.backgroundGalleryHeading {
-    font-weight: 600;
-    font-size: 24px;
 }
 
 .museumCardCreditsContainer {

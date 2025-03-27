@@ -7,11 +7,15 @@ import { theme } from 'ant-design-vue'
 const { useToken } = theme
 const { token } = useToken()
 
+const marginToken = computed(() => token.value.margin)
+
 const systemStore = useSystemStore()
 
 const themeVariables = computed(() => {
     return {
         '--colorBgContainer': token.value.colorBgContainer,
+        '--borderRadiusLG': token.value.borderRadiusLG,
+        '--margin': token.value.margin,
         '--bgOpacity': systemStore.bgOpacity
     }
 })
@@ -50,7 +54,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <a-flex align="flex-start" gap="large" :style="themeVariables">
+    <a-flex align="flex-start" :gap="marginToken" :style="themeVariables">
         <div class="leftCont">
             <a-anchor
                 :get-container="() => scrollContainer"
@@ -61,7 +65,7 @@ onMounted(() => {
             ></a-anchor>
         </div>
 
-        <a-flex class="rightCont" flex="1" vertical gap="large">
+        <a-flex class="rightCont" flex="1" vertical :gap="marginToken">
             <a-card
                 :title="item.title"
                 size="small"
@@ -74,6 +78,7 @@ onMounted(() => {
                     style="width: 20%"
                     v-for="site in item.websiteList"
                     :key="site.key"
+                    :title="site.title"
                     @click="cardClick(site.href)"
                 >
                     <a-card-meta :title="site.title">
@@ -115,10 +120,9 @@ onMounted(() => {
 
     :deep(.anchorWrapper) {
         background: var(--colorBgContainer);
-        opacity: var(--bgOpacity);
         padding: 12px 24px 12px 12px;
         margin-block-start: 0;
-        border-radius: 8px;
+        border-radius: calc(var(--borderRadiusLG) * 1px);
         max-height: calc(100vh - 194px - 65px);
         overflow: hidden;
         overflow-y: auto;
@@ -159,10 +163,8 @@ onMounted(() => {
 
 .rightCont {
     .itemCard {
-        opacity: var(--bgOpacity);
-
         .ant-card-grid {
-            border-radius: 8px;
+            border-radius: calc(var(--borderRadiusLG) * 1px);
             &:hover {
                 cursor: pointer;
             }
