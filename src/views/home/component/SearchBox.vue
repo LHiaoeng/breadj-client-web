@@ -127,7 +127,6 @@ const themeVariables = computed(() => {
                     :backfill="true"
                     @select="onSearch"
                     :defaultActiveFirstOption="false"
-                    :defaultOpen="true"
                     style="width: 100%"
                 >
                     <a-input-search
@@ -162,7 +161,6 @@ const themeVariables = computed(() => {
 }
 
 .searchBox {
-    width: 50%;
     position: fixed;
     left: 0;
     right: 0;
@@ -170,17 +168,5 @@ const themeVariables = computed(() => {
     top: 20%;
     z-index: 4;
     opacity: var(--bgOpacity);
-
-    //:deep(.ant-select-selector, .ant-select) {
-    //    opacity: 0.8 !important;
-    //}
-    //
-    //:deep(.ant-input-group-addon) {
-    //    opacity: 0.8;
-    //}
-    //
-    //:deep(.ant-input-affix-wrapper) {
-    //    opacity: 0.8;
-    //}
 }
 </style>

@@ -89,14 +89,12 @@ onMounted(() => {
 
     .hp_cont {
         height: 100%;
-        width: 80%;
         margin: auto;
         position: relative;
     }
 
     .scrollCont {
         outline: none;
-        //width: calc(100% + 20px);
         width: 100%;
         /* 隐藏Firefox滚动条 */
         scrollbar-width: none;
@@ -122,7 +120,6 @@ onMounted(() => {
                     ((var(--padding) / 2) * 1px)
             );
             position: relative;
-            width: 50%;
             margin: auto;
             color: #111;
 

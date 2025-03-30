@@ -1,0 +1,150 @@
+<script setup lang="ts">
+import { ref, onMounted, watch } from 'vue'
+import { BingRequest, getBingWallpapers } from '@/api/background/bingService'
+import { useBackgroundStore, Wallpaper } from '@/store/modules/BackgroundStore'
+import { storeToRefs } from 'pinia'
+import dayjs from 'dayjs'
+
+const backgroundStore = useBackgroundStore()
+const { background, isVideoPlay, backgroundExpire, spinning, backgroundMaskOpacity } =
+    storeToRefs(backgroundStore)
+
+// 背景视频元素
+const backgroundVideoRef = ref<HTMLVideoElement | null>(null)
+
+const defaultBackground: Wallpaper = {
+    type: 2,
+    url: './animated-bilgewater.webm',
+    poster: 'https://game.gtimg.cn/images/lol/universe/v1/assets/blt8efd86a20a7fc6ca-bilgewater_splash.jpg',
+    title: '比尔吉沃特',
+    titleLink: 'https://yz.lol.qq.com/zh_CN/region/bilgewater/',
+    copyright: '英雄联盟',
+    copyrightLink: 'https://lol.qq.com/',
+    description:
+        '在远离大陆的蓝焰群岛边缘，坐落着独一无二的港城比尔吉沃特。海蛇猎人、码头帮派和走私偷运者从已知世界的四面八方来到这里安家落户。在这里，富可敌国或是家破人亡都只在转瞬之间。对于那些逃避审判、债务和迫害的人，这个城市能让他们重获新生，因为在比尔吉沃特的蜿蜒街路上，没人会在乎你的过去。话虽如此，每当拂晓之际，粗心大意之人都会漂在港湾中，钱袋空空，喉头见血......\n'
+}
+
+const handleMediaLoad = () => {
+    spinning.value = false
+}
+
+const handleError = () => {
+    spinning.value = false
+}
+
+const fetchBingBackground = async () => {
+    const req: BingRequest = { format: 'js', idx: -1, n: 1, uhd: 1 }
+    try {
+        const res = await getBingWallpapers(req)
+        const bg = res.data.length > 0 ? res.data[0] : defaultBackground
+        backgroundStore.setBackground(bg)
+    } catch {
+        backgroundStore.setBackground(defaultBackground)
+    }
+    backgroundStore.setBackgroundExpire(dayjs().endOf('day').valueOf())
+}
+
+const initBackground = () => {
+    if (!background.value || backgroundExpire.value < Date.now()) {
+        fetchBingBackground()
+    }
+}
+
+const initBackgroundVideo = () => {
+    // 监听视频播放状态
+    backgroundVideoRef.value?.addEventListener('play', () => {
+        isVideoPlay.value = true
+    })
+    backgroundVideoRef.value?.addEventListener('pause', () => {
+        isVideoPlay.value = false
+    })
+}
+
+watch(isVideoPlay, (newValue) => {
+    if (backgroundVideoRef.value) {
+        if (newValue) {
+            backgroundVideoRef.value.play()
+        } else {
+            backgroundVideoRef.value.pause()
+        }
+    }
+})
+
+onMounted(() => {
+    initBackground()
+
+    initBackgroundVideo()
+})
+</script>
+
+<template>
+    <div class="background-container" v-if="background" :style="{ opacity: backgroundMaskOpacity }">
+        <a-spin
+            :spinning="spinning"
+            wrapperClassName="bgSpin"
+            size="large"
+            :tip="`${background.title} 加载中...`"
+        >
+            <div class="media-wrapper backgroundMask">
+                <img
+                    v-if="background.type === 1"
+                    :src="background.url"
+                    :alt="background.title"
+                    @load="handleMediaLoad"
+                    @error="handleError"
+                    referrerpolicy="no-referrer"
+                    class="background-image"
+                />
+                <video
+                    v-else-if="background.type === 2"
+                    ref="backgroundVideoRef"
+                    :src="background.url"
+                    :poster="background.poster"
+                    @loadedmetadata="handleMediaLoad"
+                    autoplay
+                    loop
+                    muted
+                    class="background-video"
+                ></video>
+            </div>
+        </a-spin>
+    </div>
+</template>
+
+<style scoped lang="scss">
+.background-container {
+    width: 100vw;
+    height: 100vh;
+    left: 0;
+    top: 0;
+    position: absolute;
+    overflow: hidden;
+
+    :deep(.ant-spin) {
+        min-height: 100vh;
+        z-index: 1 !important;
+    }
+
+    .media-wrapper {
+        position: relative;
+        min-height: 100vh;
+
+        .background-image,
+        .background-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            object-fit: cover;
+            width: 100%;
+            height: 100%;
+        }
+    }
+
+    .backgroundMask {
+        background: #555;
+        height: 100%;
+        width: 100%;
+        opacity: 1;
+    }
+}
+</style>
