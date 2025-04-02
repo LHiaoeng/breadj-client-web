@@ -143,6 +143,8 @@ const themeVariables = computed(() => {
 </template>
 
 <style scoped lang="scss">
+@import '@/styles/global.scss';
+
 .dimmer {
     position: fixed;
     width: 100%;
@@ -164,9 +166,10 @@ const themeVariables = computed(() => {
     position: fixed;
     left: 0;
     right: 0;
+    width: $mainContent-width;
     margin: 0 auto;
     top: 20%;
-    z-index: 4;
+    z-index: var(--searchBox-zIndex);
     opacity: var(--bgOpacity);
 }
 </style>

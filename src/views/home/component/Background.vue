@@ -62,7 +62,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, onMounted, onBeforeUnmount, watch } from 'vue'
+import { ref, onMounted, watch } from 'vue'
 
 import { BingRequest, getBingWallpapers } from '@/api/background/bingService'
 import { useBackgroundStore, Wallpaper } from '@/store/modules/BackgroundStore'
@@ -166,6 +166,8 @@ const handleImageError = () => {
 </script>
 
 <style scoped lang="scss">
+@import '@/styles/global.scss';
+
 .background-container {
     width: 100vw;
     height: 100vh;
@@ -173,10 +175,11 @@ const handleImageError = () => {
     top: 0;
     position: absolute;
     overflow: hidden;
+    z-index: $bg-zIndex;
 
     :deep(.ant-spin) {
         min-height: 100vh;
-        z-index: 1 !important;
+        z-index: $bg-zIndex !important;
     }
 
     .media-wrapper {

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { h, ref, computed } from 'vue'
+import { h, ref } from 'vue'
 import {
     BgColorsOutlined,
     CheckOutlined,
@@ -9,6 +9,7 @@ import {
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { type CollapseProps } from 'ant-design-vue'
+import { storeToRefs } from 'pinia'
 import { colorList, themeStyleList } from './settingConfig'
 
 const systemStore = useSystemStore()
@@ -16,21 +17,14 @@ const backgroundStore = useBackgroundStore()
 
 const open = ref(false)
 
-const colorStyle = computed(() => systemStore.colorPrimary)
-const themeStyle = computed(() => systemStore.themeStyle)
-const useBgColorPrimary = computed(() => systemStore.useBgColorPrimary)
-const opacityValue = ref(systemStore.bgOpacity)
-const compactStyle = ref(systemStore.compactStyle)
+const { bgOpacity, compactStyle, colorPrimary, themeStyle, useBgColorPrimary } =
+    storeToRefs(systemStore)
+
 const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
 const activeKey = ref(['5'])
 const appearanceActiveKey = ref(['1', '2', '3', '4'])
 
-const changeThemeStyle = (e) => {
-    const { value } = e.target
-    systemStore.setThemeStyle(value)
-}
-
-const changeColor = (color) => {
+const changeColor = (color: string) => {
     systemStore.setColorPrimary(color)
 }
 
@@ -59,7 +53,6 @@ defineExpose({
                             <a-space direction="vertical">
                                 <a-radio-group
                                     v-model:value="themeStyle"
-                                    @change="changeThemeStyle"
                                     :options="themeStyleList"
                                 />
                             </a-space>
@@ -69,17 +62,10 @@ defineExpose({
                                 v-model:checked="compactStyle"
                                 checked-children="开"
                                 un-checked-children="关"
-                                @change="(checked) => (systemStore.compactStyle = checked)"
                             />
                         </a-collapse-panel>
                         <a-collapse-panel key="4" header="透明度">
-                            <a-slider
-                                v-model:value="opacityValue"
-                                @change="(value) => (systemStore.bgOpacity = value)"
-                                :min="0"
-                                :max="1"
-                                :step="0.1"
-                            />
+                            <a-slider v-model:value="bgOpacity" :min="0" :max="1" :step="0.1" />
                         </a-collapse-panel>
                         <a-collapse-panel key="2" header="主题色">
                             <a-card title="常用主题色" size="small">
@@ -93,7 +79,7 @@ defineExpose({
                                             :color="item.color"
                                             @click="changeColor(item.color)"
                                         >
-                                            <CheckOutlined v-if="item.color === colorStyle" />
+                                            <CheckOutlined v-if="item.color === colorPrimary" />
                                         </a-tag>
                                     </a-tooltip>
                                 </a-space>
@@ -106,10 +92,6 @@ defineExpose({
                                             v-model:checked="useBgColorPrimary"
                                             checked-children="开"
                                             un-checked-children="关"
-                                            @change="
-                                                (checked) =>
-                                                    (systemStore.useBgColorPrimary = checked)
-                                            "
                                         />
                                     </a-form-item>
                                     <a-divider />
@@ -151,7 +133,7 @@ defineExpose({
                                                 <CheckOutlined
                                                     v-if="
                                                         backgroundStore.background.dominantColor ===
-                                                        colorStyle
+                                                        colorPrimary
                                                     "
                                                 />
                                             </a-tag>
@@ -166,7 +148,7 @@ defineExpose({
                                                     :color="item"
                                                     @click="changeColor(item)"
                                                 >
-                                                    <CheckOutlined v-if="item === colorStyle" />
+                                                    <CheckOutlined v-if="item === colorPrimary" />
                                                 </a-tag>
                                             </a-space>
                                         </a-form-item>

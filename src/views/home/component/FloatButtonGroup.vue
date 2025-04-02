@@ -194,7 +194,6 @@ onMounted(() => {})
 .container {
     background: var(--colorBgContainer);
     border-radius: calc(var(--borderRadiusLG) * 1px);
-    padding: calc(var(--padding) / 4 * 1px);
 }
 
 .hideComponent {

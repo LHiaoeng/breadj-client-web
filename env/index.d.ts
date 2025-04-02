@@ -2,6 +2,8 @@
 interface ImportMetaEnv {
     /** 标题 */
     VITE_APP_TITLE: string
+    /** SLOGAN */
+    VITE_APP_SLOGAN: string
     /** 接口地址 */
     VITE_REQUEST_BASE_URL: string
 }

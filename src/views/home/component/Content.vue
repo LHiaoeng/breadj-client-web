@@ -78,6 +78,8 @@ onMounted(() => {
 </template>
 
 <style scoped lang="scss">
+@import '@/styles/global.scss';
+
 .content {
     display: block;
     top: 200px;
@@ -85,7 +87,7 @@ onMounted(() => {
     width: 100%;
     bottom: 0;
     position: absolute;
-    z-index: 2;
+    z-index: var(--mainContent-zIndex);
 
     .hp_cont {
         height: 100%;
@@ -115,11 +117,9 @@ onMounted(() => {
         }
 
         .vs_cont {
-            top: calc(
-                100% - (var(--controlHeight) * 1px) - (var(--margin) * 1px) -
-                    ((var(--padding) / 2) * 1px)
-            );
+            top: calc(100% - (var(--controlHeight) * 1px) - (var(--margin) * 1px));
             position: relative;
+            width: $mainContent-width;
             margin: auto;
             color: #111;
 
