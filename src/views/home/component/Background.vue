@@ -73,6 +73,7 @@ import { SoundOutlined } from '@ant-design/icons-vue'
 import dayjs from 'dayjs'
 import CopyrightUrl from '@/components/common/CopyrightUrl.vue'
 import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
+import { ApiResponse } from '@/utils/request'
 
 const backgroundStore = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
@@ -133,7 +134,7 @@ onMounted(() => {
 
         if (backgroundExpire.value < nowTimestamp) {
             getBingWallpapers(req)
-                .then((res: Wallpaper[]) => {
+                .then((res: ApiResponse<Wallpaper[]>) => {
                     background.value = res.data.length > 0 ? res.data[0] : defaultBackground
                 })
                 .catch(() => {
