@@ -103,7 +103,7 @@ const themeVariables = computed(() => {
 </script>
 
 <template>
-    <div>
+    <div class="searchBox-container">
         <div class="dimmer" :class="{ dim: showShadow }"></div>
         <div class="searchBox" :style="themeVariables">
             <a-space-compact block :size="searchInputSize">
@@ -143,6 +143,9 @@ const themeVariables = computed(() => {
 </template>
 
 <style scoped lang="scss">
+.searchBox-container {
+}
+
 .dimmer {
     position: fixed;
     width: 100%;
@@ -167,7 +170,7 @@ const themeVariables = computed(() => {
     width: $mainContent-width;
     margin: 0 auto;
     top: 20%;
-    z-index: var(--searchBox-zIndex);
+    z-index: $searchBox-zIndex;
     opacity: var(--bgOpacity);
 }
 </style>
