@@ -78,8 +78,6 @@ onMounted(() => {
 </template>
 
 <style scoped lang="scss">
-@import '@/styles/global.scss';
-
 .content {
     display: block;
     top: 200px;
@@ -87,7 +85,7 @@ onMounted(() => {
     width: 100%;
     bottom: 0;
     position: absolute;
-    z-index: var(--mainContent-zIndex);
+    z-index: $mainContent-zIndex;
 
     .hp_cont {
         height: 100%;

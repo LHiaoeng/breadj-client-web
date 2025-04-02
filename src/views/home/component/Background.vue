@@ -167,8 +167,6 @@ const handleImageError = () => {
 </script>
 
 <style scoped lang="scss">
-@import '@/styles/global.scss';
-
 .background-container {
     width: 100vw;
     height: 100vh;

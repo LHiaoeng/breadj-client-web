@@ -45,7 +45,6 @@ const showSettingDrawer = () => {
 </template>
 
 <style scoped lang="scss">
-@import '@/styles/global.scss';
 .header {
     position: fixed;
     top: 0;

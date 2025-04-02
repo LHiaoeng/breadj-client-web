@@ -143,8 +143,6 @@ const themeVariables = computed(() => {
 </template>
 
 <style scoped lang="scss">
-@import '@/styles/global.scss';
-
 .dimmer {
     position: fixed;
     width: 100%;
