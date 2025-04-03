@@ -10,6 +10,10 @@ import { useSystemStore } from '@/store/modules/SystemStore'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { type CollapseProps } from 'ant-design-vue'
 import { storeToRefs } from 'pinia'
+import weChatPaymentCode from '@/assets/pic/payment/WeChat_Payment_Code.jpg'
+import weChatAppreciationCode from '@/assets/pic/payment/WeChat_Appreciation_Code.jpg'
+import alipayPaymentCode from '@/assets/pic/payment/Alipay_Payment_Code.jpg'
+import alipayRedEnvelopeCode from '@/assets/pic/payment/Alipay_Red_Envelope_Code.jpg'
 import { colorList, themeStyleList } from './settingConfig'
 
 const systemStore = useSystemStore()
@@ -26,6 +30,13 @@ const appearanceActiveKey = ref(['1', '2', '3', '4'])
 
 const changeColor = (color: string) => {
     systemStore.setColorPrimary(color)
+}
+
+const paymentCodes = {
+    weChatPaymentCode,
+    weChatAppreciationCode,
+    alipayPaymentCode,
+    alipayRedEnvelopeCode
 }
 
 // 导出 open 属性
@@ -159,6 +170,22 @@ defineExpose({
                     </a-collapse>
                 </a-collapse-panel>
             </a-collapse>
+            <a-divider />
+            <a-card class="gift_card" title="打赏" size="small">
+                <div class="gift_title">如果你觉得本网站不错，可以请作者喝杯咖啡☕</div>
+                <a-card-grid>
+                    <a-image :src="paymentCodes.weChatPaymentCode" alt="维修收款码"
+                /></a-card-grid>
+                <a-card-grid
+                    ><a-image :src="paymentCodes.weChatAppreciationCode" alt="微信赞赏码"
+                /></a-card-grid>
+                <a-card-grid
+                    ><a-image :src="paymentCodes.alipayPaymentCode" alt="支付宝收款码"
+                /></a-card-grid>
+                <a-card-grid
+                    ><a-image :src="paymentCodes.alipayRedEnvelopeCode" alt="支付宝扫码领红包"
+                /></a-card-grid>
+            </a-card>
         </a-drawer>
     </div>
 </template>
@@ -171,5 +198,24 @@ defineExpose({
     cursor: pointer;
     align-items: center;
     justify-content: center;
+}
+.gift_card {
+    .gift_title {
+        width: 100%;
+        padding: 6px;
+    }
+
+    :deep(.ant-card-grid) {
+        width: 50%;
+        padding: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    img {
+        width: 100%;
+        height: auto; // 保持图片的宽高比
+    }
 }
 </style>
