@@ -176,7 +176,8 @@ defineExpose({
             <a-card class="gift_card" title="打赏">
                 <a-modal
                     v-model:open="openCoffeeModal"
-                    :width="650"
+                    :width="800"
+                    :body-style="{ height: '600px' }"
                     :footer="null"
                     title="For The Love Of Coffee"
                 >

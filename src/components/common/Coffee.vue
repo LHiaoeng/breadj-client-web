@@ -1,6 +1,6 @@
 <script setup lang="ts">
 // 定义咖啡选项
-import { ref } from 'vue'
+import { onMounted, onBeforeUnmount, ref } from 'vue'
 
 interface CoffeeOption {
     id: string
@@ -39,10 +39,50 @@ function formatOption(option: string): string {
 function selectCoffee(optionId: string): void {
     selectedCoffee.value = coffeeOptions.find((option) => option.id === optionId)
 }
+
+const containerRef = ref(null)
+const containerStyle = ref({ '--scale': 1, '--options-translate': '259px 12px' })
+let resizeObserver = null
+
+function updateStyles(height) {
+    if (height <= 430) {
+        containerStyle.value = {
+            '--scale': 0.7,
+            '--options-translate': '259px 2px'
+        }
+    } else if (height <= 500) {
+        containerStyle.value = {
+            '--scale': 0.8,
+            '--options-translate': '259px 6px'
+        }
+    } else {
+        containerStyle.value = {
+            '--scale': 1,
+            '--options-translate': '259px 12px'
+        }
+    }
+}
+
+onMounted(() => {
+    resizeObserver = new ResizeObserver((entries) => {
+        entries.forEach((entry) => {
+            const { height } = entry.contentRect
+            updateStyles(height)
+        })
+    })
+
+    if (containerRef.value) {
+        resizeObserver.observe(containerRef.value)
+    }
+})
+
+onBeforeUnmount(() => {
+    if (resizeObserver) resizeObserver.disconnect()
+})
 </script>
 
 <template>
-    <div class="container">
+    <div class="container" ref="containerRef" :style="containerStyle">
         <div class="options">
             <div v-for="option in coffeeList" :key="option.id" @click="selectCoffee(option.id)">
                 {{ option.label }}
@@ -81,38 +121,32 @@ function selectCoffee(optionId: string): void {
 
 <style scoped lang="scss">
 $color: #4628148e;
+* {
+    box-sizing: border-box;
+}
 
 .container {
+    position: relative;
     display: flex;
     flex-direction: row;
     justify-content: center;
     align-items: center;
     background: #cebca6;
-    height: 560px;
+    height: 100%;
     overflow: hidden;
-    box-sizing: border-box;
+}
+
+.container > * {
+    scale: var(--scale);
 }
 
 .author {
     position: absolute;
-    bottom: 25px;
-    left: 20px;
+    bottom: 0;
+    left: 0;
     color: $color;
 }
 
-@media screen and (max-height: 500px) {
-    .container > * {
-        scale: 0.8;
-    }
-}
-@media screen and (max-height: 430px) {
-    .container > * {
-        scale: 0.7;
-    }
-    .options {
-        translate: 259px 2px !important;
-    }
-}
 .options {
     position: relative;
     width: 200px;
@@ -146,7 +180,7 @@ $color: #4628148e;
     top: 0;
     bottom: 0;
     margin: auto;
-    translate: 259px 12px;
+    translate: var(--options-translate);
     transform-origin: -157px 107%;
     rotate: -100deg;
 }
@@ -160,7 +194,7 @@ $color: #4628148e;
 }
 .options > div {
     --_speed: 4;
-    color: $color;
+    color: #4628148e;
     position: absolute;
     border-radius: 4px;
     background-color: rgba(255, 255, 255, 0.2);
