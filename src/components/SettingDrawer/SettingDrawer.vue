@@ -119,6 +119,7 @@ defineExpose({
                                             <a-tooltip title="重新获取调色盘">
                                                 <a-button
                                                     size="small"
+                                                    type="text"
                                                     :icon="h(ReloadOutlined)"
                                                     @click="
                                                         () => {
@@ -173,15 +174,18 @@ defineExpose({
             </a-collapse>
             <a-divider />
             <a-card class="gift_card" title="打赏">
-                <a-modal v-model:open="openCoffeeModal" :width="600" :footer="null">
+                <a-modal
+                    v-model:open="openCoffeeModal"
+                    :width="650"
+                    :footer="null"
+                    title="For The Love Of Coffee"
+                >
                     <Coffee />
                 </a-modal>
                 <div class="gift_title">
-                    如果你觉得本网站不错，可以请作者喝杯咖啡<span
-                        @click="showCoffeeModal"
-                        style="cursor: pointer"
-                        >☕</span
-                    >
+                    如果你觉得本网站不错，可以请作者喝杯咖啡<a-tooltip title="了解一下咖啡">
+                        <a-button size="small" type="text" @click="showCoffeeModal">☕</a-button>
+                    </a-tooltip>
                 </div>
                 <a-card-grid>
                     <a-image :src="paymentCodes.weChatPaymentCode" alt="维修收款码"

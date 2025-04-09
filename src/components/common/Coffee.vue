@@ -87,7 +87,6 @@ $color: #4628148e;
     flex-direction: row;
     justify-content: center;
     align-items: center;
-    margin: 10px;
     background: #cebca6;
     height: 560px;
     overflow: hidden;
