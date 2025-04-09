@@ -41,6 +41,7 @@ declare module 'vue' {
     ATag: typeof import('ant-design-vue/es')['Tag']
     ATooltip: typeof import('ant-design-vue/es')['Tooltip']
     ATypographyParagraph: typeof import('ant-design-vue/es')['TypographyParagraph']
+    Coffee: typeof import('./src/components/common/Coffee.vue')['default']
     CopyrightUrl: typeof import('./src/components/common/CopyrightUrl.vue')['default']
     ExportOutUrl: typeof import('./src/components/common/ExportOutUrl.vue')['default']
     Index: typeof import('./src/components/weiboHotList/Index.vue')['default']

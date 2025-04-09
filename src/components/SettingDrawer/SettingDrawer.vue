@@ -14,6 +14,7 @@ import weChatPaymentCode from '@/assets/pic/payment/WeChat_Payment_Code.jpg'
 import weChatAppreciationCode from '@/assets/pic/payment/WeChat_Appreciation_Code.jpg'
 import alipayPaymentCode from '@/assets/pic/payment/Alipay_Payment_Code.jpg'
 import alipayRedEnvelopeCode from '@/assets/pic/payment/Alipay_Red_Envelope_Code.jpg'
+import Coffee from '@/components/common/Coffee.vue'
 import { colorList, themeStyleList } from './settingConfig'
 
 const systemStore = useSystemStore()
@@ -38,6 +39,11 @@ const paymentCodes = {
     alipayPaymentCode,
     alipayRedEnvelopeCode
 }
+const openCoffeeModal = ref<boolean>(false)
+
+const showCoffeeModal = () => {
+    openCoffeeModal.value = true
+}
 
 // 导出 open 属性
 defineExpose({
@@ -48,12 +54,7 @@ defineExpose({
 <template>
     <div class="setting-drawer">
         <a-drawer v-model:open="open" title="偏好设置" placement="right">
-            <a-collapse
-                ghost
-                :bordered="false"
-                v-model:activeKey="activeKey"
-                :expand-icon-position="expandIconPosition"
-            >
+            <a-collapse v-model:activeKey="activeKey" :expand-icon-position="expandIconPosition">
                 <a-collapse-panel key="5">
                     <template #header> <BgColorsOutlined /> 外观</template>
                     <a-collapse
@@ -171,8 +172,17 @@ defineExpose({
                 </a-collapse-panel>
             </a-collapse>
             <a-divider />
-            <a-card class="gift_card" title="打赏" size="small">
-                <div class="gift_title">如果你觉得本网站不错，可以请作者喝杯咖啡☕</div>
+            <a-card class="gift_card" title="打赏">
+                <a-modal v-model:open="openCoffeeModal" :width="600" :footer="null">
+                    <Coffee />
+                </a-modal>
+                <div class="gift_title">
+                    如果你觉得本网站不错，可以请作者喝杯咖啡<span
+                        @click="showCoffeeModal"
+                        style="cursor: pointer"
+                        >☕</span
+                    >
+                </div>
                 <a-card-grid>
                     <a-image :src="paymentCodes.weChatPaymentCode" alt="维修收款码"
                 /></a-card-grid>
