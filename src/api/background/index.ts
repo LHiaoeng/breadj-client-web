@@ -2,6 +2,7 @@ import request from '@/utils/request'
 import { Wallpaper } from '@/store/modules/BackgroundStore'
 
 export interface WallpaperPageRequest {
+    id?: number
     page?: number
     size?: number
     title?: string
@@ -10,6 +11,7 @@ export interface WallpaperPageRequest {
     status?: number
     launchTimeStart?: string
     launchTimeEnd?: string
+    typeList?: number[]
 }
 
 export interface WallpaperPageResponse {
@@ -26,4 +28,12 @@ export async function getRandomWallpaper(req: WallpaperPageRequest): Promise<any
 
 export async function incrementUsage(wallpaperId: number) {
     return request.patch(`/wallpaper/incrementUsage/${wallpaperId}`)
+}
+
+export async function getNextWallpaper(req: WallpaperPageRequest): Promise<any> {
+    return request.get('/wallpaper/getNextWallpaper', req)
+}
+
+export async function getPreviousWallpaper(req: WallpaperPageRequest): Promise<any> {
+    return request.get('/wallpaper/getPreviousWallpaper', req)
 }

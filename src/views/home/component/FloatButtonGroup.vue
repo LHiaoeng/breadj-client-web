@@ -10,12 +10,14 @@ import {
     EyeOutlined,
     ReloadOutlined,
     InfoOutlined,
-    SoundOutlined
+    SoundOutlined,
+    LeftOutlined,
+    RightOutlined
 } from '@ant-design/icons-vue'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { storeToRefs } from 'pinia'
-import { getRandomWallpaper } from '@/api/background'
+import { getRandomWallpaper, getNextWallpaper, getPreviousWallpaper } from '@/api/background'
 import CopyrightUrl from '@/components/common/CopyrightUrl.vue'
 import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
 import { theme } from 'ant-design-vue'
@@ -101,6 +103,18 @@ const randomBackground = () => {
     })
 }
 
+const nextBackground = () => {
+    getNextWallpaper({ id: background.value.id }).then((res) => {
+        store.setBackground(res.data)
+    })
+}
+
+const previousBackground = () => {
+    getPreviousWallpaper({ id: background.value.id }).then((res) => {
+        store.setBackground(res.data)
+    })
+}
+
 const visible = ref<boolean>(false)
 const setVisible = (value: boolean): void => {
     visible.value = value
@@ -141,6 +155,12 @@ onMounted(() => {})
             <a-button :size="btnSize" type="text" title="下载背景" @click="downloadFile"
                 ><DownloadOutlined
             /></a-button>
+            <a-button :size="btnSize" type="text" title="上一张背景" @click="previousBackground"
+                ><LeftOutlined />
+            </a-button>
+            <a-button :size="btnSize" type="text" title="下一张背景" @click="nextBackground"
+                ><RightOutlined />
+            </a-button>
             <a-button :size="btnSize" type="text" title="随机背景" @click="randomBackground"
                 ><ReloadOutlined />
             </a-button>
