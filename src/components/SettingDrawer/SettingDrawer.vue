@@ -15,6 +15,7 @@ import weChatAppreciationCode from '@/assets/pic/payment/WeChat_Appreciation_Cod
 import alipayPaymentCode from '@/assets/pic/payment/Alipay_Payment_Code.jpg'
 import alipayRedEnvelopeCode from '@/assets/pic/payment/Alipay_Red_Envelope_Code.jpg'
 import Coffee from '@/components/common/Coffee.vue'
+import SponsorList from '@/components/common/SponsorList.vue'
 import { colorList, themeStyleList } from './settingConfig'
 
 const systemStore = useSystemStore()
@@ -40,9 +41,14 @@ const paymentCodes = {
     alipayRedEnvelopeCode
 }
 const openCoffeeModal = ref<boolean>(false)
+const openSponsorModal = ref<boolean>(false)
 
 const showCoffeeModal = () => {
     openCoffeeModal.value = true
+}
+
+const showSponsorModal = () => {
+    openSponsorModal.value = true
 }
 
 // 导出 open 属性
@@ -173,7 +179,7 @@ defineExpose({
                 </a-collapse-panel>
             </a-collapse>
             <a-divider />
-            <a-card class="gift_card" title="打赏">
+            <a-card class="gift_card" title="赞助">
                 <a-modal
                     v-model:open="openCoffeeModal"
                     :width="800"
@@ -183,11 +189,23 @@ defineExpose({
                 >
                     <Coffee />
                 </a-modal>
-                <div class="gift_title">
-                    如果你觉得本网站不错，可以请作者喝杯咖啡<a-tooltip title="了解一下咖啡">
-                        <a-button size="small" type="text" @click="showCoffeeModal">☕</a-button>
-                    </a-tooltip>
-                </div>
+                <a-modal
+                    v-model:open="openSponsorModal"
+                    :width="800"
+                    :footer="null"
+                    title="赞助列表"
+                >
+                    <SponsorList />
+                </a-modal>
+                <a-space class="gift_header" direction="vertical">
+                    <span>
+                        如果您觉得本网站不错，可以请站长喝杯<a-tooltip title="了解一下咖啡">
+                            <span class="coffee-emoji" @click="showCoffeeModal">咖啡☕</span>
+                        </a-tooltip>
+                    </span>
+                    <a-button type="dashed" block @click="showSponsorModal">赞助列表</a-button>
+                </a-space>
+
                 <a-card-grid>
                     <a-image :src="paymentCodes.weChatPaymentCode" alt="维修收款码"
                 /></a-card-grid>
@@ -215,9 +233,20 @@ defineExpose({
     justify-content: center;
 }
 .gift_card {
-    .gift_title {
+    .gift_header {
         width: 100%;
         padding: 6px;
+
+        span {
+            font-size: 13px;
+
+            .coffee-emoji {
+                cursor: pointer;
+                text-decoration: underline;
+                text-decoration-style: dashed;
+                text-underline-offset: 4px;
+            }
+        }
     }
 
     :deep(.ant-card-grid) {
