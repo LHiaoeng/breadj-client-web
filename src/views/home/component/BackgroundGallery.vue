@@ -1,14 +1,9 @@
 <script setup lang="ts">
-import { onMounted, ref, toRefs, reactive, watchEffect, computed } from 'vue'
-import {
-    LikeOutlined,
-    DislikeOutlined,
-    VideoCameraOutlined,
-    ReloadOutlined
-} from '@ant-design/icons-vue'
+import { onMounted, ref, reactive, watchEffect, computed } from 'vue'
+import { VideoCameraOutlined, ReloadOutlined } from '@ant-design/icons-vue'
 import type { SelectProps } from 'ant-design-vue'
-import { useBackgroundStore, backgroundTypeList, Wallpaper } from '@/store/modules/BackgroundStore'
-import { useDictStore } from '@/store/modules/DictStore'
+import { useBackgroundStore, Wallpaper } from '@/store/modules/BackgroundStore'
+import useDictStore from '@/store/modules/DictStore'
 import { storeToRefs } from 'pinia'
 import PlaceholderImage from '@/components/common/PlaceholderImage.vue'
 import {
@@ -17,9 +12,10 @@ import {
     WallpaperPageResponse,
     incrementUsage
 } from '@/api/background'
-import { DictItem, getDictList } from '@/api/dict'
+import { DictItem } from '@/api/dict'
 import { debounce } from '@/utils/util'
 import { theme } from 'ant-design-vue'
+import { getWallpaperSourceList } from '@/views/home/settingConfig'
 
 const { useToken } = theme
 const { token } = useToken()
@@ -28,15 +24,17 @@ const props = defineProps<{
     modalOpen: boolean
 }>()
 
-const { modalOpen } = toRefs(props)
 const backgroundPageData = reactive<WallpaperPageResponse>({})
 
 const backgroundStore = useBackgroundStore()
 const { background } = storeToRefs(backgroundStore)
 const selectedBackgroundIndex = ref(background.value.id)
 const selectedBackground = ref<Wallpaper>(null)
+const { backgroundSourceSelectedList } = storeToRefs(backgroundStore)
 
 const dictStore = useDictStore()
+
+const { sysDictList } = storeToRefs(dictStore)
 
 if (background.value) {
     selectedBackground.value = background.value
@@ -70,6 +68,7 @@ const wallpaperPageRequest = reactive<WallpaperPageRequest>({
     size: currentPageSize.value,
     source: currentSource.value,
     type: currentType.value,
+    sourceList: backgroundSourceSelectedList.value.join(','),
     title: keyword.value
 })
 
@@ -106,27 +105,15 @@ const reload = () => {
     initGallery()
 }
 
-const initWallpaperSourceList = () => {
-    const wallpaperSourceDict = dictStore.sysDictList.find(
-        (dict) => dict.dictCode === 'wallpaper_source'
-    )
+const getBackgroundSourceList = () => {
+    const wallpaperSourceDict = getWallpaperSourceList(sysDictList.value)
 
     if (wallpaperSourceDict) {
-        backgroundSourceList.value = wallpaperSourceDict.dictItems.map((item: DictItem) => ({
+        backgroundSourceList.value = wallpaperSourceDict.map((item: DictItem) => ({
             value: item.value,
             label: item.name
         }))
     }
-}
-
-const getSysDictList = async () => {
-    if (dictStore.sysDictList.length === 0) {
-        const res = await getDictList({ dictCodes: ['wallpaper_source'] })
-        const dictList = res.data
-        dictStore.setSysDictList(dictList)
-    }
-
-    initWallpaperSourceList()
 }
 
 watchEffect(() => {
@@ -135,13 +122,14 @@ watchEffect(() => {
         size: currentPageSize.value,
         title: keyword.value,
         type: currentType.value,
-        source: currentSource.value
+        source: currentSource.value,
+        sourceList: backgroundSourceSelectedList.value.join(',')
     })
 
     initGallery()
 })
 
-const onShowSizeChange = (current: number, pageSize: number) => {
+const onShowSizeChange = () => {
     currentPage.value = 1
 }
 
@@ -161,7 +149,8 @@ const getImageSrc = (wallpaper: Wallpaper) => {
 
 onMounted(() => {
     initGallery()
-    getSysDictList()
+
+    getBackgroundSourceList()
 })
 
 const selectImage = (index: number) => {
@@ -177,7 +166,7 @@ const themeVariables = computed(() => {
 })
 
 const handleImageLoad = (title: string) => {
-    console.log(`${title} Image loaded successfully`)
+    // console.log(`${title} Image loaded successfully`)
 }
 </script>
 

@@ -4,7 +4,8 @@ import {
     BgColorsOutlined,
     CheckOutlined,
     ExportOutlined,
-    ReloadOutlined
+    ReloadOutlined,
+    PictureOutlined
 } from '@ant-design/icons-vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
@@ -16,6 +17,7 @@ import alipayPaymentCode from '@/assets/pic/payment/Alipay_Payment_Code.jpg'
 import alipayRedEnvelopeCode from '@/assets/pic/payment/Alipay_Red_Envelope_Code.jpg'
 import Coffee from '@/components/common/Coffee.vue'
 import SponsorList from '@/components/common/SponsorList.vue'
+import BackgroundSetting from '@/components/SettingDrawer/BackgroundSetting.vue'
 import { colorList, themeStyleList } from './settingConfig'
 
 const systemStore = useSystemStore()
@@ -27,7 +29,7 @@ const { bgOpacity, compactStyle, colorPrimary, themeStyle, useBgColorPrimary } =
     storeToRefs(systemStore)
 
 const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
-const activeKey = ref(['5'])
+const activeKey = ref(['6'])
 const appearanceActiveKey = ref(['1', '2', '3', '4'])
 
 const changeColor = (color: string) => {
@@ -176,6 +178,10 @@ defineExpose({
                             </a-card>
                         </a-collapse-panel>
                     </a-collapse>
+                </a-collapse-panel>
+                <a-collapse-panel key="6">
+                    <template #header> <PictureOutlined /> 背景图</template>
+                    <background-setting />
                 </a-collapse-panel>
             </a-collapse>
             <a-divider />

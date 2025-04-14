@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { Dict } from '@/api/dict'
 
-export const useDictStore = defineStore('DictStore', {
+const useDictStore = defineStore('DictStore', {
     state: () => ({
         sysDictList: [] as Dict[]
     }),
@@ -9,5 +9,11 @@ export const useDictStore = defineStore('DictStore', {
         setSysDictList(list: Dict[]) {
             this.sysDictList = list
         }
+    },
+    persist: {
+        storage: localStorage,
+        paths: ['sysDictList']
     }
 })
+
+export default useDictStore

@@ -50,7 +50,8 @@ const btnSize = ref<SizeType | 'customize'>('middle')
 
 const store = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
-const { isVideoPlay, background, backgroundModalOpen } = storeToRefs(store)
+const { isVideoPlay, background, backgroundModalOpen, backgroundSourceSelectedList } =
+    storeToRefs(store)
 const { isShowMainLayout } = storeToRefs(mainLayoutStore)
 
 const togglePlayPause = () => {
@@ -98,7 +99,7 @@ function downloadFile() {
 }
 
 const randomBackground = () => {
-    getRandomWallpaper({}).then((res) => {
+    getRandomWallpaper({ sourceList: backgroundSourceSelectedList.value.join(',') }).then((res) => {
         store.setBackground(res.data)
     })
 }

@@ -12,6 +12,7 @@ export interface WallpaperPageRequest {
     launchTimeStart?: string
     launchTimeEnd?: string
     typeList?: number[]
+    sourceList?: string
 }
 
 export interface WallpaperPageResponse {
