@@ -1,5 +1,8 @@
 import { Dict, DictItem } from '@/api/dict'
 
+// 每日一图
+const isDailyBackground: boolean = true
+
 // 默认选中壁纸来源
 const backgroundSourceSelectedList: number[] = [1, 4, 6, 16]
 
@@ -13,4 +16,4 @@ const getWallpaperSourceList = (sysDictList: Dict[]): DictItem[] => {
     return wallpaperSourceDict.dictItems
 }
 
-export { getWallpaperSourceList, backgroundSourceSelectedList }
+export { getWallpaperSourceList, backgroundSourceSelectedList, isDailyBackground }

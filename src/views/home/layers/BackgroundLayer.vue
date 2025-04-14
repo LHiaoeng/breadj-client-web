@@ -4,13 +4,30 @@ import { BingRequest, getBingWallpapers } from '@/api/background/bingService'
 import { useBackgroundStore, Wallpaper } from '@/store/modules/BackgroundStore'
 import { storeToRefs } from 'pinia'
 import dayjs from 'dayjs'
+import { ApiResponse } from '@/utils/request'
+import { getRandomWallpaper } from '@/api/background'
 
 const backgroundStore = useBackgroundStore()
-const { background, isVideoPlay, backgroundExpire, spinning, backgroundMaskOpacity } =
-    storeToRefs(backgroundStore)
+const {
+    background,
+    isVideoPlay,
+    backgroundExpire,
+    spinning,
+    backgroundMaskOpacity,
+    isDailyBackground,
+    backgroundSourceSelectedList
+} = storeToRefs(backgroundStore)
 
 // 背景视频元素
 const backgroundVideoRef = ref<HTMLVideoElement | null>(null)
+
+const handleMediaLoad = () => {
+    spinning.value = false
+}
+
+const handleError = () => {
+    spinning.value = false
+}
 
 const defaultBackground: Wallpaper = {
     type: 2,
@@ -24,12 +41,70 @@ const defaultBackground: Wallpaper = {
         '在远离大陆的蓝焰群岛边缘，坐落着独一无二的港城比尔吉沃特。海蛇猎人、码头帮派和走私偷运者从已知世界的四面八方来到这里安家落户。在这里，富可敌国或是家破人亡都只在转瞬之间。对于那些逃避审判、债务和迫害的人，这个城市能让他们重获新生，因为在比尔吉沃特的蜿蜒街路上，没人会在乎你的过去。话虽如此，每当拂晓之际，粗心大意之人都会漂在港湾中，钱袋空空，喉头见血......\n'
 }
 
-const handleMediaLoad = () => {
-    spinning.value = false
+const getBingRandomBackground = () => {
+    const req: BingRequest = {
+        format: 'js',
+        idx: -1,
+        n: 1,
+        uhd: 1
+    }
+
+    getBingWallpapers(req)
+        .then((res: ApiResponse<Wallpaper[]>) => {
+            background.value = res.data.length > 0 ? res.data[0] : defaultBackground
+        })
+        .catch(() => {
+            background.value = defaultBackground
+        })
 }
 
-const handleError = () => {
-    spinning.value = false
+const getRandomBackground = () => {
+    getRandomWallpaper({ sourceList: backgroundSourceSelectedList.value.join(',') })
+        .then((res) => {
+            backgroundStore.setBackground(res.data)
+        })
+        .catch(() => {
+            backgroundStore.setBackground(defaultBackground)
+        })
+}
+
+const setExpiration = () => {
+    const endOfDayTimestamp = dayjs(new Date()).endOf('day').valueOf()
+    backgroundStore.setBackgroundExpire(endOfDayTimestamp)
+}
+
+// 辅助函数：判断是否仅选择了必应壁纸源
+const isOnlyBingSourceSelected = () => {
+    return (
+        backgroundSourceSelectedList.value.length === 1 &&
+        backgroundSourceSelectedList.value[0] === 2
+    )
+}
+
+const initBackground = () => {
+    if (!isDailyBackground.value && !background.value) {
+        backgroundStore.setBackground(defaultBackground)
+        return
+    }
+
+    if (!isDailyBackground.value) {
+        return
+    }
+
+    if (!background.value || backgroundExpire.value !== -1) {
+        const nowTimestamp = Date.now()
+
+        if (backgroundExpire.value < nowTimestamp) {
+            if (isOnlyBingSourceSelected()) {
+                // 获取必应壁纸
+                getBingRandomBackground()
+            } else {
+                getRandomBackground()
+            }
+
+            setExpiration()
+        }
+    }
 }
 
 const fetchBingBackground = async () => {
@@ -42,12 +117,6 @@ const fetchBingBackground = async () => {
         backgroundStore.setBackground(defaultBackground)
     }
     backgroundStore.setBackgroundExpire(dayjs().endOf('day').valueOf())
-}
-
-const initBackground = () => {
-    if (!background.value || backgroundExpire.value < Date.now()) {
-        fetchBingBackground()
-    }
 }
 
 const initBackgroundVideo = () => {

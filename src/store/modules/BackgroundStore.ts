@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { getImgColorPalette } from '@/utils/colorThiefUtil'
 import { computed } from 'vue'
-import { backgroundSourceSelectedList } from '@/views/home/settingConfig'
+import { backgroundSourceSelectedList, isDailyBackground } from '@/views/home/settingConfig'
 import { useSystemStore } from './SystemStore'
 
 export interface BackgroundSourceType {
@@ -52,7 +52,7 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         backgroundModalOpen: false,
         backgroundMaskOpacity: 1,
         paletteSpinning: false,
-        isDailyBackground: false, // 每日一图开关
+        isDailyBackground, // 每日一图开关
         backgroundSourceSelectedList // 背景类型列表
     }),
     actions: {
@@ -106,8 +106,8 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         setBackgroundMaskOpacity(backgroundMaskOpacity: number) {
             this.backgroundMaskOpacity = backgroundMaskOpacity
         },
-        setBackgroundSourceSelectedList(backgroundSourceSelectedList: number[]) {
-            this.backgroundSourceSelectedList = backgroundSourceSelectedList
+        setBackgroundSourceSelectedList(selectedList: number[]) {
+            this.backgroundSourceSelectedList = selectedList
         }
     },
     persist: {
