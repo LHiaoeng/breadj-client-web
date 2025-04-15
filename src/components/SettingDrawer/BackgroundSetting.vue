@@ -3,38 +3,63 @@ import { reactive } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import useDictStore from '@/store/modules/DictStore'
-import { getWallpaperSourceList } from '@/views/home/settingConfig'
+import { getWallpaperSourceList, getWallpaperTypeList } from '@/views/home/settingConfig'
 import { DictItem } from '@/api/dict'
 
 const backgroundStore = useBackgroundStore()
 const dictStore = useDictStore()
 
-const { isDailyBackground, backgroundSourceSelectedList } = storeToRefs(backgroundStore)
+const { isDailyBackground, backgroundSourceSelectedList, backgroundTypeSelectedList } =
+    storeToRefs(backgroundStore)
 const { sysDictList } = storeToRefs(dictStore)
 
-const tagsData = reactive<DictItem[]>(getWallpaperSourceList(sysDictList.value))
-const selectTags = reactive(Array.from({ length: tagsData.length }, () => false))
+// 定义标签数据和选择状态
+const wallpaperSourceTagData = reactive<DictItem[]>(getWallpaperSourceList(sysDictList.value))
+const selectedWallpaperSourceTags = reactive(
+    Array.from({ length: wallpaperSourceTagData.length }, () => false)
+)
+const wallpaperTypeTagData = reactive<DictItem[]>(getWallpaperTypeList(sysDictList.value))
+const selectedWallpaperTypeTags = reactive(
+    Array.from({ length: wallpaperTypeTagData.length }, () => false)
+)
 
-// 使用 Set 优化初始化逻辑
-const initSelectTags = () => {
-    const selectedSet = new Set(backgroundSourceSelectedList.value.map(Number))
-    for (let i = 0; i < tagsData.length; i++) {
-        selectTags[i] = selectedSet.has(parseInt(tagsData[i].value, 10))
+// 配置对象，用于管理不同标签的差异部分
+const tagConfig = {
+    wallpaperType: {
+        label: '背景图片类型',
+        selectedList: backgroundTypeSelectedList,
+        selectTags: selectedWallpaperTypeTags,
+        tagData: wallpaperTypeTagData,
+        setter: backgroundStore.setBackgroundTypeSelectedList
+    },
+    wallpaperSource: {
+        label: '背景图片来源',
+        selectedList: backgroundSourceSelectedList,
+        selectTags: selectedWallpaperSourceTags,
+        tagData: wallpaperSourceTagData,
+        setter: backgroundStore.setBackgroundSourceSelectedList
     }
-
-    // 清理无效值
-    const validValues = tagsData.map((tag) => parseInt(tag.value, 10))
-    backgroundStore.setBackgroundSourceSelectedList(
-        Array.from(selectedSet).filter((item) => validValues.includes(item))
-    )
 }
 
-initSelectTags()
+// 初始化标签选择状态
+const initTags = (tagName: string) => {
+    const { selectedList, selectTags, tagData, setter } = tagConfig[tagName]
+    const selectedSet = new Set(selectedList.value.map(Number))
 
-// 使用 Set 优化数组操作
-const handleChange = (value: string, checked: boolean) => {
+    selectTags.forEach((_, i) => {
+        selectTags[i] = selectedSet.has(parseInt(tagData[i].value, 10))
+    })
+
+    // 清理无效值
+    const validValues = tagData.map(({ value }) => parseInt(value, 10))
+    setter(Array.from(selectedSet).filter(validValues.includes.bind(validValues)))
+}
+
+// 处理标签变化
+const handleTagChange = (value: string, checked: boolean, tagName: string) => {
+    const { selectedList, setter } = tagConfig[tagName]
     const number = parseInt(value, 10)
-    const selectedSet = new Set(backgroundSourceSelectedList.value)
+    const selectedSet = new Set(selectedList.value)
 
     if (checked) {
         selectedSet.add(number)
@@ -42,8 +67,11 @@ const handleChange = (value: string, checked: boolean) => {
         selectedSet.delete(number)
     }
 
-    backgroundStore.setBackgroundSourceSelectedList(Array.from(selectedSet))
+    setter(Array.from(selectedSet))
 }
+
+// 初始化所有标签
+Object.keys(tagConfig).forEach(initTags)
 </script>
 
 <template>
@@ -55,13 +83,13 @@ const handleChange = (value: string, checked: boolean) => {
                 un-checked-children="关"
             />
         </a-form-item>
-        <a-form-item label="背景图片来源">
+        <a-form-item v-for="(config, tagName) in tagConfig" :key="tagName" :label="config.label">
             <a-space :size="[0, 8]" wrap>
                 <a-checkable-tag
-                    v-for="({ name, value }, index) in tagsData"
+                    v-for="({ name, value }, index) in config.tagData"
                     :key="index"
-                    v-model:checked="selectTags[index]"
-                    @change="(checked) => handleChange(value, checked)"
+                    v-model:checked="config.selectTags[index]"
+                    @change="(checked) => handleTagChange(value, checked, tagName)"
                 >
                     {{ name }}
                 </a-checkable-tag>
