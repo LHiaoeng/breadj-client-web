@@ -1,7 +1,11 @@
 import { defineStore } from 'pinia'
 import { getImgColorPalette } from '@/utils/colorThiefUtil'
 import { computed } from 'vue'
-import { backgroundSourceSelectedList, isDailyBackground } from '@/views/home/settingConfig'
+import {
+    backgroundSourceSelectedList,
+    backgroundTypeSelectedList,
+    isDailyBackground
+} from '@/views/home/settingConfig'
 import { message } from 'ant-design-vue'
 import { useSystemStore } from './SystemStore'
 
@@ -34,7 +38,7 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         paletteSpinning: false,
         isDailyBackground, // 每日一图开关
         backgroundSourceSelectedList, // 背景类型列表
-        backgroundTypeSelectedList: [], // 背景类型列表
+        backgroundTypeSelectedList, // 背景类型列表
         isPreviewVisible: false, // 预览背景图
         previewPicUrl: ''
     }),

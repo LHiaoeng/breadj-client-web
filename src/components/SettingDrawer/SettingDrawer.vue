@@ -29,7 +29,7 @@ const { bgOpacity, compactStyle, colorPrimary, themeStyle, useBgColorPrimary } =
     storeToRefs(systemStore)
 
 const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
-const activeKey = ref(['6'])
+const activeKey = ref(['5', '6'])
 const appearanceActiveKey = ref(['1', '2', '3', '4'])
 
 const changeColor = (color: string) => {
