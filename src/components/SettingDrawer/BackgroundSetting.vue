@@ -3,7 +3,7 @@ import { reactive } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import useDictStore from '@/store/modules/DictStore'
-import { getWallpaperSourceList, getWallpaperTypeList } from '@/views/home/settingConfig'
+import { getDictItemsByCode, dictConfig } from '@/views/home/settingConfig'
 import { DictItem } from '@/api/dict'
 
 const backgroundStore = useBackgroundStore()
@@ -14,11 +14,15 @@ const { isDailyBackground, backgroundSourceSelectedList, backgroundTypeSelectedL
 const { sysDictList } = storeToRefs(dictStore)
 
 // 定义标签数据和选择状态
-const wallpaperSourceTagData = reactive<DictItem[]>(getWallpaperSourceList(sysDictList.value))
+const wallpaperSourceTagData = reactive<DictItem[]>(
+    getDictItemsByCode(sysDictList.value, dictConfig.wallpaperSource.code)
+)
 const selectedWallpaperSourceTags = reactive(
     Array.from({ length: wallpaperSourceTagData.length }, () => false)
 )
-const wallpaperTypeTagData = reactive<DictItem[]>(getWallpaperTypeList(sysDictList.value))
+const wallpaperTypeTagData = reactive<DictItem[]>(
+    getDictItemsByCode(sysDictList.value, dictConfig.wallpaperType.code)
+)
 const selectedWallpaperTypeTags = reactive(
     Array.from({ length: wallpaperTypeTagData.length }, () => false)
 )

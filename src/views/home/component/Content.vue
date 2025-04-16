@@ -8,6 +8,7 @@ import { computed, onMounted, ref } from 'vue'
 import FloatButtonGroup from '@/views/home/component/FloatButtonGroup.vue'
 import { theme } from 'ant-design-vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
+import NewsCard from '@/views/home/component/NewsCard.vue'
 
 const { useToken } = theme
 const { token } = useToken()
@@ -53,6 +54,8 @@ const handleScroll = (event) => {
     }
 }
 
+// 相册
+
 onMounted(() => {
     scrollElement.value = document.querySelector('.scrollCont')
 })
@@ -61,6 +64,7 @@ onMounted(() => {
 <template>
     <div class="content" :style="themeVariables">
         <div class="scrollCont" @scroll="handleScroll" ref="scrollElement">
+            <!--            <news-card />-->
             <div class="vs_cont">
                 <div class="mc_caro">
                     <div class="musCard">

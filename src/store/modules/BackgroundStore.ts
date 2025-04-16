@@ -2,28 +2,8 @@ import { defineStore } from 'pinia'
 import { getImgColorPalette } from '@/utils/colorThiefUtil'
 import { computed } from 'vue'
 import { backgroundSourceSelectedList, isDailyBackground } from '@/views/home/settingConfig'
+import { message } from 'ant-design-vue'
 import { useSystemStore } from './SystemStore'
-
-export interface BackgroundSourceType {
-    key: number
-    tab: string
-}
-
-export interface BackgroundTypeType {
-    key: number
-    tab: string
-}
-
-export const backgroundTypeList: BackgroundTypeType[] = [
-    {
-        key: 1,
-        tab: '图片'
-    },
-    {
-        key: 2,
-        tab: '视频'
-    }
-]
 
 export interface Wallpaper {
     id?: number
@@ -53,13 +33,21 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         backgroundMaskOpacity: 1,
         paletteSpinning: false,
         isDailyBackground, // 每日一图开关
-        backgroundSourceSelectedList // 背景类型列表
+        backgroundSourceSelectedList, // 背景类型列表
+        backgroundTypeSelectedList: [], // 背景类型列表
+        isPreviewVisible: false, // 预览背景图
+        previewPicUrl: ''
     }),
     actions: {
         setVideoPlay(isVideoPlay: boolean) {
             this.isVideoPlay = isVideoPlay
         },
         setBackground(background: Wallpaper) {
+            if (!background || !background.url || background.url === this.background.url) {
+                message.info('没有壁纸可切换')
+                return
+            }
+
             this.spinning = true
             this.background = background
 
@@ -108,6 +96,15 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         },
         setBackgroundSourceSelectedList(selectedList: number[]) {
             this.backgroundSourceSelectedList = selectedList
+        },
+        setBackgroundTypeSelectedList(selectedList: number[]) {
+            this.backgroundTypeSelectedList = selectedList
+        },
+        setIsPreviewVisible(isPreviewVisible: boolean) {
+            this.isPreviewVisible = isPreviewVisible
+        },
+        setPreviewPicUrl(previewPicUrl: string) {
+            this.previewPicUrl = previewPicUrl
         }
     },
     persist: {
@@ -116,7 +113,8 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
             'background',
             'backgroundExpire',
             'isDailyBackground',
-            'backgroundSourceSelectedList'
+            'backgroundSourceSelectedList',
+            'backgroundTypeSelectedList'
         ]
     }
 })

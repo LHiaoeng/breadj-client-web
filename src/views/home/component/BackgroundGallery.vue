@@ -15,19 +15,19 @@ import {
 import { DictItem } from '@/api/dict'
 import { debounce } from '@/utils/util'
 import { theme } from 'ant-design-vue'
-import { getWallpaperSourceList } from '@/views/home/settingConfig'
+import { getDictItemsByCode, dictConfig } from '@/views/home/settingConfig'
 
 const { useToken } = theme
 const { token } = useToken()
 
-const props = defineProps<{
+defineProps<{
     modalOpen: boolean
 }>()
 
 const backgroundPageData = reactive<WallpaperPageResponse>({})
 
 const backgroundStore = useBackgroundStore()
-const { background } = storeToRefs(backgroundStore)
+const { background, isPreviewVisible } = storeToRefs(backgroundStore)
 const selectedBackgroundIndex = ref(background.value.id)
 const selectedBackground = ref<Wallpaper>(null)
 const { backgroundSourceSelectedList } = storeToRefs(backgroundStore)
@@ -54,10 +54,16 @@ const setBackground = () => {
     incrementUsage(selectedBackground.value.id)
 }
 
+const previewWallpaper = () => {
+    backgroundStore.setIsPreviewVisible(true)
+    backgroundStore.setPreviewPicUrl(selectedBackground.value.url)
+}
+
 const pageSizeOptions = ref<string[]>(['14', '21', '28', '42', '56'])
 const currentPage = ref<number>(1)
 const currentPageSize = ref<number>(14)
 const keyword = ref<string>('')
+const backgroundTypeList = ref<SelectProps['options']>(null)
 const currentType = ref<number>(undefined)
 const currentSource = ref<number>(undefined)
 const backgroundSourceList = ref<SelectProps['options']>(null)
@@ -105,15 +111,34 @@ const reload = () => {
     initGallery()
 }
 
-const getBackgroundSourceList = () => {
-    const wallpaperSourceDict = getWallpaperSourceList(sysDictList.value)
+// 提取公共逻辑
+const processDictList = (dictCode: string) => {
+    let targetList: SelectProps['options'] = []
+    try {
+        const targetDicList: DictItem[] = getDictItemsByCode(sysDictList.value, dictCode)
 
-    if (wallpaperSourceDict) {
-        backgroundSourceList.value = wallpaperSourceDict.map((item: DictItem) => ({
-            value: item.value,
-            label: item.name
-        }))
+        // 确保返回值是一个数组
+        if (Array.isArray(targetDicList)) {
+            targetList = targetDicList.map((item: DictItem) => ({
+                value: item.value,
+                label: item.name
+            }))
+        } else {
+            console.warn('Invalid return type from dictFetcher, expected an array.')
+        }
+    } catch (error) {
+        console.error('Error processing dictionary list:', error)
     }
+
+    return targetList
+}
+
+const getBackgroundSourceList = () => {
+    backgroundSourceList.value = processDictList(dictConfig.wallpaperSource.code)
+}
+
+const getBackgroundTypeList = () => {
+    backgroundTypeList.value = processDictList(dictConfig.wallpaperType.code)
 }
 
 watchEffect(() => {
@@ -123,7 +148,8 @@ watchEffect(() => {
         title: keyword.value,
         type: currentType.value,
         source: currentSource.value,
-        sourceList: backgroundSourceSelectedList.value.join(',')
+        sourceList: [],
+        typeList: []
     })
 
     initGallery()
@@ -151,6 +177,7 @@ onMounted(() => {
     initGallery()
 
     getBackgroundSourceList()
+    getBackgroundTypeList()
 })
 
 const selectImage = (index: number) => {
@@ -225,6 +252,12 @@ const handleImageLoad = (title: string) => {
                 </div>
                 <a-flex gap="small" class="backgroundDispositionControls">
                     <a-button type="primary" @click="setBackground">应用</a-button>
+                    <a-button
+                        type="primary"
+                        v-if="selectedBackground.type === 1"
+                        @click="previewWallpaper"
+                        >预览</a-button
+                    >
                     <!--                    <a-button><LikeOutlined />赞</a-button>-->
                     <!--                    <a-button><DislikeOutlined /> 不喜欢</a-button>-->
                 </a-flex>
@@ -240,13 +273,12 @@ const handleImageLoad = (title: string) => {
                         allow-clear
                         @change="onKeywordChange"
                     />
-                    <a-radio-group @change="onTypeChange" v-model:value="currentType">
-                        <a-radio-button
-                            v-for="item in backgroundTypeList"
-                            :key="item.key"
-                            :value="item.key"
-                            >{{ item.tab }}</a-radio-button
-                        >
+                    <a-radio-group
+                        @change="onTypeChange"
+                        v-model:value="currentType"
+                        :options="backgroundTypeList"
+                        optionType="button"
+                    >
                     </a-radio-group>
                     <a-select
                         v-model:value="currentSource"

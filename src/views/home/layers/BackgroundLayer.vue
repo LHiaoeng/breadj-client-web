@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, watch } from 'vue'
+import { ref, onMounted, watch, reactive, watchEffect } from 'vue'
 import { BingRequest, getBingWallpapers } from '@/api/background/bingService'
 import { useBackgroundStore, Wallpaper } from '@/store/modules/BackgroundStore'
 import { storeToRefs } from 'pinia'
@@ -11,6 +11,8 @@ const backgroundStore = useBackgroundStore()
 const {
     background,
     isVideoPlay,
+    isPreviewVisible,
+    previewPicUrl,
     backgroundExpire,
     spinning,
     backgroundMaskOpacity,
@@ -129,9 +131,21 @@ const initBackgroundVideo = () => {
     })
 }
 
-watch(isVideoPlay, (newValue) => {
-    if (backgroundVideoRef.value) {
-        if (newValue) {
+const previewState = reactive({
+    visible: isPreviewVisible.value,
+    onVisibleChange: (vis) => {
+        previewState.visible = vis
+        backgroundStore.setIsPreviewVisible(vis)
+    }
+})
+
+watchEffect(() => {
+    if (isPreviewVisible.value !== undefined) {
+        previewState.visible = isPreviewVisible.value
+    }
+
+    if (backgroundVideoRef.value && isVideoPlay.value !== undefined) {
+        if (isVideoPlay.value) {
             backgroundVideoRef.value.play()
         } else {
             backgroundVideoRef.value.pause()
@@ -177,6 +191,7 @@ onMounted(() => {
                 ></video>
             </div>
         </a-spin>
+        <a-image class="previewContainer" :preview="previewState" :src="previewPicUrl" />
     </div>
 </template>
 
@@ -214,6 +229,10 @@ onMounted(() => {
         height: 100%;
         width: 100%;
         opacity: 1;
+    }
+
+    .previewContainer {
+        display: none;
     }
 }
 </style>

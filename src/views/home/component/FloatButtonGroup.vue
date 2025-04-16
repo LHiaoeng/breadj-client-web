@@ -17,7 +17,12 @@ import {
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { storeToRefs } from 'pinia'
-import { getRandomWallpaper, getNextWallpaper, getPreviousWallpaper } from '@/api/background'
+import {
+    getRandomWallpaper,
+    getNextWallpaper,
+    getPreviousWallpaper,
+    WallpaperPageRequest
+} from '@/api/background'
 import CopyrightUrl from '@/components/common/CopyrightUrl.vue'
 import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
 import { theme } from 'ant-design-vue'
@@ -50,8 +55,13 @@ const btnSize = ref<SizeType | 'customize'>('middle')
 
 const store = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
-const { isVideoPlay, background, backgroundModalOpen, backgroundSourceSelectedList } =
-    storeToRefs(store)
+const {
+    isVideoPlay,
+    background,
+    backgroundModalOpen,
+    backgroundSourceSelectedList,
+    backgroundTypeSelectedList
+} = storeToRefs(store)
 const { isShowMainLayout } = storeToRefs(mainLayoutStore)
 
 const togglePlayPause = () => {
@@ -67,6 +77,11 @@ const getBackgroundShowIcon = () => (isShowMainLayout.value ? ArrowsAltOutlined 
 
 const showModal = () => {
     backgroundModalOpen.value = true
+}
+
+const setPreviewVisible = (value: boolean) => {
+    store.setIsPreviewVisible(value)
+    store.setPreviewPicUrl(background.value.url)
 }
 
 // 解析文件名和格式的函数
@@ -98,27 +113,31 @@ function downloadFile() {
     }
 }
 
+// 辅助函数：将背景源和类型列表添加到请求参数中
+function enhanceRequest(req: WallpaperPageRequest): WallpaperPageRequest {
+    return {
+        ...req,
+        sourceList: req.sourceList || backgroundSourceSelectedList.value.join(','),
+        typeList: req.typeList || backgroundTypeSelectedList.value.join(',')
+    }
+}
+
 const randomBackground = () => {
-    getRandomWallpaper({ sourceList: backgroundSourceSelectedList.value.join(',') }).then((res) => {
+    getRandomWallpaper(enhanceRequest({})).then((res) => {
         store.setBackground(res.data)
     })
 }
 
 const nextBackground = () => {
-    getNextWallpaper({ id: background.value.id }).then((res) => {
+    getNextWallpaper(enhanceRequest({ id: background.value.id })).then((res) => {
         store.setBackground(res.data)
     })
 }
 
 const previousBackground = () => {
-    getPreviousWallpaper({ id: background.value.id }).then((res) => {
+    getPreviousWallpaper(enhanceRequest({ id: background.value.id })).then((res) => {
         store.setBackground(res.data)
     })
-}
-
-const visible = ref<boolean>(false)
-const setVisible = (value: boolean): void => {
-    visible.value = value
 }
 
 const getDescriptionAudio = (description: string) => {
@@ -141,7 +160,7 @@ onMounted(() => {})
                 v-if="background.type === 1"
                 type="text"
                 title="预览背景"
-                @click="() => setVisible(true)"
+                @click="() => setPreviewVisible(true)"
                 ><EyeOutlined
             /></a-button>
             <a-button
@@ -199,15 +218,6 @@ onMounted(() => {})
             <!--                ><component :is="getBackgroundShowIcon()"-->
             <!--            /></a-button>-->
         </a-space>
-        <div class="hideComponent">
-            <a-image
-                :preview="{
-                    visible,
-                    onVisibleChange: setVisible
-                }"
-                :src="background.url"
-            />
-        </div>
     </div>
 </template>
 
