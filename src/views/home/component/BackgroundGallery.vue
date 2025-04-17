@@ -20,7 +20,7 @@ import { getDictItemsByCode, dictConfig } from '@/views/home/settingConfig'
 const { useToken } = theme
 const { token } = useToken()
 
-defineProps<{
+const props = defineProps<{
     modalOpen: boolean
 }>()
 
@@ -201,6 +201,12 @@ const themeVariables = computed(() => {
 const handleImageLoad = (title: string) => {
     // console.log(`${title} Image loaded successfully`)
 }
+
+watchEffect(() => {
+    if (props.modalOpen) {
+        selectedBackground.value = background.value
+    }
+})
 </script>
 
 <template>

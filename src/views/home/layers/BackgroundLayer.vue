@@ -8,6 +8,18 @@ import { ApiResponse } from '@/utils/request'
 import { getRandomWallpaper } from '@/api/background'
 import { message } from 'ant-design-vue'
 
+const defaultBackground: Wallpaper = {
+    type: 2,
+    url: './animated-bilgewater.webm',
+    poster: 'https://game.gtimg.cn/images/lol/universe/v1/assets/blt8efd86a20a7fc6ca-bilgewater_splash.jpg',
+    title: '比尔吉沃特',
+    titleLink: 'https://yz.lol.qq.com/zh_CN/region/bilgewater/',
+    copyright: '英雄联盟',
+    copyrightLink: 'https://lol.qq.com/',
+    description:
+        '在远离大陆的蓝焰群岛边缘，坐落着独一无二的港城比尔吉沃特。海蛇猎人、码头帮派和走私偷运者从已知世界的四面八方来到这里安家落户。在这里，富可敌国或是家破人亡都只在转瞬之间。对于那些逃避审判、债务和迫害的人，这个城市能让他们重获新生，因为在比尔吉沃特的蜿蜒街路上，没人会在乎你的过去。话虽如此，每当拂晓之际，粗心大意之人都会漂在港湾中，钱袋空空，喉头见血......\n'
+}
+
 const backgroundStore = useBackgroundStore()
 const {
     background,
@@ -36,20 +48,9 @@ const handleError = (wallpaperType: number) => {
     spinning.value = false
 
     if (background.value.type === wallpaperType) {
-        message.error(`${background.value.title} 壁纸加载失败${wallpaperType}`)
+        message.error(`${background.value.title} 壁纸加载失败`)
+        backgroundStore.setBackground(defaultBackground)
     }
-}
-
-const defaultBackground: Wallpaper = {
-    type: 2,
-    url: './animated-bilgewater.webm',
-    poster: 'https://game.gtimg.cn/images/lol/universe/v1/assets/blt8efd86a20a7fc6ca-bilgewater_splash.jpg',
-    title: '比尔吉沃特',
-    titleLink: 'https://yz.lol.qq.com/zh_CN/region/bilgewater/',
-    copyright: '英雄联盟',
-    copyrightLink: 'https://lol.qq.com/',
-    description:
-        '在远离大陆的蓝焰群岛边缘，坐落着独一无二的港城比尔吉沃特。海蛇猎人、码头帮派和走私偷运者从已知世界的四面八方来到这里安家落户。在这里，富可敌国或是家破人亡都只在转瞬之间。对于那些逃避审判、债务和迫害的人，这个城市能让他们重获新生，因为在比尔吉沃特的蜿蜒街路上，没人会在乎你的过去。话虽如此，每当拂晓之际，粗心大意之人都会漂在港湾中，钱袋空空，喉头见血......\n'
 }
 
 const getBingRandomBackground = () => {
@@ -162,7 +163,11 @@ const previewState = reactive({
 
 watchEffect(() => {
     if (isPreviewVisible.value !== undefined) {
-        previewState.visible = isPreviewVisible.value
+        if (background.value.type === 1) {
+            previewState.visible = isPreviewVisible.value
+        } else if (isPreviewVisible.value) {
+            backgroundVideoRef.value?.requestFullscreen()
+        }
     }
 
     if (backgroundVideoRef.value && isVideoPlay.value !== undefined) {

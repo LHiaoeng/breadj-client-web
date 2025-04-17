@@ -157,7 +157,6 @@ onMounted(() => {})
         <a-space :size="0">
             <a-button
                 :size="btnSize"
-                v-if="background.type === 1"
                 type="text"
                 title="预览背景"
                 @click="() => setPreviewVisible(true)"
