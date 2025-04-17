@@ -27,10 +27,12 @@ defineProps<{
 const backgroundPageData = reactive<WallpaperPageResponse>({})
 
 const backgroundStore = useBackgroundStore()
-const { background, isPreviewVisible } = storeToRefs(backgroundStore)
+const { background } = storeToRefs(backgroundStore)
 const selectedBackgroundIndex = ref(background.value.id)
 const selectedBackground = ref<Wallpaper>(null)
 const { backgroundSourceSelectedList } = storeToRefs(backgroundStore)
+
+const videoRef = ref(null)
 
 const dictStore = useDictStore()
 
@@ -55,8 +57,12 @@ const setBackground = () => {
 }
 
 const previewWallpaper = () => {
-    backgroundStore.setIsPreviewVisible(true)
-    backgroundStore.setPreviewPicUrl(selectedBackground.value.url)
+    if (selectedBackground.value.type === 2) {
+        videoRef.value.requestFullscreen()
+    } else {
+        backgroundStore.setIsPreviewVisible(true)
+        backgroundStore.setPreviewPicUrl(selectedBackground.value.url)
+    }
 }
 
 const pageSizeOptions = ref<string[]>(['14', '21', '28', '42', '56'])
@@ -210,6 +216,7 @@ const handleImageLoad = (title: string) => {
                     referrerpolicy="no-referrer"
                 />
                 <video
+                    ref="videoRef"
                     v-if="selectedBackground.type === 2"
                     class="video"
                     autoplay
@@ -252,12 +259,7 @@ const handleImageLoad = (title: string) => {
                 </div>
                 <a-flex gap="small" class="backgroundDispositionControls">
                     <a-button type="primary" @click="setBackground">应用</a-button>
-                    <a-button
-                        type="primary"
-                        v-if="selectedBackground.type === 1"
-                        @click="previewWallpaper"
-                        >预览</a-button
-                    >
+                    <a-button type="primary" @click="previewWallpaper">预览</a-button>
                     <!--                    <a-button><LikeOutlined />赞</a-button>-->
                     <!--                    <a-button><DislikeOutlined /> 不喜欢</a-button>-->
                 </a-flex>
