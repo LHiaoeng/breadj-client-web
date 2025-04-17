@@ -1,11 +1,12 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, reactive, watchEffect } from 'vue'
+import { ref, onMounted, watch, reactive, watchEffect, onUnmounted } from 'vue'
 import { BingRequest, getBingWallpapers } from '@/api/background/bingService'
 import { useBackgroundStore, Wallpaper } from '@/store/modules/BackgroundStore'
 import { storeToRefs } from 'pinia'
 import dayjs from 'dayjs'
 import { ApiResponse } from '@/utils/request'
 import { getRandomWallpaper } from '@/api/background'
+import { message } from 'ant-design-vue'
 
 const backgroundStore = useBackgroundStore()
 const {
@@ -25,10 +26,18 @@ const backgroundVideoRef = ref<HTMLVideoElement | null>(null)
 
 const handleMediaLoad = () => {
     spinning.value = false
+
+    if (background.value.type === 2) {
+        isVideoPlay.value = true
+    }
 }
 
-const handleError = () => {
+const handleError = (wallpaperType: number) => {
     spinning.value = false
+
+    if (background.value.type === wallpaperType) {
+        message.error(`${background.value.title} 壁纸加载失败${wallpaperType}`)
+    }
 }
 
 const defaultBackground: Wallpaper = {
@@ -124,11 +133,23 @@ const fetchBingBackground = async () => {
 const initBackgroundVideo = () => {
     // 监听视频播放状态
     backgroundVideoRef.value?.addEventListener('play', () => {
-        isVideoPlay.value = true
+        if (isVideoPlay.value !== undefined) {
+            isVideoPlay.value = true
+        }
     })
     backgroundVideoRef.value?.addEventListener('pause', () => {
-        isVideoPlay.value = false
+        if (isVideoPlay.value !== undefined) {
+            isVideoPlay.value = false
+        }
     })
+}
+
+const handleVisibilityChange = () => {
+    if (document.visibilityState === 'visible') {
+        backgroundVideoRef.value?.play()
+    } else {
+        backgroundVideoRef.value?.pause()
+    }
 }
 
 const previewState = reactive({
@@ -157,6 +178,12 @@ onMounted(() => {
     initBackground()
 
     initBackgroundVideo()
+
+    document.addEventListener('visibilitychange', handleVisibilityChange)
+})
+
+onUnmounted(() => {
+    document.removeEventListener('visibilitychange', handleVisibilityChange)
 })
 </script>
 
@@ -170,23 +197,26 @@ onMounted(() => {
         >
             <div class="media-wrapper backgroundMask">
                 <img
-                    v-if="background.type === 1"
+                    v-show="background.type === 1"
                     :src="background.url"
                     :alt="background.title"
                     @load="handleMediaLoad"
-                    @error="handleError"
+                    @error="handleError(1)"
                     referrerpolicy="no-referrer"
                     class="background-image"
                 />
                 <video
-                    v-else-if="background.type === 2"
+                    v-show="background.type === 2"
                     ref="backgroundVideoRef"
                     :src="background.url"
                     :poster="background.poster"
                     @loadedmetadata="handleMediaLoad"
-                    autoplay
-                    loop
+                    @error="handleError(2)"
                     muted
+                    loop
+                    autoplay
+                    playsinline
+                    webkit-playsinline
                     class="background-video"
                 ></video>
             </div>

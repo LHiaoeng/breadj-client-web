@@ -29,7 +29,7 @@ export interface Wallpaper {
 
 export const useBackgroundStore = defineStore('BackgroundStore', {
     state: () => ({
-        isVideoPlay: false,
+        isVideoPlay: undefined,
         background: {} as Wallpaper,
         backgroundExpire: 0, // 过期时间。-1:不过期
         spinning: false,
