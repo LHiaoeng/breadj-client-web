@@ -166,7 +166,7 @@ watchEffect(() => {
         if (background.value.type === 1) {
             previewState.visible = isPreviewVisible.value
         } else if (isPreviewVisible.value) {
-            backgroundVideoRef.value?.requestFullscreen()
+            // backgroundVideoRef.value?.requestFullscreen()
         }
     }
 
