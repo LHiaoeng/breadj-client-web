@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { reactive } from 'vue'
+import { onMounted, reactive, watchEffect } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import useDictStore from '@/store/modules/DictStore'
@@ -56,14 +56,22 @@ const initTags = (tagName: string) => {
 
     // 清理无效值
     const validValues = tagData.map(({ value }) => parseInt(value, 10))
-    setter(Array.from(selectedSet).filter(validValues.includes.bind(validValues)))
+
+    // 删除selectedSet不存在validValues中的值
+    selectedSet.forEach((value) => {
+        if (!validValues.includes(value)) {
+            selectedSet.delete(value)
+        }
+    })
+
+    setter(Array.from(selectedSet))
 }
 
 // 处理标签变化
 const handleTagChange = (value: string, checked: boolean, tagName: string) => {
     const { selectedList, setter } = tagConfig[tagName]
     const number = parseInt(value, 10)
-    const selectedSet = new Set(selectedList.value)
+    const selectedSet: Set<number> = new Set(selectedList.value)
 
     if (checked) {
         selectedSet.add(number)
@@ -74,8 +82,10 @@ const handleTagChange = (value: string, checked: boolean, tagName: string) => {
     setter(Array.from(selectedSet))
 }
 
-// 初始化所有标签
-Object.keys(tagConfig).forEach(initTags)
+onMounted(() => {
+    // 初始化所有标签
+    Object.keys(tagConfig).forEach((key) => initTags(key))
+})
 </script>
 
 <template>
