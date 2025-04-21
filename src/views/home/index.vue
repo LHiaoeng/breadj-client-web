@@ -5,6 +5,7 @@ import FeedbackLayer from '@/views/home/layers/FeedbackLayer.vue'
 import { onMounted } from 'vue'
 import useDictStore from '@/store/modules/DictStore'
 import { getDictList } from '@/api/dict'
+import { getWeiboHot } from '@/api/news/weibo'
 import { dictCodes } from '@/views/home/settingConfig'
 
 const dictStore = useDictStore()
@@ -14,6 +15,11 @@ const getSysDictList = async () => {
     const res = await getDictList({ dictCodes })
     const dictList = res.data
     dictStore.setSysDictList(dictList)
+}
+
+const getWeiboNews = async () => {
+    const ret = await getWeiboHot()
+    console.log(ret)
 }
 
 // 在页面加载完成后计算首屏时间
@@ -30,6 +36,7 @@ window.addEventListener('load', () => {
 
 onMounted(() => {
     getSysDictList()
+    getWeiboNews()
 })
 </script>
 
