@@ -64,7 +64,7 @@ onMounted(() => {
 <template>
     <div class="content" :style="themeVariables">
         <div class="scrollCont" @scroll="handleScroll" ref="scrollElement">
-            <!--            <news-card />-->
+            <news-card />
             <div class="vs_cont">
                 <div class="mc_caro">
                     <div class="musCard">
@@ -123,7 +123,6 @@ onMounted(() => {
             position: relative;
             width: $mainContent-width;
             margin: auto;
-            color: #111;
 
             .mc_caro {
                 margin: auto;

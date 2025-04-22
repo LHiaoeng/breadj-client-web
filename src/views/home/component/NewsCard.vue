@@ -1,0 +1,228 @@
+<script setup lang="ts">
+import { computed, onMounted, reactive, ref } from 'vue'
+import { WeiboOutlined, ReloadOutlined, VerticalAlignTopOutlined } from '@ant-design/icons-vue'
+import { theme } from 'ant-design-vue'
+import { getWeiboHot } from '@/api/news/weibo'
+import { getBilibiliHot } from '@/api/news/bilibili'
+import { getDouyinHot } from '@/api/news/douyin'
+import { getZhihuHot } from '@/api/news/zhihu'
+
+const { useToken } = theme
+const { token } = useToken()
+
+// 抽象新闻平台配置
+const newsPlatforms = [
+    {
+        key: 'weibo',
+        tab: '微博热搜',
+        icon: 'WeiboOutlined',
+        fetchMethod: getWeiboHot
+    },
+    {
+        key: 'bilibili',
+        tab: 'bilibili热搜',
+        icon: 'BilibiliOutlined',
+        fetchMethod: getBilibiliHot
+    },
+    {
+        key: 'douyin',
+        tab: '抖音热点榜',
+        icon: 'DouyinOutlined',
+        fetchMethod: getDouyinHot
+    },
+    {
+        key: 'zhihu',
+        tab: '知乎热榜',
+        icon: 'ZhihuOutlined',
+        fetchMethod: getZhihuHot
+    }
+]
+
+const scrollElement = ref<HTMLElement | null>(null)
+
+const backTop = () => {
+    scrollElement.value?.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+const themeVariables = computed(() => {
+    return {
+        '--colorText': token.value.colorText
+    }
+})
+
+// 动态生成 tabList
+const tabList = newsPlatforms.map((platform) => ({
+    key: platform.key,
+    tab: platform.tab
+}))
+
+const contentList = reactive<Record<string, any[]>>({})
+
+const key = ref(newsPlatforms[0].key)
+const loading = ref(false)
+
+// 通用的新闻获取方法
+const fetchNews = async (platformKey: string) => {
+    const platform = newsPlatforms.find((p) => p.key === platformKey)
+    if (!platform) return
+
+    loading.value = true
+    try {
+        const ret = await platform.fetchMethod()
+        contentList[platformKey] = ret.data
+    } finally {
+        loading.value = false
+    }
+}
+
+const refreshNew = () => {
+    fetchNews(key.value)
+    backTop()
+}
+
+const onTabChange = (value: string, type: string) => {
+    if (type === 'key') {
+        key.value = value
+    }
+
+    if (!contentList[value] || contentList[value].length === 0) {
+        fetchNews(key.value)
+    }
+
+    backTop()
+}
+
+onMounted(() => {
+    scrollElement.value = document.querySelector('.ant-card-body')
+
+    // 初始化加载所有平台的新闻数据
+    // newsPlatforms.forEach((platform) => fetchNews(platform.key))
+    fetchNews(key.value)
+})
+</script>
+
+<template>
+    <div class="news-card" :style="themeVariables">
+        <a-card
+            :tab-list="tabList"
+            :active-tab-key="key"
+            :loading="loading"
+            :bodyStyle="{ height: '320px', overflow: 'auto', position: 'relative' }"
+            size="small"
+            @tabChange="(key) => onTabChange(key, 'key')"
+        >
+            <template #tabBarExtraContent>
+                <a-space warp>
+                    <a-button type="text" size="small" title="刷新" @click="refreshNew"
+                        ><ReloadOutlined
+                    /></a-button>
+                    <a-button type="text" size="small" title="回到顶部" @click="backTop"
+                        ><VerticalAlignTopOutlined
+                    /></a-button>
+                </a-space>
+            </template>
+            <template #customTab="item">
+                <span v-if="item.key === 'weibo'"> <WeiboOutlined />{{ item.tab }} </span>
+                <span v-else-if="item.key === 'bilibili'">
+                    <BilibiliOutlined />{{ item.tab }}
+                </span>
+            </template>
+            <a-list size="small" :data-source="contentList[key]">
+                <template #renderItem="{ item, index }">
+                    <a-list-item>
+                        <template #actions>
+                            <span>{{ item.num }}</span>
+                        </template>
+                        <a-flex justify="center" class="item-content">
+                            <span class="rank">{{ index + 1 }}</span>
+                            <a-popover
+                                :title="item.title"
+                                v-if="key === 'zhihu'"
+                                :overlayStyle="{ maxWidth: '60%' }"
+                                :overlayInnerStyle="{ maxHeight: '300px', overflow: 'auto' }"
+                            >
+                                <template #content>
+                                    {{ item.excerpt || '暂无摘要' }}
+                                </template>
+                                <a target="_blank" :href="item.url"> {{ item.title }}</a>
+                            </a-popover>
+                            <a target="_blank" v-else :href="item.url" :title="item.title">
+                                {{ item.title }}</a
+                            >
+                            <div class="icon" :class="key" v-if="item.extra?.icon">
+                                <img
+                                    :src="`/rest/proxy/proxy-image?url=${item.extra?.icon?.url}`"
+                                />
+                            </div>
+                        </a-flex>
+                    </a-list-item>
+                </template>
+            </a-list>
+        </a-card>
+    </div>
+</template>
+
+<style scoped lang="scss">
+.news-card {
+    position: absolute;
+    width: $mainContent-width;
+    top: 100px;
+    left: 0;
+    right: 0;
+    margin: auto;
+
+    .item-content {
+        .news-popover {
+            width: $mainContent-width !important;
+        }
+
+        .news-inner {
+            max-height: 100px;
+            overflow: auto;
+        }
+
+        &:deep(.anticon) {
+            margin-right: 4px;
+        }
+
+        .anticon {
+            margin-right: 4px;
+        }
+
+        .rank {
+            display: inline-block;
+            width: 20px;
+            margin: 0 4px 0 -17px;
+            text-align: center;
+            color: #ff8200;
+        }
+
+        a {
+            color: inherit;
+
+            &:hover {
+                color: #eb7350;
+            }
+        }
+
+        .icon {
+            margin-left: 4px;
+            margin-top: -2px;
+            display: inline-block;
+            height: 24px;
+
+            img {
+                height: 100%;
+            }
+        }
+
+        .bilibili {
+            transform: scale(0.6);
+        }
+
+        .zhihu {
+            transform: scale(0.7);
+        }
+    }
+}
+</style>

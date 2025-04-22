@@ -1,0 +1,16 @@
+interface newsResponse {
+    id: string
+    title: string
+    extra: {
+        icon: {
+            url: string
+            scale: number
+        }
+    }
+    url: string
+    mobileUrl: string
+    num: string // 热度
+    excerpt: string // 描述/摘要
+}
+
+export { newsResponse }

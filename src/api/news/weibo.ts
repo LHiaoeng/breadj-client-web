@@ -1,20 +1,7 @@
 import request, { ApiResponse } from '@/utils/request'
+import { newsResponse } from '@/api/news/index'
 
-interface weiboResponse {
-    id: string
-    title: string
-    extra: {
-        icon: {
-            url: string
-            scale: number
-        }
-    }
-    url: string
-    mobileUrl: string
-    num: number // 热度
-}
-
-const getWeiboHot = async (): Promise<ApiResponse<weiboResponse[]>> => {
+const getWeiboHot = async (): Promise<ApiResponse<newsResponse[]>> => {
     return request.get('/news/getWeiboNews')
 }
 
