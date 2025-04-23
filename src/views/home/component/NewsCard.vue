@@ -127,7 +127,7 @@ onMounted(() => {
                     <BilibiliOutlined />{{ item.tab }}
                 </span>
             </template>
-            <a-list size="small" :data-source="contentList[key]">
+            <a-list size="small" :key="key" :data-source="contentList[key]">
                 <template #renderItem="{ item, index }">
                     <a-list-item>
                         <template #actions>
@@ -149,7 +149,7 @@ onMounted(() => {
                             <a target="_blank" v-else :href="item.url" :title="item.title">
                                 {{ item.title }}</a
                             >
-                            <div class="icon" :class="key" v-if="item.extra?.icon">
+                            <div class="icon" :class="key" v-if="item.extra?.icon?.url">
                                 <img
                                     :src="`/rest/proxy/proxy-image?url=${item.extra?.icon?.url}`"
                                 />
@@ -212,6 +212,7 @@ onMounted(() => {
             height: 24px;
 
             img {
+                transition: transform 0.3s ease-in-out;
                 height: 100%;
             }
         }

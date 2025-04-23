@@ -202,7 +202,7 @@ onUnmounted(() => {
         >
             <div class="media-wrapper backgroundMask">
                 <img
-                    v-show="background.type === 1"
+                    v-if="background.type === 1"
                     :src="background.url"
                     :alt="background.title"
                     @load="handleMediaLoad"
@@ -211,7 +211,7 @@ onUnmounted(() => {
                     class="background-image"
                 />
                 <video
-                    v-show="background.type === 2"
+                    v-if="background.type === 2"
                     ref="backgroundVideoRef"
                     :src="background.url"
                     :poster="background.poster"

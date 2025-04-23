@@ -51,7 +51,6 @@ declare module 'vue' {
     ExportOutUrl: typeof import('./src/components/common/ExportOutUrl.vue')['default']
     Index: typeof import('./src/components/weiboHotList/Index.vue')['default']
     LogoSvg: typeof import('./src/components/common/LogoSvg.vue')['default']
-    PhotoAlbum: typeof import('./src/components/common/PhotoAlbum.vue')['default']
     PlaceholderImage: typeof import('./src/components/common/PlaceholderImage.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']

@@ -32,47 +32,73 @@ onMounted(() => {
     <footer class="footer">
         <div class="wrapper">
             <div class="links">
-                <span>© 2024 BreadJ</span>
-                <a href="https://beian.miit.gov.cn" target="_blank">粤ICP备2024167887号-2</a>
-                <a
-                    class="ygawb"
-                    href="https://beian.mps.gov.cn/#/query/webSearch?code=44011102483768"
-                    target="_blank"
-                    ><img src="/gh.png" /> 粤公网安备44011102483768号</a
-                >
-                <br />
-                <a
-                    class="upyun"
-                    href="https://www.upyun.com/?utm_source=lianmeng&utm_medium=referral"
-                    target="_blank"
-                    >本网站由
-                    <img src="/upyun.png" alt="又拍云" />
-                    提供CDN加速/云存储服务</a
-                >
+                <p>
+                    <span>© 2024 BreadJ</span>
+                    <a href="https://beian.miit.gov.cn" target="_blank">粤ICP备2024167887号-2</a>
+                    <a
+                        class="ygawb"
+                        href="https://beian.mps.gov.cn/#/query/webSearch?code=44011102483768"
+                        target="_blank"
+                        ><img src="/gh.png" /> 粤公网安备44011102483768号</a
+                    >
+                </p>
+                <p>
+                    <a
+                        class="upyun"
+                        href="https://www.upyun.com/?utm_source=lianmeng&utm_medium=referral"
+                        target="_blank"
+                        >本网站由
+                        <img src="/upyun.png" alt="又拍云" />
+                        提供CDN加速/云存储服务</a
+                    >
+                </p>
+                <p>
+                    游戏内数据来自于<!-- -->
+                    <a target="_blank" href="https://communitydragon.org" rel="noreferrer"
+                        >CommunityDragon</a
+                    >
+                    <!-- -->和<!-- -->
+                    <a target="_blank" href="https://leagueoflegends.fandom.com/" rel="noreferrer"
+                        >League of Legends Wiki</a
+                    >
+                    <!-- -->和<!-- -->
+                    <a target="_blank" href="https://lol.qq.com/" rel="noreferrer">英雄联盟官网</a
+                    >。
+                </p>
+                <p>
+                    Breadj was created under Riot Games'<!-- -->
+                    <a target="_blank" href="https://www.riotgames.com/en/legal" rel="noreferrer"
+                        >"Legal Jibber Jabber"</a
+                    >
+                    <!-- -->policy using assets owned by Riot Games. Riot Games does not endorse or
+                    sponsor this project.
+                </p>
             </div>
         </div>
     </footer>
 </template>
 
 <style scoped lang="scss">
+$height: 14px;
+
 .footer {
     width: 100%;
     position: relative;
-    white-space: nowrap;
-    //background-color: #ececec;
     text-align: center;
     color: #aaa;
+    font-size: $height;
+    padding: $height 0;
 
     .wrapper {
-        padding: 7px;
-
-        .copyright {
-        }
-
         .links {
-            display: inline-block;
-            margin-top: 5px;
-            line-height: 20px;
+            p {
+                margin-bottom: 5px;
+            }
+
+            p:last-child {
+                margin-bottom: 0;
+            }
+
             a {
                 color: #aaa;
                 margin: 0 5px;
@@ -83,26 +109,15 @@ onMounted(() => {
             }
 
             .ygawb img {
-                width: 16px;
+                width: $height;
                 vertical-align: top;
                 object-fit: contain;
             }
 
             .upyun img {
-                width: 50px;
+                height: $height;
             }
         }
     }
 }
-
-//.footer.dynamicFooter {
-//    //max-height: 0;
-//    //position: fixed;
-//    //bottom: 0;
-//    //transition: max-height 0.6s ease-in-out;
-//}
-//
-//.footer.dynamicFooter.showFooter {
-//    max-height: 100%;
-//}
 </style>

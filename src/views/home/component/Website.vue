@@ -21,6 +21,7 @@ const themeVariables = computed(() => {
 })
 
 const scrollContainer = ref<HTMLElement | null>(null)
+const footerContainer = ref<HTMLElement | null>(null)
 
 const handleClick: AnchorProps['onClick'] = (e, link) => {
     e.preventDefault()
@@ -47,9 +48,22 @@ const getWebsiteData = async () => {
     websiteCardList.value = data.map((item) => item.children).flat()
 }
 
+// 监控footer高度
+const footerHeight = computed(() => {
+    if (footerContainer.value) {
+        return footerContainer.value.clientHeight
+    }
+    return 0
+})
+
+const anchorMaxHeight = computed(() => {
+    return `calc(100vh - 200px - ${footerHeight.value}px)`
+})
+
 onMounted(() => {
     getWebsiteData()
     scrollContainer.value = document.querySelector('.scrollCont')
+    footerContainer.value = document.querySelector('.footer')
 })
 </script>
 
@@ -61,7 +75,7 @@ onMounted(() => {
                 wrapper-class="anchorWrapper"
                 @click="handleClick"
                 :items="websiteData"
-                :wrapper-style="{ 'max-height': 'calc(100vh - 200px - 65px)' }"
+                :wrapper-style="{ 'max-height': anchorMaxHeight }"
             ></a-anchor>
         </div>
 
