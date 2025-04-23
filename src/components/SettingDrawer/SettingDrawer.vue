@@ -5,9 +5,11 @@ import {
     CheckOutlined,
     ExportOutlined,
     ReloadOutlined,
-    PictureOutlined
+    PictureOutlined,
+    HomeOutlined
 } from '@ant-design/icons-vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
+import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { type CollapseProps } from 'ant-design-vue'
 import { storeToRefs } from 'pinia'
@@ -22,15 +24,18 @@ import { colorList, themeStyleList } from './settingConfig'
 
 const systemStore = useSystemStore()
 const backgroundStore = useBackgroundStore()
+const mainLayoutStore = useMainLayoutStore()
 
 const open = ref(false)
 
 const { bgOpacity, compactStyle, colorPrimary, themeStyle, useBgColorPrimary, mainContentWidth } =
     storeToRefs(systemStore)
+const { isShowNewsCard, isShowSearchComponent } = storeToRefs(mainLayoutStore)
 
 const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
-const activeKey = ref(['5', '6'])
+const activeKey = ref(['5', '6', '8'])
 const appearanceActiveKey = ref(['1', '2', '3', '4', '7'])
+const homeActiveKey = ref(['9', '10'])
 
 const changeColor = (color: string) => {
     systemStore.setColorPrimary(color)
@@ -201,6 +206,28 @@ defineExpose({
                 <a-collapse-panel key="6">
                     <template #header> <PictureOutlined /> 背景图</template>
                     <background-setting />
+                </a-collapse-panel>
+                <a-collapse-panel key="8">
+                    <template #header> <HomeOutlined /> 自定义主页</template>
+                    <a-collapse
+                        v-model:activeKey="homeActiveKey"
+                        :expand-icon-position="expandIconPosition"
+                    >
+                        <a-collapse-panel key="10" header="显示搜索组件">
+                            <a-switch
+                                v-model:checked="isShowSearchComponent"
+                                checked-children="开"
+                                un-checked-children="关"
+                            />
+                        </a-collapse-panel>
+                        <a-collapse-panel key="9" header="显示热点卡片">
+                            <a-switch
+                                v-model:checked="isShowNewsCard"
+                                checked-children="开"
+                                un-checked-children="关"
+                            />
+                        </a-collapse-panel>
+                    </a-collapse>
                 </a-collapse-panel>
             </a-collapse>
             <a-divider />

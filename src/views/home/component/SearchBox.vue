@@ -3,11 +3,14 @@ import { onUpdated, ref, computed } from 'vue'
 import type { SizeType } from 'ant-design-vue/es/config-provider'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import useSearchSuggestionStore from '@/store/modules/SearchSuggestionStore'
-import { getSuggestionService, checkEngineAvailability } from '@/services/suggestionService/index'
+import { getSuggestionService } from '@/services/suggestionService'
 import debounceRef from '@/utils/debounceRef'
+import { storeToRefs } from 'pinia'
 
 const mainLayoutStore = useMainLayoutStore()
 const suggestionStore = useSearchSuggestionStore()
+
+const { isShowSearchComponent, scrollPosition } = storeToRefs(mainLayoutStore)
 
 const keyword = ref<string>('')
 const selectedEngine = ref<string>('baidu')
@@ -75,11 +78,11 @@ const onSearch = (searchValue: string, e: MouseEvent) => {
     }
 }
 
-const handleScroll = (scrollPosition: number) => {
+const handleScroll = (currentScrollPosition: number) => {
     let searchInputTop: number
     // 初始top 为 20 ，滚动到 200px 时，top 值从 20 减到 9
-    if (scrollPosition <= 200) {
-        searchInputTop = 20 - (scrollPosition / 200) * (20 - 9)
+    if (currentScrollPosition <= 200) {
+        searchInputTop = 20 - (currentScrollPosition / 200) * (20 - 9)
     } else {
         searchInputTop = 9
     }
@@ -89,13 +92,13 @@ const handleScroll = (scrollPosition: number) => {
 
 const themeVariables = computed(() => {
     return {
-        top: `${handleScroll(mainLayoutStore.scrollPosition)}%`
+        top: `${handleScroll(scrollPosition.value)}%`
     }
 })
 </script>
 
 <template>
-    <div class="searchBox-container">
+    <div class="searchBox-container" v-if="isShowSearchComponent">
         <div class="dimmer" :class="{ dim: showShadow }"></div>
         <div class="searchBox" :style="themeVariables">
             <a-space-compact block :size="searchInputSize">

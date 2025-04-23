@@ -5,6 +5,12 @@ import { getWeiboHot } from '@/api/news/weibo'
 import { getBilibiliHot } from '@/api/news/bilibili'
 import { getDouyinHot } from '@/api/news/douyin'
 import { getZhihuHot } from '@/api/news/zhihu'
+import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
+import { storeToRefs } from 'pinia'
+
+const mainLayoutStore = useMainLayoutStore()
+
+const { isShowNewsCard } = storeToRefs(mainLayoutStore)
 
 // 抽象新闻平台配置
 const newsPlatforms = [
@@ -92,7 +98,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="news-card">
+    <div class="news-card" v-if="isShowNewsCard">
         <a-card
             :tab-list="tabList"
             :active-tab-key="key"
