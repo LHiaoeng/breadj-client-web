@@ -1,16 +1,10 @@
 <script setup lang="ts">
-import { onUpdated, ref, onMounted, computed } from 'vue'
+import { onUpdated, ref, computed } from 'vue'
 import type { SizeType } from 'ant-design-vue/es/config-provider'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import useSearchSuggestionStore from '@/store/modules/SearchSuggestionStore'
 import { getSuggestionService, checkEngineAvailability } from '@/services/suggestionService/index'
 import debounceRef from '@/utils/debounceRef'
-import { useSystemStore } from '@/store/modules/SystemStore'
-import { theme } from 'ant-design-vue'
-
-const { useToken } = theme
-const { token } = useToken()
-const systemStore = useSystemStore()
 
 const mainLayoutStore = useMainLayoutStore()
 const suggestionStore = useSearchSuggestionStore()
@@ -95,8 +89,6 @@ const handleScroll = (scrollPosition: number) => {
 
 const themeVariables = computed(() => {
     return {
-        '--colorBgContainer': token.value.colorBgContainer,
-        '--bgOpacity': systemStore.bgOpacity,
         top: `${handleScroll(mainLayoutStore.scrollPosition)}%`
     }
 })
@@ -167,7 +159,7 @@ const themeVariables = computed(() => {
     position: fixed;
     left: 0;
     right: 0;
-    width: $mainContent-width;
+    width: var(--mainContentWidth);
     margin: 0 auto;
     top: 20%;
     z-index: $searchBox-zIndex;

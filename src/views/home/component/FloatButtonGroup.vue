@@ -25,18 +25,6 @@ import {
 } from '@/api/background'
 import CopyrightUrl from '@/components/common/CopyrightUrl.vue'
 import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
-import { theme } from 'ant-design-vue'
-
-const { useToken } = theme
-const { token } = useToken()
-
-const themeVariables = computed(() => {
-    return {
-        '--colorBgContainer': token.value.colorBgContainer,
-        '--borderRadiusLG': token.value.borderRadiusLG,
-        '--padding': token.value.padding
-    }
-})
 
 defineProps<{
     vertical?: {
@@ -153,7 +141,7 @@ onMounted(() => {})
 </script>
 
 <template>
-    <div class="container" :style="themeVariables">
+    <div class="container">
         <a-space :size="0">
             <a-button
                 :size="btnSize"

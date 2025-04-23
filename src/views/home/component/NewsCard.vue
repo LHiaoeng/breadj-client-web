@@ -1,14 +1,10 @@
 <script setup lang="ts">
-import { computed, onMounted, reactive, ref } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import { WeiboOutlined, ReloadOutlined, VerticalAlignTopOutlined } from '@ant-design/icons-vue'
-import { theme } from 'ant-design-vue'
 import { getWeiboHot } from '@/api/news/weibo'
 import { getBilibiliHot } from '@/api/news/bilibili'
 import { getDouyinHot } from '@/api/news/douyin'
 import { getZhihuHot } from '@/api/news/zhihu'
-
-const { useToken } = theme
-const { token } = useToken()
 
 // 抽象新闻平台配置
 const newsPlatforms = [
@@ -43,12 +39,6 @@ const scrollElement = ref<HTMLElement | null>(null)
 const backTop = () => {
     scrollElement.value?.scrollTo({ top: 0, behavior: 'smooth' })
 }
-
-const themeVariables = computed(() => {
-    return {
-        '--colorText': token.value.colorText
-    }
-})
 
 // 动态生成 tabList
 const tabList = newsPlatforms.map((platform) => ({
@@ -102,7 +92,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="news-card" :style="themeVariables">
+    <div class="news-card">
         <a-card
             :tab-list="tabList"
             :active-tab-key="key"
@@ -165,7 +155,7 @@ onMounted(() => {
 <style scoped lang="scss">
 .news-card {
     position: absolute;
-    width: $mainContent-width;
+    width: var(--mainContentWidth);
     top: 100px;
     left: 0;
     right: 0;
@@ -173,7 +163,7 @@ onMounted(() => {
 
     .item-content {
         .news-popover {
-            width: $mainContent-width !important;
+            width: var(--mainContentWidth) !important;
         }
 
         .news-inner {

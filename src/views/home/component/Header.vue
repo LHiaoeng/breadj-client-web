@@ -1,20 +1,9 @@
 <script setup lang="ts">
 import { MenuOutlined } from '@ant-design/icons-vue'
 import SettingDrawer from '@/components/SettingDrawer'
-import { computed, ref } from 'vue'
-import { theme } from 'ant-design-vue'
+import { ref } from 'vue'
 import LogoSvg from '@/components/common/LogoSvg.vue'
 import { projectTitle, projectSlogan } from '@/config'
-
-const { useToken } = theme
-const { token } = useToken()
-
-const themeVariables = computed(() => {
-    return {
-        '--colorBgContainer': token.value.colorBgContainer,
-        '--borderRadiusLG': token.value.borderRadiusLG
-    }
-})
 
 const settingDrawerRef = ref(null)
 
@@ -24,7 +13,7 @@ const showSettingDrawer = () => {
 </script>
 
 <template>
-    <header class="header" :style="themeVariables">
+    <header class="header">
         <a-flex>
             <a-flex flex="1" class="left-content">
                 <a

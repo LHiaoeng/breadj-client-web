@@ -4,24 +4,9 @@ import Footer from '@/views/home/component/Footer.vue'
 
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
-import { computed, onMounted, ref } from 'vue'
+import { onMounted, ref } from 'vue'
 import FloatButtonGroup from '@/views/home/component/FloatButtonGroup.vue'
-import { theme } from 'ant-design-vue'
-import { useSystemStore } from '@/store/modules/SystemStore'
 import NewsCard from '@/views/home/component/NewsCard.vue'
-
-const { useToken } = theme
-const { token } = useToken()
-const systemStore = useSystemStore()
-
-const themeVariables = computed(() => {
-    return {
-        '--controlHeight': token.value.controlHeight,
-        '--margin': token.value.margin,
-        '--padding': token.value.padding,
-        '--bgOpacity': systemStore.bgOpacity
-    }
-})
 
 const backgroundStore = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
@@ -62,7 +47,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="content" :style="themeVariables">
+    <div class="content">
         <div class="scrollCont" @scroll="handleScroll" ref="scrollElement">
             <news-card />
             <div class="vs_cont">
@@ -121,7 +106,7 @@ onMounted(() => {
         .vs_cont {
             top: calc(100% - (var(--controlHeight) * 1px) - (var(--margin) * 1px));
             position: relative;
-            width: $mainContent-width;
+            width: var(--mainContentWidth);
             margin: auto;
 
             .mc_caro {

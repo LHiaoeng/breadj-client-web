@@ -25,12 +25,12 @@ const backgroundStore = useBackgroundStore()
 
 const open = ref(false)
 
-const { bgOpacity, compactStyle, colorPrimary, themeStyle, useBgColorPrimary } =
+const { bgOpacity, compactStyle, colorPrimary, themeStyle, useBgColorPrimary, mainContentWidth } =
     storeToRefs(systemStore)
 
 const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
 const activeKey = ref(['5', '6'])
-const appearanceActiveKey = ref(['1', '2', '3', '4'])
+const appearanceActiveKey = ref(['1', '2', '3', '4', '7'])
 
 const changeColor = (color: string) => {
     systemStore.setColorPrimary(color)
@@ -85,7 +85,26 @@ defineExpose({
                             />
                         </a-collapse-panel>
                         <a-collapse-panel key="4" header="透明度">
-                            <a-slider v-model:value="bgOpacity" :min="0" :max="1" :step="0.1" />
+                            <a-slider
+                                v-model:value="bgOpacity"
+                                :marks="{ 0: '0', 0.8: '0.8', 1: '1' }"
+                                :min="0"
+                                :max="1"
+                                :step="0.1"
+                            />
+                        </a-collapse-panel>
+                        <a-collapse-panel key="7" header="内容宽度百分比">
+                            <a-slider
+                                v-model:value="mainContentWidth"
+                                :marks="{
+                                    10: '10%',
+                                    60: '60%',
+                                    100: '100%'
+                                }"
+                                :min="10"
+                                :max="100"
+                                :step="10"
+                            />
                         </a-collapse-panel>
                         <a-collapse-panel key="2" header="主题色">
                             <a-card title="常用主题色" size="small">

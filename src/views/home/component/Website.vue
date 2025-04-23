@@ -1,24 +1,12 @@
 <script setup lang="ts">
-import { ref, reactive, h, onMounted, computed } from 'vue'
+import { ref, onMounted, computed } from 'vue'
 import type { AnchorProps } from 'ant-design-vue'
-import { useSystemStore } from '@/store/modules/SystemStore'
 import { theme } from 'ant-design-vue'
 
 const { useToken } = theme
 const { token } = useToken()
 
 const marginToken = computed(() => token.value.margin)
-
-const systemStore = useSystemStore()
-
-const themeVariables = computed(() => {
-    return {
-        '--colorBgContainer': token.value.colorBgContainer,
-        '--borderRadiusLG': token.value.borderRadiusLG,
-        '--margin': token.value.margin,
-        '--bgOpacity': systemStore.bgOpacity
-    }
-})
 
 const scrollContainer = ref<HTMLElement | null>(null)
 const footerContainer = ref<HTMLElement | null>(null)
@@ -68,7 +56,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <a-flex align="flex-start" :gap="marginToken" :style="themeVariables">
+    <a-flex align="flex-start" :gap="marginToken">
         <div class="leftCont">
             <a-anchor
                 :get-container="() => scrollContainer"

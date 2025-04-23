@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, reactive, watchEffect, computed } from 'vue'
+import { onMounted, ref, reactive, watchEffect } from 'vue'
 import { VideoCameraOutlined, ReloadOutlined } from '@ant-design/icons-vue'
 import type { SelectProps } from 'ant-design-vue'
 import { useBackgroundStore, Wallpaper } from '@/store/modules/BackgroundStore'
@@ -14,11 +14,7 @@ import {
 } from '@/api/background'
 import { DictItem } from '@/api/dict'
 import { debounce } from '@/utils/util'
-import { theme } from 'ant-design-vue'
 import { getDictItemsByCode, dictConfig } from '@/views/home/settingConfig'
-
-const { useToken } = theme
-const { token } = useToken()
 
 const props = defineProps<{
     modalOpen: boolean
@@ -191,13 +187,6 @@ const selectImage = (index: number) => {
     selectedBackground.value = backgroundPageData.records.find(({ id }) => id === index)
 }
 
-const themeVariables = computed(() => {
-    return {
-        '--primary-color': token.value.colorPrimary,
-        '--border-radius': token.value.borderRadius
-    }
-})
-
 const handleImageLoad = (title: string) => {
     // console.log(`${title} Image loaded successfully`)
 }
@@ -210,7 +199,7 @@ watchEffect(() => {
 </script>
 
 <template>
-    <a-flex vertical :style="themeVariables">
+    <a-flex vertical>
         <a-flex class="previewAndInformationSection">
             <div class="previewWindow">
                 <img
@@ -362,7 +351,7 @@ watchEffect(() => {
     .previewWindow {
         width: 320px;
         height: 180px;
-        border-radius: calc(var(--border-radius) * 1px);
+        border-radius: calc(var(--borderRadius) * 1px);
         position: relative;
 
         .picture,
@@ -370,7 +359,7 @@ watchEffect(() => {
             width: 320px;
             height: 180px;
             object-fit: cover;
-            border-radius: calc(var(--border-radius) * 1px);
+            border-radius: calc(var(--borderRadius) * 1px);
         }
 
         .playbackButtonSection {
@@ -426,7 +415,7 @@ watchEffect(() => {
 
 .backgroundSelectionSection {
     box-shadow: 0px 1.6px 3.6px rgba(0, 0, 0, 0.13), 0px 0px 2.9px rgba(0, 0, 0, 0.11);
-    border-radius: calc(var(--border-radius) * 1px);
+    border-radius: calc(var(--borderRadius) * 1px);
     width: 100%;
     padding: 16px;
 
@@ -446,7 +435,7 @@ watchEffect(() => {
 
         :deep(.ant-image) {
             img {
-                border-radius: calc(var(--border-radius) * 1px);
+                border-radius: calc(var(--borderRadius) * 1px);
                 object-fit: cover;
             }
             img:hover {
@@ -454,7 +443,7 @@ watchEffect(() => {
             }
 
             img.selected {
-                outline: 2px solid var(--primary-color);
+                outline: 2px solid var(--primaryColor);
                 outline-offset: -2px;
             }
         }

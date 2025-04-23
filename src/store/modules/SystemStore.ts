@@ -9,7 +9,8 @@ export interface SystemStateType {
     bgOpacity: number
     isShowMainLayout: boolean
     title: string
-    compactStyle: boolean
+    compactStyle: boolean // 紧凑风格
+    mainContentWidth: number
 }
 function computeAlgorithm(themeStyle: string, compactStyle: boolean) {
     const algorithm = []
@@ -37,7 +38,8 @@ export const useSystemStore = defineStore('SystemStore', {
         useBgColorPrimary: false,
         colorPrimary: defaultColorPrimary,
         bgOpacity: defaultBgOpacity,
-        compactStyle: false
+        compactStyle: false,
+        mainContentWidth: 60
     }),
     actions: {
         setThemeStyle(themeStyle: string) {
@@ -60,6 +62,13 @@ export const useSystemStore = defineStore('SystemStore', {
     },
     persist: {
         storage: localStorage,
-        paths: ['themeStyle', 'colorPrimary', 'compactStyle', 'bgOpacity', 'useBgColorPrimary']
+        paths: [
+            'themeStyle',
+            'colorPrimary',
+            'compactStyle',
+            'bgOpacity',
+            'useBgColorPrimary',
+            'mainContentWidth'
+        ]
     }
 })

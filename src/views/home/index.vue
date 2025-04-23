@@ -2,10 +2,34 @@
 import BackgroundLayer from '@/views/home/layers/BackgroundLayer.vue'
 import MainLayer from '@/views/home/layers/MainLayer.vue'
 import FeedbackLayer from '@/views/home/layers/FeedbackLayer.vue'
-import { onMounted } from 'vue'
+import { computed, onMounted } from 'vue'
 import useDictStore from '@/store/modules/DictStore'
 import { getDictList } from '@/api/dict'
 import { dictCodes } from '@/views/home/settingConfig'
+import { useSystemStore } from '@/store/modules/SystemStore'
+import { storeToRefs } from 'pinia'
+import { theme } from 'ant-design-vue'
+
+const systemStore = useSystemStore()
+const { mainContentWidth, bgOpacity } = storeToRefs(systemStore)
+
+const { useToken } = theme
+const { token } = useToken()
+
+const themeVariables = computed(() => {
+    return {
+        '--controlHeight': token.value.controlHeight,
+        '--margin': token.value.margin,
+        '--padding': token.value.padding,
+        '--colorBgContainer': token.value.colorBgContainer,
+        '--borderRadiusLG': token.value.borderRadiusLG,
+        '--colorText': token.value.colorText,
+        '--primaryColor': token.value.colorPrimary,
+        '--borderRadius': token.value.borderRadius,
+        '--mainContentWidth': `${mainContentWidth.value}%`,
+        '--bgOpacity': bgOpacity.value
+    }
+})
 
 const dictStore = useDictStore()
 
@@ -34,9 +58,11 @@ onMounted(() => {
 </script>
 
 <template>
-    <background-layer />
-    <main-layer />
-    <feedback-layer />
+    <div :style="themeVariables">
+        <background-layer />
+        <main-layer />
+        <feedback-layer />
+    </div>
 </template>
 
 <style scoped lang="scss"></style>
