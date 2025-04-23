@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref } from 'vue'
+import { onMounted, reactive, ref, watchEffect } from 'vue'
 import { WeiboOutlined, ReloadOutlined, VerticalAlignTopOutlined } from '@ant-design/icons-vue'
 import { getWeiboHot } from '@/api/news/weibo'
 import { getBilibiliHot } from '@/api/news/bilibili'
@@ -10,7 +10,7 @@ import { storeToRefs } from 'pinia'
 
 const mainLayoutStore = useMainLayoutStore()
 
-const { isShowNewsCard } = storeToRefs(mainLayoutStore)
+const { isShowNewsCard, scrollPosition } = storeToRefs(mainLayoutStore)
 
 // 抽象新闻平台配置
 const newsPlatforms = [
@@ -41,6 +41,7 @@ const newsPlatforms = [
 ]
 
 const scrollElement = ref<HTMLElement | null>(null)
+const isScrollShow = ref<boolean>(true)
 
 const backTop = () => {
     scrollElement.value?.scrollTo({ top: 0, behavior: 'smooth' })
@@ -88,6 +89,13 @@ const onTabChange = (value: string, type: string) => {
     backTop()
 }
 
+watchEffect(() => {
+    // 监听scrollPosition 不等于 0 时，news-card隐藏
+    if (isShowNewsCard) {
+        isScrollShow.value = scrollPosition.value === 0
+    }
+})
+
 onMounted(() => {
     scrollElement.value = document.querySelector('.ant-card-body')
 
@@ -100,10 +108,11 @@ onMounted(() => {
 <template>
     <div class="news-card" v-if="isShowNewsCard">
         <a-card
+            v-show="isScrollShow"
             :tab-list="tabList"
             :active-tab-key="key"
             :loading="loading"
-            :bodyStyle="{ height: '320px', overflow: 'auto', position: 'relative' }"
+            :bodyStyle="{ height: '128px', overflowY: 'auto', position: 'relative' }"
             size="small"
             @tabChange="(key) => onTabChange(key, 'key')"
         >
@@ -162,7 +171,7 @@ onMounted(() => {
 .news-card {
     position: absolute;
     width: var(--mainContentWidth);
-    top: 100px;
+    top: 40px;
     left: 0;
     right: 0;
     margin: auto;
