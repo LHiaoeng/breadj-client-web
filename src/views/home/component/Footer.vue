@@ -53,25 +53,25 @@ onMounted(() => {
                     >
                 </p>
                 <p>
-                    游戏内数据来自于<!-- -->
+                    游戏内数据来自于
                     <a target="_blank" href="https://communitydragon.org" rel="noreferrer"
                         >CommunityDragon</a
                     >
-                    <!-- -->和<!-- -->
+                    和
                     <a target="_blank" href="https://leagueoflegends.fandom.com/" rel="noreferrer"
                         >League of Legends Wiki</a
                     >
-                    <!-- -->和<!-- -->
+                    和
                     <a target="_blank" href="https://lol.qq.com/" rel="noreferrer">英雄联盟官网</a
                     >。
                 </p>
                 <p>
-                    Breadj was created under Riot Games'<!-- -->
+                    Breadj was created under Riot Games'
                     <a target="_blank" href="https://www.riotgames.com/en/legal" rel="noreferrer"
                         >"Legal Jibber Jabber"</a
                     >
-                    <!-- -->policy using assets owned by Riot Games. Riot Games does not endorse or
-                    sponsor this project.
+                    policy using assets owned by Riot Games. Riot Games does not endorse or sponsor
+                    this project.
                 </p>
             </div>
         </div>
@@ -90,6 +90,8 @@ $height: 14px;
     padding: $height 0;
 
     .wrapper {
+        background-color: #333;
+
         .links {
             p {
                 margin-bottom: 5px;
