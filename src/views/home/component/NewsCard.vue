@@ -38,6 +38,12 @@ const newsPlatforms = [
         icon: 'ZhihuOutlined',
         fetchMethod: getZhihuHot
     }
+    // {
+    //     key: 'lol',
+    //     tab: '英雄联盟',
+    //     icon: 'LolOutlined',
+    //     fetchMethod: getList
+    // }
 ]
 
 const scrollElement = ref<HTMLElement | null>(null)
@@ -171,7 +177,7 @@ onMounted(() => {
 .news-card {
     position: absolute;
     width: var(--mainContentWidth);
-    top: 40px;
+    top: 28%;
     left: 0;
     right: 0;
     margin: auto;

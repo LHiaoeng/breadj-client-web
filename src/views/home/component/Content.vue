@@ -6,7 +6,6 @@ import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { onMounted, ref } from 'vue'
 import FloatButtonGroup from '@/views/home/component/FloatButtonGroup.vue'
-import NewsCard from '@/views/home/component/NewsCard.vue'
 
 const backgroundStore = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
@@ -49,7 +48,6 @@ onMounted(() => {
 <template>
     <div class="content">
         <div class="scrollCont" @scroll="handleScroll" ref="scrollElement">
-            <news-card />
             <div class="vs_cont">
                 <div class="mc_caro">
                     <div class="musCard">
