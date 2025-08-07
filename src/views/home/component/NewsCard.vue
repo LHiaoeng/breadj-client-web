@@ -178,9 +178,11 @@ onMounted(() => {
     position: absolute;
     width: var(--mainContentWidth);
     top: 28%;
+    z-index: 4;
     left: 0;
     right: 0;
     margin: auto;
+    opacity: var(--bgOpacity);
 
     .item-content {
         .news-popover {
