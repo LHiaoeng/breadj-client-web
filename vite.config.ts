@@ -76,8 +76,8 @@ export default defineConfig(({ mode, command }) => {
             // 请求代理
             proxy: {
                 '/rest': {
-                    target: 'http://localhost:8080',
-                    // target: 'https://breadj.com',
+                    // target: 'http://localhost:8080',
+                    target: 'https://www.breadj.com',
                     changeOrigin: true
                     // secure: false
                     // rewrite: (path) => path.replace(/^\/api/, '')

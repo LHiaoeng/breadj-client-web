@@ -5,4 +5,4 @@ const getZhihuHot = async (): Promise<ApiResponse<newsResponse[]>> => {
     return request.get('/news/getZhihuNews')
 }
 
-export { getZhihuHot }
+export default getZhihuHot

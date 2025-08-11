@@ -85,11 +85,7 @@ onMounted(() => {
                 >
                     <a-card-meta :title="site.title">
                         <template #avatar>
-                            <a-avatar
-                                shape="square"
-                                size="large"
-                                :src="`https://api.ekumao.com/api/favicon?url=${site.href}`"
-                            />
+                            <IconFont :style="{ fontSize: '24px' }" :type="site.icon" />
                         </template>
                     </a-card-meta>
                 </a-card-grid>

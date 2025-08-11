@@ -11,27 +11,33 @@
                 "websiteList": [
                     {
                         "title": "微博",
-                        "href": "https://weibo.com/"
+                        "href": "https://weibo.com/",
+                        "icon": "icon-weibo1"
                     },
                     {
                         "title": "知乎",
-                        "href": "https://www.zhihu.com/"
+                        "href": "https://www.zhihu.com/",
+                        "icon": "icon-zhihu"
                     },
                     {
                         "title": "小红书",
-                        "href": "https://www.xiaohongshu.com/"
+                        "href": "https://www.xiaohongshu.com/",
+                        "icon": "icon-xiaohongshu"
                     },
                     {
                         "title": "百度贴吧",
-                        "href": "https://tieba.baidu.com/"
+                        "href": "https://tieba.baidu.com/",
+                        "icon": "icon-baidutieba"
                     },
                     {
                         "title": "抖音",
-                        "href": "https://www.douyin.com/"
+                        "href": "https://www.douyin.com/",
+                        "icon": "icon-douyin"
                     },
                     {
                         "title": "豆瓣",
-                        "href": "https://www.douban.com/"
+                        "href": "https://www.douban.com/",
+                        "icon": "icon-doubanwang"
                     }
                 ]
             },
@@ -42,19 +48,23 @@
                 "websiteList": [
                     {
                         "title": "京东",
-                        "href": "https://www.jd.com/"
+                        "href": "https://www.jd.com/",
+                        "icon": "icon-jingdong"
                     },
                     {
                         "title": "淘宝",
-                        "href": "https://www.taobao.com/"
+                        "href": "https://www.taobao.com/",
+                        "icon": "icon-taobao"
                     },
                     {
                         "title": "拼多多",
-                        "href": "https://www.pinduoduo.com/"
+                        "href": "https://www.pinduoduo.com/",
+                        "icon": "icon-pinduoduo"
                     },
                     {
                         "title": "苏宁易购",
-                        "href": "https://www.suning.com/"
+                        "href": "https://www.suning.com/",
+                        "icon": "icon-suningyigou"
                     }
                 ]
             },
@@ -65,19 +75,23 @@
                 "websiteList": [
                     {
                         "title": "哔哩哔哩",
-                        "href": "https://www.bilibili.com/"
+                        "href": "https://www.bilibili.com/",
+                        "icon": "icon-bzhan"
                     },
                     {
                         "title": "爱奇艺",
-                        "href": "https://www.iqiyi.com/"
+                        "href": "https://www.iqiyi.com/",
+                        "icon": "icon-aiqiyi"
                     },
                     {
                         "title": "腾讯视频",
-                        "href": "https://v.qq.com/"
+                        "href": "https://v.qq.com/",
+                        "icon": "icon-QQVideo"
                     },
                     {
                         "title": "优酷",
-                        "href": "https://youku.com/"
+                        "href": "https://youku.com/",
+                        "icon": "icon-youku"
                     }
                 ]
             }
@@ -88,19 +102,23 @@
                 "websiteList": [
                     {
                         "title": "百度",
-                        "href": "https://www.baidu.com/"
+                        "href": "https://www.baidu.com/",
+                        "icon": "icon-baidu"
                     },
                     {
                         "title": "搜狗",
-                        "href": "https://www.sogou.com/"
+                        "href": "https://www.sogou.com/",
+                        "icon": "icon-sougousousuo"
                     },
                     {
                         "title": "360",
-                        "href": "https://www.so.com/"
+                        "href": "https://www.so.com/",
+                        "icon": "icon-sousuo"
                     },
                     {
                         "title": "Google",
-                        "href": "https://www.google.com/"
+                        "href": "https://www.google.com/",
+                        "icon": "icon-gugesousuo"
                     }
                 ]
             }
@@ -117,7 +135,8 @@
                 "websiteList": [
                     {
                         "title": "36Kr",
-                        "href": "https://www.36kr.com/"
+                        "href": "https://www.36kr.com/",
+                        "icon": "icon-kr"
                     },
                     {
                         "title": "Solidot",
@@ -143,11 +162,13 @@
                 "websiteList": [
                     {
                         "title": "京东",
-                        "href": "https://www.jd.com/"
+                        "href": "https://www.jd.com/",
+                        "icon": "icon-jingdong"
                     },
                     {
                         "title": "淘宝",
-                        "href": "https://www.taobao.com/"
+                        "href": "https://www.taobao.com/",
+                        "icon": "icon-taobao"
                     },
                     {
                         "title": "拼多多",
@@ -249,7 +270,8 @@
                     },
                     {
                         "title": "LINUX DO",
-                        "href": "https://linux.do/"
+                        "href": "https://linux.do/",
+                        "icon": "icon-linux"
                     }
                 ]
             },
@@ -316,11 +338,13 @@
                 "websiteList": [
                     {
                         "title": "ArtStation",
-                        "href": "https://artstation.com/"
+                        "href": "https://artstation.com/",
+                        "icon": "icon-artstation"
                     },
                     {
                         "title": "Pixiv",
-                        "href": "https://www.pixiv.net/"
+                        "href": "https://www.pixiv.net/",
+                        "icon": "icon-pixiv"
                     }
                 ]
             }
@@ -353,19 +377,23 @@
                 "websiteList": [
                     {
                         "title": "chatGPT",
-                        "href": "https://chatgpt.com/"
+                        "href": "https://chatgpt.com/",
+                        "icon": "icon-ChatGPT"
                     },
                     {
                         "title": "Claude",
-                        "href": "https://claude.ai"
+                        "href": "https://claude.ai",
+                        "icon": "icon-Claude"
                     },
                     {
                         "title": "DeepSeek",
-                        "href": "https://chat.deepseek.com/"
+                        "href": "https://chat.deepseek.com/",
+                        "icon": "icon-deepseek"
                     },
                     {
                         "title": "Fuclaude",
-                        "href": "https://demo.fuclaude.com/"
+                        "href": "https://demo.fuclaude.com/",
+                        "icon": "icon-Claude"
                     }
                 ]
             }

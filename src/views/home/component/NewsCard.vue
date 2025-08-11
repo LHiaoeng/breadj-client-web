@@ -1,12 +1,14 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref, watchEffect } from 'vue'
-import { WeiboOutlined, ReloadOutlined, VerticalAlignTopOutlined } from '@ant-design/icons-vue'
+import { ReloadOutlined, VerticalAlignTopOutlined } from '@ant-design/icons-vue'
 import { getWeiboHot } from '@/api/news/weibo'
 import { getBilibiliHot } from '@/api/news/bilibili'
 import { getDouyinHot } from '@/api/news/douyin'
-import { getZhihuHot } from '@/api/news/zhihu'
+import getZhihuHot from '@/api/news/zhihu'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { storeToRefs } from 'pinia'
+import getLolAnnouncementNews from '@/api/news/lol'
+import dayjs from 'dayjs'
 
 const mainLayoutStore = useMainLayoutStore()
 
@@ -15,35 +17,35 @@ const { isShowNewsCard, scrollPosition } = storeToRefs(mainLayoutStore)
 // 抽象新闻平台配置
 const newsPlatforms = [
     {
+        key: 'lol',
+        tab: '英雄联盟公告',
+        icon: 'icon-lol1',
+        fetchMethod: getLolAnnouncementNews
+    },
+    {
         key: 'weibo',
         tab: '微博热搜',
-        icon: 'WeiboOutlined',
+        icon: 'icon-weibo1',
         fetchMethod: getWeiboHot
     },
     {
         key: 'bilibili',
         tab: 'bilibili热搜',
-        icon: 'BilibiliOutlined',
+        icon: 'icon-bzhan',
         fetchMethod: getBilibiliHot
     },
     {
         key: 'douyin',
         tab: '抖音热点榜',
-        icon: 'DouyinOutlined',
+        icon: 'icon-douyin',
         fetchMethod: getDouyinHot
     },
     {
         key: 'zhihu',
         tab: '知乎热榜',
-        icon: 'ZhihuOutlined',
+        icon: 'icon-zhihu',
         fetchMethod: getZhihuHot
     }
-    // {
-    //     key: 'lol',
-    //     tab: '英雄联盟',
-    //     icon: 'LolOutlined',
-    //     fetchMethod: getList
-    // }
 ]
 
 const scrollElement = ref<HTMLElement | null>(null)
@@ -56,7 +58,8 @@ const backTop = () => {
 // 动态生成 tabList
 const tabList = newsPlatforms.map((platform) => ({
     key: platform.key,
-    tab: platform.tab
+    tab: platform.tab,
+    icon: platform.icon
 }))
 
 const contentList = reactive<Record<string, any[]>>({})
@@ -76,6 +79,10 @@ const fetchNews = async (platformKey: string) => {
     } finally {
         loading.value = false
     }
+}
+
+const formatTime = (timestamp: number) => {
+    return dayjs.unix(timestamp / 1000).format('YYYY-MM-DD')
 }
 
 const refreshNew = () => {
@@ -133,16 +140,14 @@ onMounted(() => {
                 </a-space>
             </template>
             <template #customTab="item">
-                <span v-if="item.key === 'weibo'"> <WeiboOutlined />{{ item.tab }} </span>
-                <span v-else-if="item.key === 'bilibili'">
-                    <BilibiliOutlined />{{ item.tab }}
-                </span>
+                <span> <IconFont :type="item.icon" />{{ item.tab }}</span>
             </template>
             <a-list size="small" :key="key" :data-source="contentList[key]">
                 <template #renderItem="{ item, index }">
                     <a-list-item>
                         <template #actions>
-                            <span>{{ item.num }}</span>
+                            <span>{{ item.num }}</span
+                            ><span v-if="item.timestamp">{{ formatTime(item.timestamp) }}</span>
                         </template>
                         <a-flex justify="center" class="item-content">
                             <span class="rank">{{ index + 1 }}</span>
