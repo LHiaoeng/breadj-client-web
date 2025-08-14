@@ -11,6 +11,7 @@ export interface SystemStateType {
     title: string
     compactStyle: boolean // 紧凑风格
     mainContentWidth: number
+    showTour: boolean // 引导状态
 }
 function computeAlgorithm(themeStyle: string, compactStyle: boolean) {
     const algorithm = []
@@ -39,7 +40,8 @@ export const useSystemStore = defineStore('SystemStore', {
         colorPrimary: defaultColorPrimary,
         bgOpacity: defaultBgOpacity,
         compactStyle: false,
-        mainContentWidth: 60
+        mainContentWidth: 60,
+        showTour: true // 默认显示引导
     }),
     actions: {
         setThemeStyle(themeStyle: string) {
@@ -53,6 +55,10 @@ export const useSystemStore = defineStore('SystemStore', {
         },
         setUseBgColorPrimary(useBgColorPrimary: boolean) {
             this.useBgColorPrimary = useBgColorPrimary
+        },
+        // 添加设置引导显示状态的方法
+        setShowTour(show: boolean) {
+            this.showTour = show
         }
     },
     getters: {
@@ -61,14 +67,16 @@ export const useSystemStore = defineStore('SystemStore', {
         }
     },
     persist: {
-        storage: localStorage,
+        key: 'system-store',
+        storage: window.localStorage,
         paths: [
             'themeStyle',
             'colorPrimary',
             'compactStyle',
             'bgOpacity',
             'useBgColorPrimary',
-            'mainContentWidth'
+            'mainContentWidth',
+            'showTour'
         ]
     }
 })

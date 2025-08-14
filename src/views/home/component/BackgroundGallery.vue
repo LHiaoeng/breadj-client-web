@@ -253,7 +253,9 @@ watchEffect(() => {
                     </a-space>
                 </div>
                 <a-flex gap="small" class="backgroundDispositionControls">
-                    <a-button type="primary" @click="setBackground">应用</a-button>
+                    <a-button type="primary" class="applyBgBtn" @click="setBackground"
+                        >应用</a-button
+                    >
                     <a-button type="primary" @click="previewWallpaper">预览</a-button>
                     <!--                    <a-button><LikeOutlined />赞</a-button>-->
                     <!--                    <a-button><DislikeOutlined /> 不喜欢</a-button>-->

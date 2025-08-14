@@ -199,7 +199,12 @@ onMounted(() => {})
                 <a-button :size="btnSize" type="text" title="背景详情"><InfoOutlined /></a-button>
             </a-tooltip>
 
-            <a-button :size="btnSize" type="text" title="编辑背景" @click="showModal"
+            <a-button
+                :size="btnSize"
+                type="text"
+                class="customBgBtn"
+                title="编辑背景"
+                @click="showModal"
                 ><PictureOutlined
             /></a-button>
             <!--            <a-button :size="btnSize" type="text" title="展开背景" @click="toggleOverlay"-->

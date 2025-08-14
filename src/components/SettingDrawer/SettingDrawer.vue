@@ -7,7 +7,9 @@ import {
     ReloadOutlined,
     PictureOutlined,
     HomeOutlined,
-    DeleteOutlined
+    DeleteOutlined,
+    EyeOutlined,
+    QuestionCircleOutlined
 } from '@ant-design/icons-vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
@@ -31,13 +33,20 @@ const customShortcutStore = useCustomShortcutStore()
 
 const open = ref(false)
 
-const { bgOpacity, compactStyle, colorPrimary, themeStyle, useBgColorPrimary, mainContentWidth } =
-    storeToRefs(systemStore)
+const {
+    bgOpacity,
+    compactStyle,
+    colorPrimary,
+    themeStyle,
+    useBgColorPrimary,
+    mainContentWidth,
+    showTour
+} = storeToRefs(systemStore)
 const { isShowNewsCard, isShowSearchComponent } = storeToRefs(mainLayoutStore)
 const { isShowCustomShortcuts } = storeToRefs(customShortcutStore)
 
 const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
-const activeKey = ref(['5', '6', '8'])
+const activeKey = ref(['5', '6', '8', '12'])
 const appearanceActiveKey = ref(['1', '2', '3', '4', '7'])
 const homeActiveKey = ref(['9', '10', '11'])
 
@@ -62,6 +71,13 @@ const showSponsorModal = () => {
     openSponsorModal.value = true
 }
 
+// 重新开启引导
+const restartTour = () => {
+    systemStore.setShowTour(true)
+    // 关闭设置抽屉
+    open.value = false
+}
+
 // 导出 open 属性
 defineExpose({
     open
@@ -72,6 +88,14 @@ defineExpose({
     <div class="setting-drawer">
         <a-drawer v-model:open="open" title="偏好设置" placement="right">
             <a-collapse v-model:activeKey="activeKey" :expand-icon-position="expandIconPosition">
+                <!-- 页面引导面板 -->
+                <a-collapse-panel key="12" header="页面引导">
+                    <a-button type="primary" :icon="h(QuestionCircleOutlined)" @click="restartTour">
+                        开始漫游式引导
+                    </a-button>
+                </a-collapse-panel>
+
+                <!-- 外观设置面板 -->
                 <a-collapse-panel key="5">
                     <template #header> <BgColorsOutlined /> 外观</template>
                     <a-collapse
@@ -207,10 +231,14 @@ defineExpose({
                         </a-collapse-panel>
                     </a-collapse>
                 </a-collapse-panel>
+
+                <!-- 背景图设置面板 -->
                 <a-collapse-panel key="6">
                     <template #header> <PictureOutlined /> 背景图</template>
                     <background-setting />
                 </a-collapse-panel>
+
+                <!-- 自定义主页面板 -->
                 <a-collapse-panel key="8">
                     <template #header> <HomeOutlined /> 自定义主页</template>
                     <a-collapse
@@ -262,7 +290,10 @@ defineExpose({
                     </a-collapse>
                 </a-collapse-panel>
             </a-collapse>
+
             <a-divider />
+
+            <!-- 赞助部分 -->
             <a-card class="gift_card" title="赞助">
                 <a-modal
                     v-model:open="openCoffeeModal"
@@ -316,6 +347,7 @@ defineExpose({
     align-items: center;
     justify-content: center;
 }
+
 .gift_card {
     .gift_header {
         width: 100%;
