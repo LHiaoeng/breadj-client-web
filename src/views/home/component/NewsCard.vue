@@ -67,6 +67,72 @@ const contentList = reactive<Record<string, any[]>>({})
 const key = ref(newsPlatforms[0].key)
 const loading = ref(false)
 
+/**
+ * 新闻类型数据存放
+ * 有5种样式,
+ * 1 news 默认, 分配给新闻/娱乐/纯其他
+ * 2 inform 公告 分配给官方及下列
+ * 3 event 赛事 分配给赛事及下列
+ * 4 amusement 娱乐 ->分配给视频及下列
+ * 5 tutorial 教学 ->分配给教学及下列
+ * 若资讯里出现视频标签,也就是去往视频中心的,就默认使用video.
+ * */
+const lolTagIdsTagsKey = {
+    ndefault: { n_tag: '默认', n_class: 'news', c_tag: '新闻' },
+    video: { n_tag: '带视频id', n_class: 'amusement', c_tag: '视频' },
+    1253: { n_tag: '视频', n_class: 'amusement', c_tag: '视频' },
+    1254: { n_tag: '视频-娱乐', n_class: 'amusement', c_tag: '视频' },
+    1255: { n_tag: '视频-娱乐-主播视频', n_class: 'amusement', c_tag: '视频' },
+    1256: { n_tag: '视频-娱乐-精彩操作', n_class: 'amusement', c_tag: '视频' },
+    1257: { n_tag: '视频-娱乐-欢乐搞笑', n_class: 'amusement', c_tag: '视频' },
+    1258: { n_tag: '视频-娱乐-同人动画', n_class: 'amusement', c_tag: '视频' },
+    1259: { n_tag: '视频-娱乐-其他', n_class: 'amusement', c_tag: '视频' },
+    1260: { n_tag: '视频-赛事', n_class: 'amusement', c_tag: '视频' },
+    1261: { n_tag: '视频-赛事-比赛集锦', n_class: 'amusement', c_tag: '视频' },
+    1262: { n_tag: '视频-赛事-人物采访', n_class: 'amusement', c_tag: '视频' },
+    1263: { n_tag: '视频-赛事-分析评论', n_class: 'amusement', c_tag: '视频' },
+    1264: { n_tag: '视频-赛事-其他', n_class: 'amusement', c_tag: '视频' },
+    1496: { n_tag: '视频-赛事-全场回顾', n_class: 'amusement', c_tag: '视频' },
+    1265: { n_tag: '视频-教学', n_class: 'amusement', c_tag: '视频' },
+    1266: { n_tag: '视频-教学-外服抢先看', n_class: 'amusement', c_tag: '视频' },
+    1267: { n_tag: '视频-教学-玩法教学', n_class: 'amusement', c_tag: '视频' },
+    1268: { n_tag: '视频-教学-版本解读', n_class: 'amusement', c_tag: '视频' },
+    1269: { n_tag: '视频-教学-其他', n_class: 'amusement', c_tag: '视频' },
+    1270: { n_tag: '视频-官方', n_class: 'amusement', c_tag: '视频' },
+    1271: { n_tag: '视频-官方-CG动画', n_class: 'amusement', c_tag: '视频' },
+    1272: { n_tag: '视频-官方-音乐作品', n_class: 'amusement', c_tag: '视频' },
+    1273: { n_tag: '视频-官方-英雄', n_class: 'amusement', c_tag: '视频' },
+    1274: { n_tag: '视频-官方-皮肤', n_class: 'amusement', c_tag: '视频' },
+    1275: { n_tag: '视频-官方-开发者基地', n_class: 'amusement', c_tag: '视频' },
+    1276: { n_tag: '视频-官方-其他', n_class: 'amusement', c_tag: '视频' },
+    1278: { n_tag: '娱乐趣闻', n_class: 'news', c_tag: '娱乐' },
+    1279: { n_tag: '娱乐与趣闻', n_class: 'news', c_tag: '娱乐' },
+    1280: { n_tag: '赛事', n_class: 'event', c_tag: '赛事' },
+    1281: { n_tag: '赛事-国内赛事', n_class: 'event', c_tag: '赛事' },
+    1282: { n_tag: '赛事-其他赛区', n_class: 'event', c_tag: '赛事' },
+    1283: { n_tag: '赛事-国际赛事', n_class: 'event', c_tag: '赛事' },
+    1284: { n_tag: '赛事-其他', n_class: 'event', c_tag: '赛事' },
+    1285: { n_tag: '教学', n_class: 'tutorial', c_tag: '教学' },
+    1286: { n_tag: '教学-英雄教学', n_class: 'tutorial', c_tag: '教学' },
+    1287: { n_tag: '教学-综合攻略', n_class: 'tutorial', c_tag: '教学' },
+    1288: { n_tag: '教学-版本解读', n_class: 'tutorial', c_tag: '教学' },
+    1289: { n_tag: '教学-外服快讯', n_class: 'tutorial', c_tag: '教学' },
+    1290: { n_tag: '教学-其他', n_class: 'tutorial', c_tag: '教学' },
+    1291: { n_tag: '官方', n_class: 'inform', c_tag: '官方' },
+    1292: { n_tag: '官方-公告', n_class: 'inform', c_tag: '公告' },
+    1293: { n_tag: '官方-新闻', n_class: 'inform', c_tag: '新闻' },
+    1294: { n_tag: '官方-其他', n_class: 'inform', c_tag: '其他' },
+    1334: { n_tag: '官方-版本', n_class: 'inform', c_tag: '版本' },
+    1569: { n_tag: '官方-论坛', n_class: 'inform', c_tag: '论坛' },
+    1295: { n_tag: '其他', n_class: 'news', c_tag: '其他' },
+    1934: { n_tag: '掌盟', n_class: 'news', c_tag: '新闻' },
+    1938: { n_tag: '掌盟-图文', n_class: 'news', c_tag: '新闻' },
+    1940: { n_tag: '掌盟-教学', n_class: 'tutorial', c_tag: '教学' },
+    1939: { n_tag: '掌盟-视频', n_class: 'amusement', c_tag: '视频' },
+    1941: { n_tag: '掌盟-教学', n_class: 'amusement', c_tag: '视频' },
+    1942: { n_tag: '掌盟-娱乐', n_class: 'amusement', c_tag: '视频' }
+}
+
 // 通用的新闻获取方法
 const fetchNews = async (platformKey: string) => {
     const platform = newsPlatforms.find((p) => p.key === platformKey)
@@ -75,6 +141,43 @@ const fetchNews = async (platformKey: string) => {
     loading.value = true
     try {
         const ret = await platform.fetchMethod()
+
+        if (platformKey === 'lol') {
+            ret.data = ret.data.map((tempOne) => {
+                // 计算tag样式,遍历查找sTagIds数组里的id
+                let backKey = lolTagIdsTagsKey.ndefault
+
+                if (tempOne.vid) {
+                    backKey = lolTagIdsTagsKey.video
+                } else if (tempOne.tagIds) {
+                    const sTagIdsArray = tempOne.tagIds.split(',')
+                    // 从后往前查找匹配的tag key
+                    for (let i2 = sTagIdsArray.length - 1; i2 >= 0; i2 -= 1) {
+                        const temp = lolTagIdsTagsKey[sTagIdsArray[i2]]
+                        if (temp) {
+                            backKey = temp
+                            break
+                        }
+                    }
+                }
+
+                // 创建新对象而不是修改原对象属性
+                const newItem = {
+                    ...tempOne,
+                    tag: backKey.c_tag
+                }
+
+                // 如果是视频类型，更新URL为视频页面URL
+                if (backKey.c_tag === '视频') {
+                    const videoPageUrl = `//lol.qq.com/v/v2/detail.shtml?docid=${tempOne.id}`
+                    newItem.url = videoPageUrl
+                    newItem.mobileUrl = videoPageUrl
+                }
+
+                return newItem
+            })
+        }
+
         contentList[platformKey] = ret.data
     } finally {
         loading.value = false
@@ -163,6 +266,13 @@ onMounted(() => {
                                 <a target="_blank" :href="item.url"> {{ item.title }}</a>
                             </a-popover>
                             <a target="_blank" v-else :href="item.url" :title="item.title">
+                                <span v-if="key === 'lol'">
+                                    <a-tag color="orange" v-if="item.tag === '视频'">视频</a-tag>
+                                    <a-tag color="green" v-else-if="item.tag === '新闻'"
+                                        >新闻</a-tag
+                                    >
+                                    <a-tag color="blue" v-else>{{ item.tag }}</a-tag>
+                                </span>
                                 {{ item.title }}</a
                             >
                             <div class="icon" :class="key" v-if="item.extra?.icon?.url">
@@ -183,7 +293,7 @@ onMounted(() => {
     position: absolute;
     width: var(--mainContentWidth);
     top: 28%;
-    z-index: 4;
+    z-index: $searchBox-zIndex;
     left: 0;
     right: 0;
     margin: auto;

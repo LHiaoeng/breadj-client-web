@@ -2,6 +2,34 @@
 import { ref, onMounted, computed } from 'vue'
 import type { AnchorProps } from 'ant-design-vue'
 import { theme } from 'ant-design-vue'
+import useCustomShortcutStore from '@/store/modules/CustomShortcutStore'
+import { storeToRefs } from 'pinia'
+import { LinkOutlined } from '@ant-design/icons-vue'
+
+// 定义网站数据类型
+interface Website {
+    title: string
+    href: string
+    key?: string
+    icon?: string
+}
+
+interface WebsiteCard {
+    key: string
+    href: string
+    title: string
+    websiteList: Website[]
+}
+
+interface WebsiteCategory {
+    key: string
+    title: string
+    href?: string
+    children: WebsiteCard[]
+}
+
+const customShortcutStore = useCustomShortcutStore()
+const { shortcuts } = storeToRefs(customShortcutStore)
 
 const { useToken } = theme
 const { token } = useToken()
@@ -16,24 +44,34 @@ const handleClick: AnchorProps['onClick'] = (e, link) => {
     console.log(link)
 }
 
-const websiteCardList = ref(null)
-
-// card点击事件，参数是href,打开一个新tab页
-const cardClick = (href: string) => {
-    window.open(href, '_blank')
-}
-
-const websiteData = ref(null)
+const websiteCardList = ref<WebsiteCard[]>([])
+const websiteData = ref<WebsiteCategory[] | null>(null)
 
 const getWebsiteData = async () => {
     const url = new URL('/website.json', import.meta.url).href
 
     const res = await fetch(url)
-    const data = await res.json()
+    const data: WebsiteCategory[] = await res.json()
 
     websiteData.value = data
 
-    websiteCardList.value = data.map((item) => item.children).flat()
+    websiteCardList.value = data.map((item: WebsiteCategory) => item.children).flat()
+}
+
+const addShortcut = (site: Website) => {
+    // 判断shortcuts中是否存在该网站
+    console.log(shortcuts.value)
+
+    if (!shortcuts.value.map((item) => item.url).includes(site.href)) {
+        customShortcutStore.addShortcut({ title: site.title, url: site.href, icon: site.icon })
+    }
+}
+
+// card点击事件，参数是href,打开一个新tab页
+const cardClick = (site: Website) => {
+    addShortcut(site)
+
+    window.open(site.href, '_blank')
 }
 
 // 监控footer高度
@@ -81,11 +119,16 @@ onMounted(() => {
                     v-for="site in item.websiteList"
                     :key="site.key"
                     :title="site.title"
-                    @click="cardClick(site.href)"
+                    @click="cardClick(site)"
                 >
                     <a-card-meta :title="site.title">
                         <template #avatar>
-                            <IconFont :style="{ fontSize: '24px' }" :type="site.icon" />
+                            <IconFont
+                                v-if="site.icon"
+                                :style="{ fontSize: '24px' }"
+                                :type="site.icon"
+                            />
+                            <LinkOutlined v-else />
                         </template>
                     </a-card-meta>
                 </a-card-grid>

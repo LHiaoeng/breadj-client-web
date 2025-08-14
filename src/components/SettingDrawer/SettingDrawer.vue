@@ -6,11 +6,13 @@ import {
     ExportOutlined,
     ReloadOutlined,
     PictureOutlined,
-    HomeOutlined
+    HomeOutlined,
+    DeleteOutlined
 } from '@ant-design/icons-vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
+import useCustomShortcutStore from '@/store/modules/CustomShortcutStore'
 import { type CollapseProps } from 'ant-design-vue'
 import { storeToRefs } from 'pinia'
 import weChatPaymentCode from '@/assets/pic/payment/WeChat_Payment_Code.jpg'
@@ -25,17 +27,19 @@ import { colorList, themeStyleList } from './settingConfig'
 const systemStore = useSystemStore()
 const backgroundStore = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
+const customShortcutStore = useCustomShortcutStore()
 
 const open = ref(false)
 
 const { bgOpacity, compactStyle, colorPrimary, themeStyle, useBgColorPrimary, mainContentWidth } =
     storeToRefs(systemStore)
 const { isShowNewsCard, isShowSearchComponent } = storeToRefs(mainLayoutStore)
+const { isShowCustomShortcuts } = storeToRefs(customShortcutStore)
 
 const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
 const activeKey = ref(['5', '6', '8'])
 const appearanceActiveKey = ref(['1', '2', '3', '4', '7'])
-const homeActiveKey = ref(['9', '10'])
+const homeActiveKey = ref(['9', '10', '11'])
 
 const changeColor = (color: string) => {
     systemStore.setColorPrimary(color)
@@ -226,6 +230,29 @@ defineExpose({
                                 checked-children="开"
                                 un-checked-children="关"
                             />
+                        </a-collapse-panel>
+                        <a-collapse-panel key="11" header="显示自定义快捷方式">
+                            <a-switch
+                                v-model:checked="isShowCustomShortcuts"
+                                checked-children="开"
+                                un-checked-children="关"
+                            />
+                            <a-popconfirm
+                                title="确定要清空所有自定义快捷方式吗？"
+                                ok-text="确定"
+                                cancel-text="取消"
+                                @confirm="customShortcutStore.clearAllShortcuts()"
+                            >
+                                <a-button
+                                    type="primary"
+                                    danger
+                                    :icon="h(DeleteOutlined)"
+                                    size="small"
+                                    style="margin-left: 10px"
+                                >
+                                    清空
+                                </a-button>
+                            </a-popconfirm>
                         </a-collapse-panel>
                     </a-collapse>
                 </a-collapse-panel>

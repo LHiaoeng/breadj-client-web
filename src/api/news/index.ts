@@ -11,6 +11,10 @@ interface newsResponse {
     mobileUrl: string
     num: string // 热度
     excerpt: string // 描述/摘要
+    timestamp: number // 时间戳
+    tagIds: string
+    tag: string
+    vid: string
 }
 
-export { newsResponse }
+export default newsResponse
