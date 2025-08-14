@@ -26,7 +26,7 @@ const SCROLL_POSITION = {
 } as const
 
 const systemStore = useSystemStore()
-const { mainContentWidth, bgOpacity, showTour } = storeToRefs(systemStore)
+const { mainContentWidth, bgOpacity, showTour, isFirstVisit } = storeToRefs(systemStore)
 
 const backgroundStore = useBackgroundStore()
 const { backgroundModalOpen } = storeToRefs(backgroundStore)
@@ -58,15 +58,16 @@ const dictStore = useDictStore()
 
 // Tour相关
 const tourOpen = ref<boolean>(false)
+const showFirstVisitModal = ref<boolean>(false)
 const tourSteps: TourProps['steps'] = [
     {
         title: '搜索框',
-        description: '在这里可以进行关键词搜索，支持多个搜索引擎',
+        description: '在这里可以进行关键词站外搜索，（站外搜索！）有多个搜索引擎可以选择',
         target: () => document.querySelector('.searchBox') as HTMLElement
     },
     {
         title: '热点资讯',
-        description: '这里展示当前网络上的热点新闻和资讯',
+        description: '这里展示一些平台的热点新闻和资讯',
         target: () => document.querySelector('.news-card') as HTMLElement
     },
     {
@@ -78,7 +79,6 @@ const tourSteps: TourProps['steps'] = [
         title: '网站导航',
         description: '向下滚动鼠标。这里提供了各种分类的常用网站导航',
         target: () => document.querySelector('.vs') as HTMLElement
-        // scrollIntoViewOptions: false
     },
     {
         title: '设置面板',
@@ -125,15 +125,17 @@ window.addEventListener('load', () => {
         console.warn('无法获取首屏时间')
     }
 
-    // 页面加载完成后启动引导
-    if (showTour.value) {
-        tourOpen.value = true
+    // 检查是否是首次访问
+    if (isFirstVisit.value) {
+        // 首次访问，显示提示框
+        showFirstVisitModal.value = true
     }
 })
 
 // 监听引导状态
 watchEffect(() => {
-    if (showTour.value) {
+    // 判断是否显示引导
+    if (showTour.value && !isFirstVisit.value) {
         tourOpen.value = true
     }
 })
@@ -185,6 +187,28 @@ const handleTourChange = (current: number) => {
     }
 }
 
+// 处理首次访问模态框的确认操作
+const handleFirstVisitConfirm = () => {
+    // 记录用户已经访问过
+    systemStore.setIsFirstVisit(false)
+    // 关闭模态框
+    showFirstVisitModal.value = false
+    // 启动引导
+    setTimeout(() => {
+        tourOpen.value = true
+    }, 500)
+}
+
+// 处理首次访问模态框的取消操作
+const handleFirstVisitCancel = () => {
+    // 记录用户已经访问过
+    systemStore.setIsFirstVisit(false)
+    // 关闭模态框
+    showFirstVisitModal.value = false
+    // 设置不显示引导
+    systemStore.setShowTour(false)
+}
+
 onMounted(() => {
     getSysDictList()
 })
@@ -202,6 +226,22 @@ onMounted(() => {
             @close="handleTourOpen(false)"
             @change="handleTourChange"
         />
+        <a-modal
+            v-model:open="showFirstVisitModal"
+            title="欢迎使用"
+            :closable="false"
+            :maskClosable="false"
+            @ok="handleFirstVisitConfirm"
+            @cancel="handleFirstVisitCancel"
+        >
+            <template #footer>
+                <a-button key="back" @click="handleFirstVisitCancel">暂时不用</a-button>
+                <a-button key="submit" type="primary" @click="handleFirstVisitConfirm">
+                    开始引导
+                </a-button>
+            </template>
+            <p>欢迎首次访问本网站！是否需要进行漫游式引导来快速了解网站功能？</p>
+        </a-modal>
     </div>
 </template>
 
