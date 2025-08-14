@@ -7,6 +7,7 @@ import {
     isDailyBackground
 } from '@/views/home/homeSettingConfig'
 import { message } from 'ant-design-vue'
+import ColorThemeSelector from '@/utils/ColorThemeSelector'
 import { useSystemStore } from './SystemStore'
 
 export interface Wallpaper {
@@ -71,7 +72,11 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
 
                         if (palette && palette.size > 0) {
                             const paletteArray = Array.from(palette)
+
                             const [dominantColor, ...restColors] = paletteArray
+
+                            const { primary, secondary, accent } =
+                                ColorThemeSelector.getBestColors(paletteArray)
 
                             this.background.dominantColor = dominantColor
                             this.background.palette = restColors
@@ -80,7 +85,7 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
                             const useBgColorPrimary = computed(() => systemStore.useBgColorPrimary)
 
                             if (useBgColorPrimary.value) {
-                                systemStore.setColorPrimary(dominantColor)
+                                systemStore.setColorPrimary(primary)
                             }
                         }
                     })
