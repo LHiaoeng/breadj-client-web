@@ -27,7 +27,12 @@ const themeVariables = computed(() => {
         '--primaryColor': token.value.colorPrimary,
         '--borderRadius': token.value.borderRadius,
         '--mainContentWidth': `${mainContentWidth.value}%`,
-        '--bgOpacity': bgOpacity.value
+        '--bgOpacity': bgOpacity.value,
+        '--colorPrimaryBorder': token.value.colorPrimaryBorder,
+        '--colorPrimaryBorderHover': token.value.colorPrimaryBorderHover,
+        '--fontSize': token.value.fontSize,
+        '--boxShadow': token.value.boxShadow,
+        '--sizeXL': token.value.sizeXL
     }
 })
 

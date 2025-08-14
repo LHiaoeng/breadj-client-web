@@ -18,7 +18,7 @@ const showSettingDrawer = () => {
             <a-flex flex="1" class="left-content">
                 <a
                     target="_blank"
-                    href="https://breadj.com/"
+                    href="https://www.breadj.com/"
                     :title="`${projectTitle} - ${projectSlogan}`"
                 >
                     <LogoSvg class="logo" />

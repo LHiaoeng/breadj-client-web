@@ -398,5 +398,115 @@
                 ]
             }
         ]
+    },
+    {
+        "key": "24",
+        "title": "游戏",
+        "href": "#websiteCard24",
+        "children": [
+            {
+                "key": "25",
+                "href": "#websiteCard25",
+                "title": "端游",
+                "websiteList": [
+                    {
+                        "title": "英雄联盟",
+                        "href": "https://lol.qq.com/",
+                        "icon": "icon-lol1"
+                    },
+                    {
+                        "title": "地下城与勇士",
+                        "href": "https://dnf.qq.com/"
+                    },
+                    {
+                        "title": "穿越火线",
+                        "href": "https://cf.qq.com/"
+                    },
+                    {
+                        "title": "魔兽世界",
+                        "href": "https://www.worldofwarcraft.com/"
+                    },
+                    {
+                        "title": "剑网3",
+                        "href": "https://jx3.qq.com/"
+                    },
+                    {
+                        "title": "天涯明月刀",
+                        "href": "https://wuxia.qq.com/"
+                    }
+                ]
+            },
+            {
+                "key": "26",
+                "href": "#websiteCard26",
+                "title": "手游",
+                "websiteList": [
+                    {
+                        "title": "王者荣耀",
+                        "href": "https://pvp.qq.com/"
+                    },
+                    {
+                        "title": "英雄联盟手游",
+                        "href": "https://lolm.qq.com/",
+                        "icon": "icon-a-WildRift"
+                    },
+                    {
+                        "title": "金铲铲之战",
+                        "href": "https://jcc.qq.com/"
+                    },
+                    {
+                        "title": "和平精英",
+                        "href": "https://peacekeeper.qq.com/"
+                    },
+                    {
+                        "title": "原神",
+                        "href": "https://ys.mihoyo.com/"
+                    },
+                    {
+                        "title": "阴阳师",
+                        "href": "https://yys.163.com/"
+                    },
+                    {
+                        "title": "明日方舟",
+                        "href": "https://ak.hypergryph.com/"
+                    },
+                    {
+                        "title": "崩坏3",
+                        "href": "https://bh3.mihoyo.com/"
+                    }
+                ]
+            },
+            {
+                "key": "27",
+                "href": "#websiteCard27",
+                "title": "主机游戏",
+                "websiteList": [
+                    {
+                        "title": "PlayStation",
+                        "href": "https://www.playstation.com/"
+                    },
+                    {
+                        "title": "Xbox",
+                        "href": "https://www.xbox.com/"
+                    },
+                    {
+                        "title": "Steam",
+                        "href": "https://store.steampowered.com/"
+                    },
+                    {
+                        "title": "Epic游戏",
+                        "href": "https://store.epicgames.com/"
+                    },
+                    {
+                        "title": "Switch",
+                        "href": "https://www.nintendo.co.jp/hardware/switch/"
+                    },
+                    {
+                        "title": "育碧",
+                        "href": "https://store.ubi.com/"
+                    }
+                ]
+            }
+        ]
     }
 ]

@@ -109,13 +109,16 @@ const handleVisibleChange = (bool: boolean) => {
             @dragover="handleDragOver"
             @drop="handleDrop"
             @dragend="handleDragEnd"
+            :title="shortcut?.title"
         >
             <div class="shortcut-icon">
                 <PlusOutlined v-if="isAddButton" />
                 <LinkOutlined v-else-if="!shortcut || !shortcut.icon" />
                 <IconFont v-else :type="shortcut.icon" />
             </div>
-            <div class="shortcut-title">{{ isAddButton ? '添加快捷方式' : shortcut?.title }}</div>
+            <div class="shortcut-title">
+                {{ isAddButton ? '添加快捷方式' : shortcut?.title }}
+            </div>
             <div
                 v-if="!isAddButton && shortcut"
                 class="shortcut-actions"
@@ -125,6 +128,7 @@ const handleVisibleChange = (bool: boolean) => {
                     <a-button
                         @click.stop.prevent
                         shape="circle"
+                        type="text"
                         size="small"
                         :icon="h(MoreOutlined)"
                     ></a-button>
@@ -150,21 +154,21 @@ const handleVisibleChange = (bool: boolean) => {
 </template>
 
 <style scoped lang="scss">
-//定义这个颜色变量#d9d9d9
 $borderDefaultColor: #d9d9d9;
+$iconWidth: calc(var(--controlHeight) * 1px);
 
 .shortcut-item {
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
-    padding: 8px;
-    border-radius: 8px;
+    padding: calc(var(--padding) / 2 * 1px);
+    border-radius: calc(var(--borderRadius) * 1px);
     background: var(--colorBgContainer);
     cursor: pointer;
     transition: all 0.3s;
     position: relative;
-    width: 100px;
+    width: $shortcutItemWidth;
     border: 1px solid $borderDefaultColor;
 
     &:hover {
@@ -195,10 +199,10 @@ $borderDefaultColor: #d9d9d9;
     }
 
     .shortcut-icon {
-        font-size: 24px;
+        font-size: calc((var(--fontSize) - 2) * 2px);
         margin-bottom: 8px;
-        width: 40px;
-        height: 40px;
+        width: $iconWidth;
+        height: $iconWidth;
         display: flex;
         align-items: center;
         justify-content: center;
@@ -213,7 +217,7 @@ $borderDefaultColor: #d9d9d9;
     }
 
     .shortcut-title {
-        font-size: 13px;
+        font-size: calc(var(--fontSize) * 1px);
         text-align: center;
         width: 100%;
         overflow: hidden; //超出的文本隐藏

@@ -184,7 +184,7 @@ watchEffect(() => {
         gap: 16px;
         width: 100%;
         // 确保即使不满一行也居中显示
-        grid-template-columns: repeat(auto-fit, minmax(100px, max-content));
+        grid-template-columns: repeat(auto-fit, minmax($shortcutItemWidth, max-content));
         justify-content: center;
     }
 

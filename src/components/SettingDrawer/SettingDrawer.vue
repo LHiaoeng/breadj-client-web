@@ -232,27 +232,32 @@ defineExpose({
                             />
                         </a-collapse-panel>
                         <a-collapse-panel key="11" header="显示自定义快捷方式">
-                            <a-switch
-                                v-model:checked="isShowCustomShortcuts"
-                                checked-children="开"
-                                un-checked-children="关"
-                            />
-                            <a-popconfirm
-                                title="确定要清空所有自定义快捷方式吗？"
-                                ok-text="确定"
-                                cancel-text="取消"
-                                @confirm="customShortcutStore.clearAllShortcuts()"
-                            >
-                                <a-button
-                                    type="primary"
-                                    danger
-                                    :icon="h(DeleteOutlined)"
-                                    size="small"
-                                    style="margin-left: 10px"
-                                >
-                                    清空
-                                </a-button>
-                            </a-popconfirm>
+                            <a-form layout="vertical">
+                                <a-form-item label="显示">
+                                    <a-switch
+                                        v-model:checked="isShowCustomShortcuts"
+                                        checked-children="开"
+                                        un-checked-children="关"
+                                    />
+                                </a-form-item>
+                                <a-form-item label="删除所有自定义快捷方式">
+                                    <a-popconfirm
+                                        title="确定要删除所有自定义快捷方式吗？"
+                                        ok-text="确定"
+                                        cancel-text="取消"
+                                        @confirm="customShortcutStore.clearAllShortcuts()"
+                                    >
+                                        <a-button
+                                            type="primary"
+                                            danger
+                                            :icon="h(DeleteOutlined)"
+                                            size="small"
+                                        >
+                                            删除
+                                        </a-button>
+                                    </a-popconfirm>
+                                </a-form-item>
+                            </a-form>
                         </a-collapse-panel>
                     </a-collapse>
                 </a-collapse-panel>
