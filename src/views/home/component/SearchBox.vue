@@ -1,53 +1,35 @@
 <script setup lang="ts">
-import { onUpdated, ref, computed } from 'vue'
+import { onUpdated, ref, computed, watch } from 'vue'
 import type { SizeType } from 'ant-design-vue/es/config-provider'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
+import { useSystemStore } from '@/store/modules/SystemStore'
 import useSearchSuggestionStore from '@/store/modules/SearchSuggestionStore'
 import { getSuggestionService } from '@/services/suggestionService'
 import debounceRef from '@/utils/debounceRef'
 import { storeToRefs } from 'pinia'
+import { searchEngines } from '@/views/home/homeSettingConfig'
+import { GlobalOutlined } from '@ant-design/icons-vue'
 
 const mainLayoutStore = useMainLayoutStore()
+const systemStore = useSystemStore()
 const suggestionStore = useSearchSuggestionStore()
 
 const { isShowSearchComponent, scrollPosition } = storeToRefs(mainLayoutStore)
+const { defaultSearchEngine } = storeToRefs(systemStore)
 
 const keyword = ref<string>('')
-const selectedEngine = ref<string>('baidu')
+const selectedEngine = ref<string>('')
 const searchInputSize = ref<SizeType>('large')
-// 阴影
-
 const showShadow = ref(false)
-
-// 定义 ref 来引用输入框
 const searchInputRef = ref(null)
 
-interface Engine {
-    id: string
-    name: string
-    url: string
-}
+// 监听默认搜索引擎的变化
+watch(defaultSearchEngine, (newEngine) => {
+    selectedEngine.value = newEngine
+})
 
-// 定义引擎列表，新增 available 属性
-const engines: Array<Engine & { available: boolean }> = [
-    { id: 'google', name: '谷歌', url: 'https://www.google.com/search?q=', available: true },
-    { id: 'bing', name: '必应', url: 'https://www.bing.com/search?q=', available: true },
-    { id: 'baidu', name: '百度', url: 'https://www.baidu.com/s?wd=', available: true }
-]
-
-// // 检测所有搜索引擎的可用性
-// const checkEnginesAvailability = async () => {
-//     for (const engine of engines) {
-//         const available = await checkEngineAvailability(engine.id)
-//         console.log(`${engine.name} 可用性：${available}`)
-//         engine.available = available
-//     }
-// }
-//
-// // 在组件挂载完成后，自动聚焦输入框
-// onMounted(async () => {
-//     await checkEnginesAvailability()
-// })
+// 初始化时设置默认搜索引擎
+selectedEngine.value = defaultSearchEngine.value
 
 onUpdated(() => {
     // searchInputRef.value.focus()
@@ -71,14 +53,14 @@ const onSearch = (searchValue: string, e: MouseEvent) => {
         return
     }
 
-    const usrEngine = engines.find((engine) => engine.id === selectedEngine.value)
+    const usrEngine = searchEngines.find((engine) => engine.id === selectedEngine.value)
     if (usrEngine) {
         const url = `${usrEngine.url}${searchValue}`
         window.open(url, '_blank') // 在新窗口打开搜索结果
     }
 }
 
-const handleScroll = (currentScrollPosition: number) => {
+const handleScroll = (currentScrollPosition: number): number => {
     let searchInputTop: number
     // 初始top 为 20 ，滚动到 200px 时，top 值从 20 减到 9
     if (currentScrollPosition <= 200) {
@@ -104,11 +86,13 @@ const themeVariables = computed(() => {
             <a-space-compact block :size="searchInputSize">
                 <a-select v-model:value="selectedEngine" class="engine-select">
                     <a-select-option
-                        v-for="(engine, key) in engines"
+                        v-for="(engine, key) in searchEngines"
                         :key="key"
                         :value="engine.id"
                         :disabled="!engine.available"
                     >
+                        <IconFont class="icon" v-if="engine.icon" :type="engine.icon" />
+                        <GlobalOutlined class="icon" v-else />
                         {{ engine.name }}
                     </a-select-option>
                 </a-select>
@@ -167,5 +151,9 @@ const themeVariables = computed(() => {
     top: 20%;
     z-index: $searchBox-zIndex;
     opacity: var(--bgOpacity);
+
+    .icon {
+        margin-right: 2px;
+    }
 }
 </style>

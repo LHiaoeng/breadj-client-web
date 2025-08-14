@@ -5,7 +5,7 @@ import {
     backgroundSourceSelectedList,
     backgroundTypeSelectedList,
     isDailyBackground
-} from '@/views/home/settingConfig'
+} from '@/views/home/homeSettingConfig'
 import { message } from 'ant-design-vue'
 import { useSystemStore } from './SystemStore'
 

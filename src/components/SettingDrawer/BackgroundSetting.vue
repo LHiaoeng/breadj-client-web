@@ -3,7 +3,7 @@ import { onMounted, reactive, watchEffect } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import useDictStore from '@/store/modules/DictStore'
-import { getDictItemsByCode, dictConfig } from '@/views/home/settingConfig'
+import { getDictItemsByCode, dictConfig } from '@/views/home/homeSettingConfig'
 import { DictItem } from '@/api/dict'
 
 const backgroundStore = useBackgroundStore()

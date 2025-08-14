@@ -13,7 +13,9 @@ export interface SystemStateType {
     mainContentWidth: number
     showTour: boolean // 引导状态
     isFirstVisit: boolean // 是否首次访问
+    defaultSearchEngine: string // 默认搜索引擎
 }
+
 function computeAlgorithm(themeStyle: string, compactStyle: boolean) {
     const algorithm = []
     if (themeStyle === 'auto') {
@@ -43,7 +45,8 @@ export const useSystemStore = defineStore('SystemStore', {
         compactStyle: false,
         mainContentWidth: 60,
         showTour: true, // 默认显示引导
-        isFirstVisit: true
+        isFirstVisit: true,
+        defaultSearchEngine: 'bing' // 默认搜索引擎
     }),
     actions: {
         setThemeStyle(themeStyle: string) {
@@ -64,6 +67,10 @@ export const useSystemStore = defineStore('SystemStore', {
         },
         setIsFirstVisit(isFirstVisit: boolean) {
             this.isFirstVisit = isFirstVisit
+        },
+        // 设置默认搜索引擎
+        setDefaultSearchEngine(engine: string) {
+            this.defaultSearchEngine = engine
         }
     },
     getters: {
@@ -82,7 +89,8 @@ export const useSystemStore = defineStore('SystemStore', {
             'useBgColorPrimary',
             'mainContentWidth',
             'showTour',
-            'isFirstVisit'
+            'isFirstVisit',
+            'defaultSearchEngine'
         ]
     }
 })

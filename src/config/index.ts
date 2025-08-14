@@ -59,4 +59,4 @@ export const defaultColorPrimary = '#1890FF'
 export const defaultBgOpacity = 0.8
 
 // iconfont网站logo图标项目Symbol链接
-export const websiteLogoIconfontUrl = 'https://at.alicdn.com/t/c/font_4995671_wsa299gj3r8.js'
+export const websiteLogoIconfontUrl = 'https://at.alicdn.com/t/c/font_4995671_nkc3l2mq9h9.js'

@@ -8,7 +8,6 @@ import {
     PictureOutlined,
     HomeOutlined,
     DeleteOutlined,
-    EyeOutlined,
     QuestionCircleOutlined
 } from '@ant-design/icons-vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
@@ -24,6 +23,7 @@ import alipayRedEnvelopeCode from '@/assets/pic/payment/Alipay_Red_Envelope_Code
 import Coffee from '@/components/common/Coffee.vue'
 import SponsorList from '@/components/common/SponsorList.vue'
 import BackgroundSetting from '@/components/SettingDrawer/BackgroundSetting.vue'
+import { searchEngines } from '@/views/home/homeSettingConfig'
 import { colorList, themeStyleList } from './settingConfig'
 
 const systemStore = useSystemStore()
@@ -40,7 +40,7 @@ const {
     themeStyle,
     useBgColorPrimary,
     mainContentWidth,
-    showTour
+    defaultSearchEngine
 } = storeToRefs(systemStore)
 const { isShowNewsCard, isShowSearchComponent } = storeToRefs(mainLayoutStore)
 const { isShowCustomShortcuts } = storeToRefs(customShortcutStore)
@@ -245,13 +245,29 @@ defineExpose({
                         v-model:activeKey="homeActiveKey"
                         :expand-icon-position="expandIconPosition"
                     >
-                        <a-collapse-panel key="10" header="显示搜索组件">
-                            <a-switch
-                                v-model:checked="isShowSearchComponent"
-                                checked-children="开"
-                                un-checked-children="关"
-                            />
+                        <a-collapse-panel key="10" header="搜索组件">
+                            <a-form layout="vertical">
+                                <a-form-item label="显示搜索组件">
+                                    <a-switch
+                                        v-model:checked="isShowSearchComponent"
+                                        checked-children="开"
+                                        un-checked-children="关"
+                                    />
+                                </a-form-item>
+                                <a-form-item label="默认搜索引擎">
+                                    <a-select
+                                        v-model:value="defaultSearchEngine"
+                                        :options="
+                                            searchEngines.map((engine) => ({
+                                                value: engine.id,
+                                                label: engine.name
+                                            }))
+                                        "
+                                    />
+                                </a-form-item>
+                            </a-form>
                         </a-collapse-panel>
+
                         <a-collapse-panel key="9" header="显示热点卡片">
                             <a-switch
                                 v-model:checked="isShowNewsCard"
@@ -259,9 +275,9 @@ defineExpose({
                                 un-checked-children="关"
                             />
                         </a-collapse-panel>
-                        <a-collapse-panel key="11" header="显示自定义快捷方式">
+                        <a-collapse-panel key="11" header="自定义快捷方式">
                             <a-form layout="vertical">
-                                <a-form-item label="显示">
+                                <a-form-item label="显示自定义快捷方式">
                                     <a-switch
                                         v-model:checked="isShowCustomShortcuts"
                                         checked-children="开"
