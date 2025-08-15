@@ -123,37 +123,39 @@ const themeVariables = computed(() => {
 
 <style scoped lang="scss">
 .searchBox-container {
-}
+    max-height: 40px;
 
-.dimmer {
-    position: fixed;
-    width: 100%;
-    height: 100%;
-    left: 0;
-    top: 0;
-    pointer-events: none;
-    transition: background-color 0.2s;
-    background-color: transparent;
-    z-index: 4;
-}
+    .dimmer {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        inset: 0;
+        pointer-events: none;
+        transition: background-color 0.2s ease;
+        background-color: transparent;
+        z-index: $searchBox-zIndex;
 
-.dimmer.dim {
-    pointer-events: all;
-    background-color: rgba(0, 0, 0, 0.6);
-}
+        &.dim {
+            pointer-events: all;
+            background-color: rgba(0, 0, 0, 0.6);
+        }
+    }
 
-.searchBox {
-    position: fixed;
-    left: 0;
-    right: 0;
-    width: var(--mainContentWidth);
-    margin: 0 auto;
-    top: 20%;
-    z-index: $searchBox-zIndex;
-    opacity: var(--bgOpacity);
+    .searchBox {
+        position: fixed;
+        inset-inline: 0;
+        width: var(--mainContentWidth);
+        margin-inline: auto;
+        top: 20%;
+        z-index: $searchBox-zIndex;
+        opacity: var(--bgOpacity);
+        transform: translateY(0);
+        // 添加过渡动画，使滚动时搜索框移动更平滑
+        transition: top 0.2s ease-out, opacity 0.2s ease-out;
 
-    .icon {
-        margin-right: 2px;
+        .icon {
+            margin-right: 2px;
+        }
     }
 }
 </style>

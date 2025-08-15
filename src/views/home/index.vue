@@ -37,7 +37,9 @@ const { token } = useToken()
 const themeVariables = computed(() => {
     return {
         '--controlHeight': token.value.controlHeight,
+        '--controlHeightLG': token.value.controlHeightLG,
         '--margin': token.value.margin,
+        '--marginLG': token.value.marginLG,
         '--padding': token.value.padding,
         '--colorBgContainer': token.value.colorBgContainer,
         '--borderRadiusLG': token.value.borderRadiusLG,

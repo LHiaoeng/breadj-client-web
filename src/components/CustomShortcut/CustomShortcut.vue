@@ -159,15 +159,6 @@ watchEffect(() => {
 
 <style scoped lang="scss">
 .custom-shortcut-container {
-    position: absolute;
-    width: var(--mainContentWidth);
-    top: 51%;
-    z-index: $searchBox-zIndex;
-    left: 0;
-    right: 0;
-    margin: auto;
-    opacity: var(--bgOpacity);
-
     .shortcut-header {
         display: flex;
         justify-content: space-between;

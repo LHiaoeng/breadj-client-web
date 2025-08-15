@@ -46,7 +46,7 @@ export const useSystemStore = defineStore('SystemStore', {
         mainContentWidth: 60,
         showTour: true, // 默认显示引导
         isFirstVisit: true,
-        defaultSearchEngine: 'bing' // 默认搜索引擎
+        defaultSearchEngine: 'baidu' // 默认搜索引擎
     }),
     actions: {
         setThemeStyle(themeStyle: string) {

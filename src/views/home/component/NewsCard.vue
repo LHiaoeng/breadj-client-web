@@ -290,15 +290,6 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .news-card {
-    position: absolute;
-    width: var(--mainContentWidth);
-    top: 28%;
-    z-index: $searchBox-zIndex;
-    left: 0;
-    right: 0;
-    margin: auto;
-    opacity: var(--bgOpacity);
-
     .item-content {
         .news-popover {
             width: var(--mainContentWidth) !important;

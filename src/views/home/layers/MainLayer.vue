@@ -2,15 +2,13 @@
 import Header from '@/views/home/component/Header.vue'
 import SearchBox from '@/views/home/component/SearchBox.vue'
 import Content from '@/views/home/component/Content.vue'
-import NewsCard from '@/views/home/component/NewsCard.vue'
-import { CustomShortcut } from '@/components/CustomShortcut'
+import CardLayer from '@/views/home/layers/CardLayer.vue'
 </script>
 
 <template>
     <Header />
     <SearchBox />
-    <NewsCard />
-    <CustomShortcut />
+    <CardLayer />
     <Content />
 </template>
 
