@@ -42,17 +42,18 @@ const themeVariables = computed(() => {
         '--marginLG': token.value.marginLG,
         '--padding': token.value.padding,
         '--colorBgContainer': token.value.colorBgContainer,
+        '--borderRadius': token.value.borderRadius,
         '--borderRadiusLG': token.value.borderRadiusLG,
         '--colorText': token.value.colorText,
         '--primaryColor': token.value.colorPrimary,
-        '--borderRadius': token.value.borderRadius,
         '--mainContentWidth': `${mainContentWidth.value}%`,
         '--bgOpacity': bgOpacity.value,
         '--colorPrimaryBorder': token.value.colorPrimaryBorder,
         '--colorPrimaryBorderHover': token.value.colorPrimaryBorderHover,
         '--fontSize': token.value.fontSize,
         '--boxShadow': token.value.boxShadow,
-        '--sizeXL': token.value.sizeXL
+        '--sizeXL': token.value.sizeXL,
+        '--fontSizeHeading3': token.value.fontSizeHeading3
     }
 })
 
