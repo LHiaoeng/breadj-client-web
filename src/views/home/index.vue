@@ -86,6 +86,7 @@ const tourSteps: TourProps['steps'] = [
     {
         title: '设置面板',
         description: '点击这里可以打开设置面板，自定义您的主页',
+        placement: 'left',
         target: () => document.querySelector('.setting_wrapper') as HTMLElement
     },
     {
