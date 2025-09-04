@@ -87,24 +87,29 @@ $height: 14px;
     text-align: center;
     color: #aaa;
     font-size: $height;
-    padding: $height 0;
+    padding: calc(var(--marginLG) * 1px) 0;
 
     .wrapper {
         background-color: #333;
+        padding: calc(var(--padding) * 1px);
+
+        //使用CSS变量设置圆角
+        border-radius: calc(var(--borderRadius) * 1px);
 
         .links {
             p {
-                margin-bottom: 5px;
+                margin-block-end: 5px;
             }
 
             p:last-child {
-                margin-bottom: 0;
+                margin-block-end: 0;
             }
 
             a {
                 color: #aaa;
-                margin: 0 5px;
+                margin-inline: 5px;
                 text-decoration: none;
+
                 &:hover {
                     text-decoration: underline;
                 }
