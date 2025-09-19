@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref, watchEffect } from 'vue'
-import { ReloadOutlined, VerticalAlignTopOutlined } from '@ant-design/icons-vue'
+import { ReloadOutlined, VerticalAlignTopOutlined, ArrowsAltOutlined } from '@ant-design/icons-vue'
 import { getWeiboHot } from '@/api/news/weibo'
 import { getBilibiliHot } from '@/api/news/bilibili'
 import { getDouyinHot } from '@/api/news/douyin'
@@ -8,9 +8,13 @@ import getZhihuHot from '@/api/news/zhihu'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { storeToRefs } from 'pinia'
 import getLolAnnouncementNews from '@/api/news/lol'
+import getMythicShop from '@/api/lol/mythicShop'
 import dayjs from 'dayjs'
+import { useRouter } from 'vue-router'
+import { getCategoryName, getMythicEssenceCost, getTimeUntilRefresh } from '@/utils/mythicShopUtils'
 
 const mainLayoutStore = useMainLayoutStore()
+const router = useRouter()
 
 const { isShowNewsCard, scrollPosition } = storeToRefs(mainLayoutStore)
 
@@ -21,6 +25,12 @@ const newsPlatforms = [
         tab: '英雄联盟公告',
         icon: 'icon-lol1',
         fetchMethod: getLolAnnouncementNews
+    },
+    {
+        key: 'lolMythicShop',
+        tab: '英雄联盟神话商店',
+        icon: 'icon-lol1',
+        fetchMethod: getMythicShop
     },
     {
         key: 'weibo',
@@ -53,6 +63,11 @@ const isScrollShow = ref<boolean>(true)
 
 const backTop = () => {
     scrollElement.value?.scrollTo({ top: 0, behavior: 'smooth' })
+}
+
+const goToMythicShop = () => {
+    const routeData = router.resolve({ name: 'LolMythicShop' })
+    window.open(routeData.href, '_blank')
 }
 
 // 动态生成 tabList
@@ -178,7 +193,57 @@ const fetchNews = async (platformKey: string) => {
             })
         }
 
-        contentList[platformKey] = ret.data
+        // 处理神话商店数据
+        if (platformKey === 'lolMythicShop') {
+            // 格式化商店数据以便在列表中展示
+            const formattedData = []
+            // 按分组组织数据
+            const groupedData: Record<string, any[]> = {}
+            // 遍历所有商品数据
+            ret.data.body.data.forEach((product: any) => {
+                const groupName = getCategoryName(product.name)
+                // 初始化分组
+                if (!groupedData[groupName]) {
+                    groupedData[groupName] = []
+                }
+                // 添加分组内的商品
+                product.catalogEntries.forEach((entry: any) => {
+                    const purchaseUnit = entry.purchaseUnits[0]
+                    const price = getMythicEssenceCost(purchaseUnit)
+                    const timeUntilRefresh = getTimeUntilRefresh(entry.endTime)
+                    groupedData[groupName].push({
+                        type: 'item',
+                        title: purchaseUnit.fulfillment.name,
+                        price,
+                        endTime: entry.endTime,
+                        timeUntilRefresh,
+                        groupName,
+                        url: 'https://lol.qq.com/'
+                    })
+                })
+            })
+            // 定义分组显示顺序，每日轮换放在最上面
+            const groupOrder = ['每日轮换', '每周轮换', '每双周轮换', '精选商品']
+            // 按照指定顺序添加分组数据
+            groupOrder.forEach((groupName) => {
+                if (groupedData[groupName]) {
+                    groupedData[groupName].forEach((item) => {
+                        formattedData.push(item)
+                    })
+                }
+            })
+            // 添加剩余的分组（如果有的话）
+            Object.keys(groupedData).forEach((groupName) => {
+                if (!groupOrder.includes(groupName)) {
+                    groupedData[groupName].forEach((item) => {
+                        formattedData.push(item)
+                    })
+                }
+            })
+            contentList[platformKey] = formattedData
+        } else {
+            contentList[platformKey] = ret.data
+        }
     } finally {
         loading.value = false
     }
@@ -198,8 +263,9 @@ const onTabChange = (value: string, type: string) => {
         key.value = value
     }
 
+    // 对所有标签页都检查数据，如果不存在或为空则获取数据
     if (!contentList[value] || contentList[value].length === 0) {
-        fetchNews(key.value)
+        fetchNews(value)
     }
 
     backTop()
@@ -234,6 +300,14 @@ onMounted(() => {
         >
             <template #tabBarExtraContent>
                 <a-space warp>
+                    <a-button
+                        type="text"
+                        v-if="key === 'lolMythicShop'"
+                        size="small"
+                        title="打开神话商店页面"
+                        @click="goToMythicShop"
+                        ><ArrowsAltOutlined
+                    /></a-button>
                     <a-button type="text" size="small" title="刷新" @click="refreshNew"
                         ><ReloadOutlined
                     /></a-button>
@@ -245,9 +319,23 @@ onMounted(() => {
             <template #customTab="item">
                 <span> <IconFont :type="item.icon" />{{ item.tab }}</span>
             </template>
+
             <a-list size="small" :key="key" :data-source="contentList[key]">
                 <template #renderItem="{ item, index }">
-                    <a-list-item>
+                    <a-list-item v-if="key === 'lolMythicShop' && item.type === 'item'">
+                        <template #actions>
+                            <span>{{ item.price }} 精粹</span>
+                            <span>剩余 {{ item.timeUntilRefresh }}</span>
+                        </template>
+                        <a-flex justify="center" class="item-content">
+                            <span class="rank">{{ index + 1 }}</span>
+                            <a-tag color="blue">{{ item.groupName }}</a-tag>
+                            <a target="_blank" :href="item.url" :title="item.title">
+                                {{ item.title }}
+                            </a>
+                        </a-flex>
+                    </a-list-item>
+                    <a-list-item v-else>
                         <template #actions>
                             <span>{{ item.num }}</span
                             ><span v-if="item.timestamp">{{ formatTime(item.timestamp) }}</span>
