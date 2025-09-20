@@ -11,6 +11,7 @@ export default defineConfig(({ mode, command }) => {
     // 等同 import.meta.env
     // eslint-disable-next-line no-unused-vars
     const env = loadEnv(mode, process.cwd())
+    const serverAddress = 'http://127.0.0.1:8080'
 
     let plugins: (PluginOption | PluginOption[])[] = [
         vue(),
@@ -38,7 +39,7 @@ export default defineConfig(({ mode, command }) => {
         ])
     }
     return {
-        base: './',
+        base: env.VITE_PUBLIC_PATH,
         envDir: resolve(__dirname, 'env'),
         plugins,
         resolve: {
@@ -81,6 +82,14 @@ export default defineConfig(({ mode, command }) => {
                     changeOrigin: true
                     // secure: false
                     // rewrite: (path) => path.replace(/^\/api/, '')
+                },
+                '^/api': {
+                    target: serverAddress,
+                    changeOrigin: true,
+                    ws: true,
+                    rewrite: (path) => {
+                        return path.replace(/^\/api/, '')
+                    }
                 }
             }
         },
