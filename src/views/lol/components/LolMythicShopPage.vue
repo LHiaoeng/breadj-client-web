@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted, computed, nextTick, onUnmounted } from 'vue'
 import getMythicShop from '@/api/lol/mythicShop'
 import { message } from 'ant-design-vue'
 import { ShoppingCartOutlined } from '@ant-design/icons-vue'
@@ -31,6 +31,20 @@ const anchorItems = computed<AnchorProps['items']>(() => {
     }))
 })
 
+// 滚动到指定锚点
+const scrollToAnchor = (hash: string) => {
+    const targetElement = document.querySelector(hash)
+    targetElement.scrollIntoView(true)
+}
+
+// 处理URL中的锚点
+const handleAnchorFromUrl = () => {
+    const { hash } = window.location
+    if (hash) {
+        scrollToAnchor(hash)
+    }
+}
+
 const loadShopData = async () => {
     try {
         loading.value = true
@@ -39,6 +53,10 @@ const loadShopData = async () => {
         if (response.code === 200 && response.data) {
             // 使用统一的数据处理函数
             processShopData(response.data.body)
+
+            // 等待DOM更新后处理锚点定位
+            await nextTick()
+            handleAnchorFromUrl()
         } else {
             message.error('获取神话商店数据失败')
         }

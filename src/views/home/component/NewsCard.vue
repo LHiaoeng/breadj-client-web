@@ -11,7 +11,12 @@ import getLolAnnouncementNews from '@/api/news/lol'
 import getMythicShop from '@/api/lol/mythicShop'
 import dayjs from 'dayjs'
 import { useRouter } from 'vue-router'
-import { getCategoryName, getMythicEssenceCost, getTimeUntilRefresh } from '@/utils/mythicShopUtils'
+import {
+    getCategoryName,
+    getMythicEssenceCost,
+    getTimeUntilRefresh,
+    getCategoryAnchorId
+} from '@/utils/mythicShopUtils'
 
 const mainLayoutStore = useMainLayoutStore()
 const router = useRouter()
@@ -65,8 +70,8 @@ const backTop = () => {
     scrollElement.value?.scrollTo({ top: 0, behavior: 'smooth' })
 }
 
-const goToMythicShop = () => {
-    const routeData = router.resolve({ name: 'LolMythicShop' })
+const goToMythicShop = (anchorId: string) => {
+    const routeData = router.resolve({ name: 'LolMythicShop', hash: `#${anchorId}` })
     window.open(routeData.href, '_blank')
 }
 
@@ -202,6 +207,7 @@ const fetchNews = async (platformKey: string) => {
             // 遍历所有商品数据
             ret.data.body.data.forEach((product: any) => {
                 const groupName = getCategoryName(product.name)
+                const anchorId = getCategoryAnchorId(product.name)
                 // 初始化分组
                 if (!groupedData[groupName]) {
                     groupedData[groupName] = []
@@ -218,6 +224,7 @@ const fetchNews = async (platformKey: string) => {
                         endTime: entry.endTime,
                         timeUntilRefresh,
                         groupName,
+                        anchorId,
                         url: 'https://lol.qq.com/'
                     })
                 })
@@ -324,13 +331,38 @@ onMounted(() => {
                 <template #renderItem="{ item, index }">
                     <a-list-item v-if="key === 'lolMythicShop' && item.type === 'item'">
                         <template #actions>
-                            <span>{{ item.price }} 精粹</span>
+                            <span :title="item.price + '神话精粹'">
+                                <div class="icon">
+                                    <img
+                                        class="lolMythicEssence"
+                                        src="https://communitydragon.buguoguo.cn/pbe/plugins/rcp-fe-lol-static-assets/global/default/images/currency/icons/mythic.svg"
+                                        :alt="item.price + '神话精粹'"
+                                    />
+                                </div>
+                                {{ item.price }}
+                            </span>
                             <span>剩余 {{ item.timeUntilRefresh }}</span>
                         </template>
                         <a-flex justify="center" class="item-content">
                             <span class="rank">{{ index + 1 }}</span>
-                            <a-tag color="blue">{{ item.groupName }}</a-tag>
-                            <a target="_blank" :href="item.url" :title="item.title">
+                            <a-tag
+                                :color="
+                                    item.groupName === '每日轮换'
+                                        ? 'orange'
+                                        : item.groupName === '每周轮换'
+                                        ? 'green'
+                                        : item.groupName === '每双周轮换'
+                                        ? 'purple'
+                                        : 'blue'
+                                "
+                            >
+                                {{ item.groupName }}
+                            </a-tag>
+                            <a
+                                target="_blank"
+                                @click="goToMythicShop(item.anchorId)"
+                                :title="item.title"
+                            >
                                 {{ item.title }}
                             </a>
                         </a-flex>
@@ -430,6 +462,22 @@ onMounted(() => {
 
         .zhihu {
             transform: scale(0.7);
+        }
+    }
+
+    .ant-list-item-action {
+        .icon {
+            display: inline-block;
+
+            img {
+                transition: transform 0.3s ease-in-out;
+                height: 100%;
+            }
+
+            .lolMythicEssence {
+                margin-top: -6px;
+                transform: scale(0.9);
+            }
         }
     }
 }
