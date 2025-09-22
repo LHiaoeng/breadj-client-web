@@ -16,6 +16,8 @@ import {
 } from '@/utils/mythicShopUtilsV2'
 import type { AnchorProps } from 'ant-design-vue'
 import { isMobile as isMobileDevice } from '@/utils/util'
+import { projectSlogan, projectTitle } from '@/config'
+import LogoSvg from '@/components/common/LogoSvg.vue'
 import { getItemTagConfig } from './itemTagConfig'
 
 // 每行商品数量配置 - 可手动修改这个值来改变每行显示的商品数量
@@ -176,7 +178,7 @@ onBeforeUnmount(() => {})
     <div class="mythic-shop">
         <div class="shop-header">
             <h1 @click="$router.push('/')" style="cursor: pointer">
-                <shopping-cart-outlined class="title-icon" />
+                <LogoSvg class="logo" :title="`${projectTitle} - ${projectSlogan}`" />
                 英雄联盟神话商店
             </h1>
             <!--            <p v-if="updateTime" class="update-time">数据更新时间: {{ updateTime }}</p>-->
@@ -373,9 +375,14 @@ onBeforeUnmount(() => {})
             font-size: 2.5rem;
             margin-bottom: 10px;
             color: #d4af37;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
 
-            .title-icon {
-                margin-right: 10px;
+            .logo {
+                width: 1em;
+                height: 1em;
             }
         }
 

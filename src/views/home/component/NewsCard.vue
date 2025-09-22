@@ -341,7 +341,7 @@ onMounted(() => {
                                 <div class="icon">
                                     <img
                                         class="lolMythicEssence"
-                                        src="https://communitydragon.buguoguo.cn/pbe/plugins/rcp-fe-lol-static-assets/global/default/images/currency/icons/mythic.svg"
+                                        src="http://oss.breadj.com/lol/currency/icons/mythic.svg"
                                         :alt="item.price + '神话精粹'"
                                     />
                                 </div>
