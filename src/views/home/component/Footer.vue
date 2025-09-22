@@ -66,12 +66,17 @@ onMounted(() => {
                     >。
                 </p>
                 <p>
-                    Breadj was created under Riot Games'
+                    BreadJ was created under Riot Games'
                     <a target="_blank" href="https://www.riotgames.com/en/legal" rel="noreferrer"
                         >"Legal Jibber Jabber"</a
                     >
                     policy using assets owned by Riot Games. Riot Games does not endorse or sponsor
                     this project.
+                </p>
+                <p class="footer-links">
+                    <a target="_blank" href="https://space.bilibili.com/307007305" rel="noreferrer"
+                        >联系我们</a
+                    >
                 </p>
             </div>
         </div>
@@ -124,6 +129,12 @@ $height: 14px;
             .upyun img {
                 height: $height;
             }
+        }
+
+        .footer-links a {
+            color: #c9aa71;
+            text-decoration: none;
+            transition: color 0.3s ease;
         }
     }
 }

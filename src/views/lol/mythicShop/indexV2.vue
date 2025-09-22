@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { theme } from 'ant-design-vue'
 import { computed } from 'vue'
+import Footer from '@/views/home/component/Footer.vue'
 import LolMythicShopPageV2 from './components/LolMythicShopPageV2.vue'
 
 const { useToken } = theme
@@ -31,6 +32,7 @@ const themeVariables = computed(() => {
 <template>
     <div :style="themeVariables" class="lol-mythic-shop-page-v2">
         <LolMythicShopPageV2 />
+        <Footer />
     </div>
 </template>
 
