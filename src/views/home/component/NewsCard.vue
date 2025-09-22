@@ -71,7 +71,13 @@ const backTop = () => {
 }
 
 const goToMythicShop = (anchorId: string) => {
-    const routeData = router.resolve({ name: 'LolMythicShop', hash: `#${anchorId}` })
+    // 确保anchorId是字符串类型，避免传递事件对象
+    const anchor = typeof anchorId === 'string' ? anchorId : ''
+
+    const routeData = router.resolve({
+        name: 'LolMythicShop',
+        hash: anchor ? `#${anchor}` : undefined
+    })
     window.open(routeData.href, '_blank')
 }
 
@@ -312,7 +318,7 @@ onMounted(() => {
                         v-if="key === 'lolMythicShop'"
                         size="small"
                         title="打开神话商店页面"
-                        @click="goToMythicShop"
+                        @click="goToMythicShop('')"
                         ><ArrowsAltOutlined
                     /></a-button>
                     <a-button type="text" size="small" title="刷新" @click="refreshNew"

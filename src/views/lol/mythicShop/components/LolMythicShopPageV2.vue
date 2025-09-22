@@ -175,7 +175,7 @@ onBeforeUnmount(() => {})
 <template>
     <div class="mythic-shop">
         <div class="shop-header">
-            <h1>
+            <h1 @click="$router.push('/')" style="cursor: pointer">
                 <shopping-cart-outlined class="title-icon" />
                 英雄联盟神话商店
             </h1>
