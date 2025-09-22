@@ -8,7 +8,7 @@ import getZhihuHot from '@/api/news/zhihu'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { storeToRefs } from 'pinia'
 import getLolAnnouncementNews from '@/api/news/lol'
-import getMythicShop from '@/api/lol/mythicShop'
+import { getMythicShop } from '@/api/lol/mythicShop'
 import dayjs from 'dayjs'
 import { useRouter } from 'vue-router'
 import {

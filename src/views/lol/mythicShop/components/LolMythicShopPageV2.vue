@@ -1,0 +1,659 @@
+<script setup lang="ts">
+import { ref, onMounted, computed, nextTick, onBeforeUnmount } from 'vue'
+import { getMythicShopV2 } from '@/api/lol/mythicShop'
+import { message } from 'ant-design-vue'
+import { ShoppingCartOutlined, EyeOutlined } from '@ant-design/icons-vue'
+import {
+    useMythicShopDataV2,
+    getCategoryNameV2,
+    getCategoryAnchorIdV2,
+    formatDate,
+    getGroupEndTimeV2,
+    getTimeUntilRefreshV2,
+    isGroupTimeConsistentV2,
+    Item,
+    MYTHIC_SHOP_GROUPS_V2
+} from '@/utils/mythicShopUtilsV2'
+import type { AnchorProps } from 'ant-design-vue'
+import { isMobile as isMobileDevice } from '@/utils/util'
+import { getItemTagConfig } from './itemTagConfig'
+
+// 每行商品数量配置 - 可手动修改这个值来改变每行显示的商品数量
+const itemsPerRow = ref<number>(4)
+
+const loading = ref(false)
+const updateTime = ref<string>('')
+const isMobile = ref(isMobileDevice)
+
+const imgVisible = ref<boolean>(false)
+const previewImgUrl = ref<string>('')
+const setImgVisible = (value: boolean, url?: string): void => {
+    imgVisible.value = value
+    if (url !== undefined) {
+        previewImgUrl.value = url
+    }
+}
+
+// 新增：跳转到Bilibili搜索
+const goToBilibiliSearch = (item: Item, groupName?: string) => {
+    let searchItemName = item.shopItemName
+
+    // 如果是每周轮换的炫彩商品，使用特殊关键词
+    if (
+        groupName &&
+        groupName === MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.key &&
+        item.isChromas === '1'
+    ) {
+        searchItemName = '代币炫彩'
+    } else if (searchItemName) {
+        searchItemName = searchItemName.replace('带边框和图标', '')
+    }
+
+    const searchUrl = `https://space.bilibili.com/9385598/search?keyword=${encodeURIComponent(
+        searchItemName
+    )}`
+    window.open(searchUrl, '_blank')
+}
+
+// 使用统一的数据处理hook
+const { shopData, groupedProducts, processShopDataV2 } = useMythicShopDataV2()
+
+// 锚点数据
+const anchorItems = computed<AnchorProps['items']>(() => {
+    if (!groupedProducts.value) return []
+
+    return Object.keys(groupedProducts.value).map((groupName) => ({
+        key: groupName,
+        href: `#${getCategoryAnchorIdV2(groupName)}`,
+        title: getCategoryNameV2(groupName)
+    }))
+})
+
+// 滚动到指定锚点
+const scrollToAnchor = (hash: string) => {
+    const targetElement = document.querySelector(hash)
+    targetElement?.scrollIntoView({ behavior: 'smooth' })
+}
+
+// 处理URL中的锚点
+const handleAnchorFromUrl = () => {
+    const { hash } = window.location
+    if (hash) {
+        // 等待DOM更新后再滚动到锚点
+        nextTick(() => {
+            scrollToAnchor(hash)
+        })
+    }
+}
+
+// 计算商品卡片的最小宽度
+const itemMinWidth = computed(() => {
+    if (isMobile.value) {
+        return '100%' // 移动端始终为100%
+    }
+    // PC端根据每行数量计算最小宽度
+    return `calc(${100 / itemsPerRow.value}% - 20px)`
+})
+
+const loadShopData = async () => {
+    try {
+        loading.value = true
+        const response = await getMythicShopV2()
+
+        if (response.code === 200 && response.data) {
+            // 使用统一的数据处理函数
+            processShopDataV2(response.data)
+
+            // 设置更新时间
+            if (response.data.updateTime) {
+                const date = new Date(response.data.updateTime * 1000)
+                updateTime.value = date.toLocaleString('zh-CN')
+            }
+
+            // 等待DOM更新后处理锚点定位
+            await nextTick()
+            handleAnchorFromUrl()
+        } else {
+            message.error('获取神话商店数据失败')
+        }
+    } catch (error) {
+        message.error('获取神话商店数据时发生错误')
+        console.error('Error loading shop data:', error)
+    } finally {
+        loading.value = false
+    }
+}
+
+// 计算每个分组的截止时间和下次刷新时间信息
+const groupTimeInfo = computed(() => {
+    const info: Record<string, { endTime: string; timeUntilRefresh: string }> = {}
+
+    if (!groupedProducts.value) return info
+
+    Object.keys(groupedProducts.value).forEach((groupName) => {
+        const items = groupedProducts.value[groupName]
+        const endTime = getGroupEndTimeV2(items)
+        const timeUntilRefresh = getTimeUntilRefreshV2(endTime)
+
+        info[groupName] = {
+            endTime,
+            timeUntilRefresh
+        }
+    })
+
+    return info
+})
+
+// 检查每个分组的时间是否一致
+const groupTimeConsistency = computed(() => {
+    const consistency: Record<string, boolean> = {}
+
+    if (!groupedProducts.value) return consistency
+
+    Object.keys(groupedProducts.value).forEach((groupName) => {
+        const items = groupedProducts.value[groupName]
+        consistency[groupName] = isGroupTimeConsistentV2(items)
+    })
+
+    return consistency
+})
+
+// 获取商品标签配置
+const getItemTags = (categoryType: string, isChromas?: string) => {
+    return getItemTagConfig(categoryType, isChromas)
+}
+
+// 组件挂载时加载数据
+onMounted(() => {
+    loadShopData()
+})
+
+// 组件卸载前无需移除监听，因为现在使用工具方法判断是否为移动端
+onBeforeUnmount(() => {})
+</script>
+
+<template>
+    <div class="mythic-shop">
+        <div class="shop-header">
+            <h1>
+                <shopping-cart-outlined class="title-icon" />
+                英雄联盟神话商店
+            </h1>
+            <!--            <p v-if="updateTime" class="update-time">数据更新时间: {{ updateTime }}</p>-->
+        </div>
+
+        <a-spin :spinning="loading" size="large">
+            <div v-if="shopData" class="shop-content">
+                <!-- 左侧锚点导航 (仅在PC端显示) -->
+                <div class="anchor-wrapper" :class="{ 'mobile-hidden': isMobile }">
+                    <a-card class="category-card">
+                        <a-anchor :items="anchorItems" class="category-anchor" />
+                    </a-card>
+                </div>
+
+                <!-- 右侧内容区域 -->
+                <div class="content-wrapper">
+                    <a-card
+                        v-for="(items, groupName) in groupedProducts"
+                        :id="getCategoryAnchorIdV2(groupName)"
+                        :key="groupName"
+                        class="product-section-card"
+                    >
+                        <template #title>
+                            <h2 class="section-title">
+                                {{ getCategoryNameV2(groupName) }}
+                            </h2>
+                        </template>
+                        <template #extra> {{ items.length }} 件商品</template>
+                        <div class="product-section">
+                            <!-- 显示截止时间和下次刷新时间（时间一致时在分组标题下统一显示） -->
+                            <a-space direction="vertical" style="width: 100%">
+                                <a-alert
+                                    v-if="
+                                        groupTimeInfo[groupName] && groupTimeConsistency[groupName]
+                                    "
+                                    type="info"
+                                    show-icon
+                                    class="section-time-info"
+                                >
+                                    <template #message>
+                                        <div class="time-item">
+                                            <span class="time-label">距离下次刷新：</span>
+                                            <span class="time-value"
+                                                >剩余{{
+                                                    groupTimeInfo[groupName].timeUntilRefresh
+                                                }}</span
+                                            >
+                                        </div>
+                                        <div class="time-item">
+                                            <span class="time-label">截止时间：</span>
+                                            <span class="time-value">{{
+                                                formatDate(groupTimeInfo[groupName].endTime)
+                                            }}</span>
+                                        </div>
+                                    </template>
+                                </a-alert>
+
+                                <div class="product-grid">
+                                    <a-card
+                                        v-for="(item, itemIndex) in items"
+                                        :key="itemIndex"
+                                        class="product-card"
+                                        hoverable
+                                        :class="{
+                                            'chromas-card': item.isChromas === '1',
+                                            'ward-skin-card': item.categoryType === 'WARD_SKIN'
+                                        }"
+                                    >
+                                        <template #cover>
+                                            <div
+                                                class="product-image"
+                                                :class="{
+                                                    'chromas-image': item.isChromas === '1',
+                                                    'ward-skin-image':
+                                                        item.categoryType === 'WARD_SKIN'
+                                                }"
+                                            >
+                                                <img
+                                                    :src="item.assetsUrl || '/placeholder.jpg'"
+                                                    :alt="item.shopItemName"
+                                                    loading="lazy"
+                                                />
+                                                <!-- 显示截止时间和下次刷新时间（时间不一致时在商品右上角显示） -->
+                                                <div
+                                                    class="product-time-info"
+                                                    v-if="!groupTimeConsistency[groupName]"
+                                                >
+                                                    <span class="time-value"
+                                                        >剩余{{
+                                                            getTimeUntilRefreshV2(item.endTime)
+                                                        }}</span
+                                                    >
+                                                </div>
+                                            </div>
+                                        </template>
+
+                                        <template #actions>
+                                            <eye-outlined
+                                                key="preview"
+                                                title="预览"
+                                                @click="() => setImgVisible(true, item.assetsUrl)"
+                                            />
+                                            <span
+                                                key="bilibili"
+                                                title="搜索B站UP主 @白礼白里白 的皮肤演示视频"
+                                                @click="() => goToBilibiliSearch(item, groupName)"
+                                                style="cursor: pointer"
+                                            >
+                                                <icon-font type="icon-bzhan" />
+                                            </span>
+                                        </template>
+
+                                        <a-card-meta>
+                                            <template #description>
+                                                <a-typography
+                                                    class="product-name"
+                                                    :title="item.shopItemName"
+                                                    :ellipsis="{
+                                                        rows: 2
+                                                    }"
+                                                >
+                                                    <a-typography-title :level="5">
+                                                        {{ item.shopItemName }}
+                                                    </a-typography-title>
+                                                </a-typography>
+                                                <div class="product-meta">
+                                                    <!-- 价格行 -->
+                                                    <div
+                                                        class="price-row"
+                                                        :title="
+                                                            item.finalDelta + item.currency.name
+                                                        "
+                                                    >
+                                                        <img
+                                                            :src="item.currency.iconUrl"
+                                                            :alt="item.currency.name"
+                                                            class="currency-icon"
+                                                        />
+                                                        <span class="price">
+                                                            {{ item.finalDelta }}
+                                                        </span>
+                                                    </div>
+
+                                                    <!-- 标签行 -->
+                                                    <div class="tags-row">
+                                                        <a-tag
+                                                            v-for="(tag, tagIndex) in getItemTags(
+                                                                item.categoryType,
+                                                                item.isChromas
+                                                            )"
+                                                            :key="tagIndex"
+                                                            :color="tag.color"
+                                                            class="product-tag"
+                                                        >
+                                                            {{ tag.text }}
+                                                        </a-tag>
+                                                    </div>
+                                                </div>
+                                            </template>
+                                        </a-card-meta>
+                                    </a-card>
+                                </div>
+                            </a-space>
+                        </div>
+                    </a-card>
+                </div>
+            </div>
+        </a-spin>
+    </div>
+    <a-image
+        :width="200"
+        :src="previewImgUrl"
+        :style="{ display: 'none' }"
+        :preview="{
+            visible: imgVisible,
+            onVisibleChange: setImgVisible
+        }"
+    >
+    </a-image>
+</template>
+
+<style lang="scss" scoped>
+.mythic-shop {
+    padding: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+    min-height: 100%;
+
+    .shop-header {
+        text-align: center;
+        margin-bottom: 30px;
+
+        h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+            color: #d4af37;
+
+            .title-icon {
+                margin-right: 10px;
+            }
+        }
+
+        .subtitle {
+            font-size: 1.1rem;
+            color: #666;
+        }
+
+        .update-time {
+            font-size: 0.9rem;
+            color: #888;
+            margin-top: 5px;
+        }
+    }
+
+    .shop-content {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 40px;
+
+        .anchor-wrapper {
+            flex: 0 0 200px;
+
+            &.mobile-hidden {
+                display: none;
+            }
+
+            .category-card {
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                position: sticky;
+                top: 20px;
+            }
+        }
+
+        .content-wrapper {
+            flex: 1;
+
+            .product-section-card {
+                margin-bottom: 20px;
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+
+            .section-title {
+                margin-bottom: 0 !important;
+            }
+
+            .product-section {
+                .product-grid {
+                    display: grid;
+                    grid-template-columns: repeat(auto-fill, minmax(v-bind(itemMinWidth), 1fr));
+                    gap: 20px;
+
+                    .product-card {
+                        border-radius: 8px;
+                        overflow: hidden;
+                        transition: transform 0.3s, box-shadow 0.3s;
+
+                        &:hover {
+                            transform: translateY(-5px);
+                            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+                        }
+
+                        :deep(.ant-card-cover) {
+                            height: 200px;
+                            overflow: hidden;
+                            position: relative;
+
+                            img {
+                                width: 100%;
+                                height: 100%;
+                                object-fit: cover;
+                                transition: transform 0.3s;
+                            }
+
+                            &:hover img {
+                                transform: scale(1.05);
+                            }
+                        }
+
+                        :deep(.ant-card-body) {
+                            padding: 16px;
+                        }
+
+                        :deep(.ant-card-meta) {
+                            .ant-card-meta-description {
+                                .product-name {
+                                    min-height: 56px;
+                                }
+
+                                .product-meta {
+                                    .price-row {
+                                        display: flex;
+                                        align-items: center;
+                                        margin-bottom: 8px;
+
+                                        .currency-icon {
+                                            width: 24px;
+                                            height: 24px;
+                                            margin-right: 2px;
+                                        }
+
+                                        .price {
+                                            font-size: 1.4rem;
+                                            font-weight: bold;
+                                            color: #d4af37;
+                                            line-height: 1;
+                                        }
+                                    }
+
+                                    .tags-row {
+                                        .product-tag {
+                                            margin-right: 8px;
+                                            font-size: 0.75rem;
+                                            border-radius: 4px;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+
+                        .product-image {
+                            height: 200px;
+                            overflow: hidden;
+                            position: relative;
+
+                            img {
+                                width: 100%;
+                                height: 100%;
+                                object-fit: cover;
+                                transition: transform 0.3s;
+                            }
+
+                            &:hover img {
+                                transform: scale(1.05);
+                            }
+
+                            &.chromas-image,
+                            &.ward-skin-image {
+                                background-color: rgba(0, 0, 0, 0.8);
+
+                                img {
+                                    object-fit: contain;
+                                    background-color: transparent;
+                                }
+                            }
+
+                            .product-time-info {
+                                position: absolute;
+                                top: 10px;
+                                right: 10px;
+                                background-color: rgba(0, 0, 0, 0.7);
+                                color: white;
+                                padding: 4px 8px;
+                                border-radius: 4px;
+                                font-size: 0.85rem;
+                                z-index: 1;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+
+    // 暗色主题适配 - 商品名称
+    [data-theme='dark'] .product-name {
+        color: #fff;
+    }
+}
+
+// 明暗模式适配
+:deep(.ant-spin) {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 300px;
+}
+
+// 暗色主题适配
+[data-theme='dark'] .mythic-shop {
+    .shop-header {
+        .subtitle {
+            color: #aaa;
+        }
+
+        .update-time {
+            color: #888;
+        }
+    }
+
+    .shop-content {
+        .anchor-wrapper {
+            .category-card {
+                background: #1f1f1f;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            }
+        }
+
+        .content-wrapper {
+            .product-section-card {
+                background: #1f1f1f;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            }
+
+            .product-section {
+                .product-grid {
+                    .product-card {
+                        background: #1f1f1f;
+                        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+
+                        &:hover {
+                            box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
+                        }
+
+                        :deep(.ant-card-meta) {
+                            .ant-card-meta-description {
+                                .product-name-container {
+                                    .product-name {
+                                        color: #fff;
+                                    }
+                                }
+
+                                .product-meta {
+                                    .tags-row {
+                                        .product-tag {
+                                            color: #fff;
+                                        }
+                                    }
+
+                                    .price-row {
+                                        .price {
+                                            color: #d4af37;
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
+
+// 紧凑模式样式适配
+:deep(.ant-btn-sm) {
+    font-size: 12px;
+    padding: 4px 8px;
+    height: 24px;
+}
+
+// 移动端适配 - 隐藏锚点组件
+@media (max-width: 768px) {
+    .mythic-shop {
+        padding: 10px;
+
+        .shop-content {
+            flex-direction: column;
+
+            .anchor-wrapper {
+                flex: 0 0 auto;
+                margin-bottom: 20px;
+
+                &.mobile-hidden {
+                    display: none;
+                }
+
+                .category-card {
+                    position: static;
+                }
+            }
+
+            .product-grid {
+                grid-template-columns: 1fr !important;
+            }
+        }
+    }
+}
+</style>

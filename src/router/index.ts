@@ -19,7 +19,7 @@ const routes: Array<RouteRecordRaw> = [
     {
         path: '/lol/mythicShop',
         name: 'LolMythicShop',
-        component: () => import('@/views/lol/MythicShop.vue'),
+        component: () => import('@/views/lol/mythicShop/indexV2.vue'),
         meta: {
             title: '英雄联盟神话商店'
         }

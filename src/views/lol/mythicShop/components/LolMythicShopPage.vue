@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, onMounted, computed, nextTick, onUnmounted } from 'vue'
-import getMythicShop from '@/api/lol/mythicShop'
+import { getMythicShop } from '@/api/lol/mythicShop'
 import { message } from 'ant-design-vue'
 import { ShoppingCartOutlined } from '@ant-design/icons-vue'
 import {

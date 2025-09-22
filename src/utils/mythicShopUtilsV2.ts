@@ -1,0 +1,182 @@
+import type { Ref } from 'vue'
+import { ref } from 'vue'
+
+// 定义V2数据接口
+interface Currency {
+    name: string
+    iconUrl: string
+}
+
+export interface Item {
+    instanceId: string
+    shopItemName: string
+    isChromas: string
+    assetsUrl: string
+    categoryType: string
+    currency: Currency
+    delta: number
+    discountPercent: number
+    discountedDelta: number
+    finalDelta: number
+    endTime: string
+}
+
+interface CatalogInfo {
+    key: string
+    name: string
+    anchorId: string
+}
+
+interface Catalog {
+    catalog: CatalogInfo
+    items: Item[]
+}
+
+interface MythicShopDataV2 {
+    catalogs: Catalog[]
+}
+
+// 神话商店分组配置常量
+export const MYTHIC_SHOP_GROUPS_V2 = {
+    FEATURED: {
+        key: 'MYTHIC_SHOPPE_FEATURED',
+        name: '精选商品',
+        anchorId: 'featured'
+    },
+    DAILY_ROTATION: {
+        key: 'MYTHIC_SHOPPE_DAILY_ROTATION',
+        name: '每日轮换',
+        anchorId: 'daily'
+    },
+    WEEKLY_ROTATION: {
+        key: 'MYTHIC_SHOPPE_WEEKLY_ROTATION',
+        name: '每周轮换',
+        anchorId: 'weekly'
+    },
+    BIWEEKLY_ROTATION: {
+        key: 'MYTHIC_SHOPPE_BIWEEKLY_ROTATION',
+        name: '每双周轮换',
+        anchorId: 'biweekly'
+    }
+} as const
+
+// 数据处理相关函数
+export const getCategoryNameV2 = (groupName: string): string => {
+    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.FEATURED.key))
+        return MYTHIC_SHOP_GROUPS_V2.FEATURED.name
+    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.key))
+        return MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.name
+    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.key))
+        return MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.name
+    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.key))
+        return MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.name
+    return groupName
+}
+
+export const getCategoryAnchorIdV2 = (groupName: string): string => {
+    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.FEATURED.key))
+        return MYTHIC_SHOP_GROUPS_V2.FEATURED.anchorId
+    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.key))
+        return MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.anchorId
+    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.key))
+        return MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.anchorId
+    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.key))
+        return MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.anchorId
+    return groupName
+}
+
+export const formatDate = (dateString: string): string => {
+    const date = new Date(dateString)
+    return date.toLocaleDateString('zh-CN', {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit'
+    })
+}
+
+export const getMythicEssenceCostV2 = (item: Item): number => {
+    return item.finalDelta
+}
+
+// 获取分组中最晚的截止时间
+export const getGroupEndTimeV2 = (items: Item[]): string => {
+    if (!items || items.length === 0) return ''
+
+    const endTimes = items.map((item) => new Date(item.endTime).getTime())
+    const latestTime = Math.max(...endTimes)
+    return new Date(latestTime).toISOString()
+}
+
+// 计算距离下次刷新的时间
+export const getTimeUntilRefreshV2 = (endTime: string): string => {
+    if (!endTime) return ''
+
+    const now = new Date().getTime()
+    const end = new Date(endTime).getTime()
+    const diffMs = end - now
+
+    if (diffMs <= 0) return '已到期'
+
+    const diffDays = Math.floor(diffMs / (1000 * 60 * 60 * 24))
+    const diffHours = Math.floor((diffMs % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60))
+    const diffMinutes = Math.floor((diffMs % (1000 * 60 * 60)) / (1000 * 60))
+
+    let result = ''
+    if (diffDays > 0) {
+        result += `${diffDays}天`
+    }
+    if (diffHours > 0) {
+        result += `${diffHours}小时`
+    }
+    if (diffMinutes > 0) {
+        result += `${diffMinutes}分`
+    }
+
+    return result || '少于1分钟'
+}
+
+// 检查分组内所有商品的截止时间是否一致
+export const isGroupTimeConsistentV2 = (items: Item[]): boolean => {
+    if (!items || items.length <= 1) return true
+
+    const endTimes = items.map((item) => item.endTime)
+    const firstTime = endTimes[0]
+
+    return endTimes.every((time) => time === firstTime)
+}
+
+// 主要的hook函数
+export const useMythicShopDataV2 = () => {
+    const shopData = ref<MythicShopDataV2 | null>(null)
+    const groupedProducts = ref<Record<string, Item[]>>({})
+
+    // 处理商店数据
+    const processShopDataV2 = (data: MythicShopDataV2) => {
+        shopData.value = data
+
+        // 按类型分组商品
+        const groups: Record<string, Item[]> = {}
+
+        data.catalogs.forEach((catalog) => {
+            const groupName = catalog.catalog.key
+
+            if (!groups[groupName]) {
+                groups[groupName] = []
+            }
+
+            catalog.items.forEach((item) => {
+                groups[groupName].push(item)
+            })
+        })
+
+        groupedProducts.value = groups
+    }
+
+    return {
+        shopData: shopData as Ref<MythicShopDataV2 | null>,
+        groupedProducts: groupedProducts as Ref<Record<string, Item[]>>,
+        processShopDataV2
+    }
+}

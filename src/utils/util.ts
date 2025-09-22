@@ -42,3 +42,9 @@ export async function getIconfontIds(iconfontUrl: string): Promise<string[]> {
         return [] // 修复 ESLint 错误：确保在异常情况下也返回一个数组
     }
 }
+
+const { userAgent } = navigator
+// const isLcu = window.location.href.includes('lcu') // 判断lcu临时加的标识,正式环境去掉
+// const isLeagueOfLegendsClient = userAgent.indexOf('LeagueOfLegendsClient') > -1 || isLcu
+export const isMobile =
+    /(iPhone|iPad|iPod|iOS|Android|Windows Phone|BlackBerry|SymbianOS|OpenHarmony)/i.test(userAgent)
