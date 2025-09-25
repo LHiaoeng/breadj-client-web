@@ -1,3 +1,5 @@
+import { Dict, DictItem } from '@/api/dict'
+
 export type LanguageInfo = {
     lang: string
     title: string
@@ -72,4 +74,10 @@ export const dictConfig = {
     lolCategoryType: {
         code: 'lol_category_type'
     }
+}
+
+// 通用函数：根据 dictCode 获取字典项列表
+export const getDictItemsByCode = (sysDictList: Dict[], dictCode: string): DictItem[] => {
+    const dict = sysDictList.find((dictItem) => dictItem.dictCode === dictCode)
+    return dict ? dict.dictItems : []
 }

@@ -1,9 +1,9 @@
 <script setup lang="ts">
-import { onMounted, reactive, watchEffect } from 'vue'
+import { onMounted, reactive } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import useDictStore from '@/store/modules/DictStore'
-import { getDictItemsByCode, dictConfig } from '@/views/home/homeSettingConfig'
+import { getDictItemsByCode, dictConfig } from '@/config'
 import { DictItem } from '@/api/dict'
 
 const backgroundStore = useBackgroundStore()

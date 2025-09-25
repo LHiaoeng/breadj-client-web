@@ -14,7 +14,7 @@ import {
 } from '@/api/background'
 import { DictItem } from '@/api/dict'
 import { debounce } from '@/utils/util'
-import { getDictItemsByCode, dictConfig } from '@/views/home/homeSettingConfig'
+import { getDictItemsByCode, dictConfig } from '@/config'
 
 const props = defineProps<{
     modalOpen: boolean

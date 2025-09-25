@@ -1,5 +1,3 @@
-import { Dict, DictItem } from '@/api/dict'
-
 // 每日一图
 const isDailyBackground: boolean = true
 
@@ -41,14 +39,7 @@ const searchEngines: Array<SearchEngine & { available: boolean }> = [
     }
 ]
 
-// 通用函数：根据 dictCode 获取字典项列表
-const getDictItemsByCode = (sysDictList: Dict[], dictCode: string): DictItem[] => {
-    const dict = sysDictList.find((dictItem) => dictItem.dictCode === dictCode)
-    return dict ? dict.dictItems : []
-}
-
 export {
-    getDictItemsByCode,
     backgroundSourceSelectedList,
     backgroundTypeSelectedList,
     isDailyBackground,
