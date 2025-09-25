@@ -5,28 +5,14 @@ import { ref } from 'vue'
 import type { Locale } from 'ant-design-vue/es/locale-provider'
 import zhCN from 'ant-design-vue/es/locale/zh_CN'
 import { useSystemStore } from '@/store/modules/SystemStore'
-import { getDictList } from '@/api/dict'
-import useDictStore from '@/store/modules/DictStore'
-import { dictConfig } from '@/config'
-// import locale_zh from 'dayjs/locale/zh-cn'
-// import dayjs from 'dayjs'
+import { initSysDictAsync } from '@/utils/dictUtil'
 
 const locale = ref<Locale>(zhCN)
 
-// dayjs.locale('zh-cn')
-
 const systemStore = useSystemStore()
-const dictStore = useDictStore()
 
-// 获取系统字典
-const getSysDictList = async () => {
-    const dictCodes: string[] = Object.values(dictConfig).map((item) => item.code)
-    const res = await getDictList({ dictCodes })
-    const dictList = res.data
-    dictStore.setSysDictList(dictList)
-}
-
-getSysDictList()
+// 异步获取系统字典（非阻塞）
+initSysDictAsync()
 </script>
 
 <template>
