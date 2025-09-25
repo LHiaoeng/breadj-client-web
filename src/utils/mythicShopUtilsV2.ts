@@ -1,5 +1,6 @@
 import type { Ref } from 'vue'
 import { ref } from 'vue'
+import useDictStore from '@/store/modules/DictStore'
 
 // 定义V2数据接口
 interface Currency {
@@ -32,8 +33,9 @@ interface Catalog {
     items: Item[]
 }
 
-interface MythicShopDataV2 {
+export interface MythicShopDataV2 {
     catalogs: Catalog[]
+    updateTime: number
 }
 
 // 神话商店分组配置常量
@@ -59,6 +61,25 @@ export const MYTHIC_SHOP_GROUPS_V2 = {
         anchorId: 'biweekly'
     }
 } as const
+
+// categoryType 排序顺序配置常量（预设排序）
+export const CATEGORY_TYPE_SORT_ORDER = ['CHAMPION_SKIN', 'WARD_SKIN', 'SUMMONER_ICON', 'EMOTE']
+
+// 从字典获取分类名称
+export const getCategoryTypeName = (categoryType: string): string => {
+    const dictStore = useDictStore()
+    const categoryDict = dictStore.sysDictList.find((dict) => dict.dictCode === 'lol_category_type')
+
+    if (categoryDict && categoryDict.dictItems) {
+        const item = categoryDict.dictItems.find((dictItem) => dictItem.value === categoryType)
+        if (item && item.name) {
+            return item.name
+        }
+    }
+
+    // 如果字典中没有找到，则返回原始值
+    return categoryType
+}
 
 // 数据处理相关函数
 export const getCategoryNameV2 = (groupName: string): string => {
@@ -145,6 +166,30 @@ export const isGroupTimeConsistentV2 = (items: Item[]): boolean => {
     const firstTime = endTimes[0]
 
     return endTimes.every((time) => time === firstTime)
+}
+
+// 对商品进行排序的函数
+export const sortItems = (
+    items: Item[],
+    sortOrder: string[] = CATEGORY_TYPE_SORT_ORDER
+): Item[] => {
+    return [...items].sort((a, b) => {
+        // 1. 按 categoryType 排序（根据配置的顺序）
+        const aIndex = sortOrder.indexOf(a.categoryType)
+        const bIndex = sortOrder.indexOf(b.categoryType)
+        const categoryTypeOrder =
+            (aIndex === -1 ? sortOrder.length : aIndex) -
+            (bIndex === -1 ? sortOrder.length : bIndex)
+        if (categoryTypeOrder !== 0) return categoryTypeOrder
+
+        // 2. 按 endTime 从小到大排序
+        const aTime = new Date(a.endTime).getTime()
+        const bTime = new Date(b.endTime).getTime()
+        if (aTime !== bTime) return aTime - bTime
+
+        // 3. 按 finalDelta 从大到小排序
+        return b.finalDelta - a.finalDelta
+    })
 }
 
 // 主要的hook函数

@@ -2,7 +2,7 @@
 import { ref, onMounted, computed, nextTick, onBeforeUnmount } from 'vue'
 import { getMythicShopV2 } from '@/api/lol/mythicShop'
 import { message } from 'ant-design-vue'
-import { ShoppingCartOutlined, EyeOutlined } from '@ant-design/icons-vue'
+import { EyeOutlined, QuestionCircleOutlined } from '@ant-design/icons-vue'
 import {
     useMythicShopDataV2,
     getCategoryNameV2,
@@ -11,6 +11,9 @@ import {
     getGroupEndTimeV2,
     getTimeUntilRefreshV2,
     isGroupTimeConsistentV2,
+    sortItems,
+    getCategoryTypeName,
+    CATEGORY_TYPE_SORT_ORDER,
     Item,
     MYTHIC_SHOP_GROUPS_V2
 } from '@/utils/mythicShopUtilsV2'
@@ -18,6 +21,7 @@ import type { AnchorProps } from 'ant-design-vue'
 import { isMobile as isMobileDevice } from '@/utils/util'
 import { projectSlogan, projectTitle } from '@/config'
 import LogoSvg from '@/components/common/LogoSvg.vue'
+import useMythicShopStore from '@/store/modules/MythicShopStore'
 import { getItemTagConfig } from './itemTagConfig'
 
 // 每行商品数量配置 - 可手动修改这个值来改变每行显示的商品数量
@@ -26,6 +30,12 @@ const itemsPerRow = ref<number>(4)
 const loading = ref(false)
 const updateTime = ref<string>('')
 const isMobile = ref(isMobileDevice)
+const mythicShopStore = useMythicShopStore()
+// 使用 store 中的排序状态
+const isSortingEnabled = computed({
+    get: () => mythicShopStore.isSortingEnabled,
+    set: (value) => mythicShopStore.setIsSortingEnabled(value)
+})
 
 const imgVisible = ref<boolean>(false)
 const previewImgUrl = ref<string>('')
@@ -59,6 +69,30 @@ const goToBilibiliSearch = (item: Item, groupName?: string) => {
 
 // 使用统一的数据处理hook
 const { shopData, groupedProducts, processShopDataV2 } = useMythicShopDataV2()
+
+// 新增：排序后的商品分组
+const sortedGroupedProducts = computed<Record<string, Item[]>>(() => {
+    if (!isSortingEnabled.value) {
+        return groupedProducts.value
+    }
+
+    const sortedGroups: Record<string, Item[]> = {}
+    // 修复 ESLint 错误：使用 Object.keys() 替代 for...in
+    Object.keys(groupedProducts.value).forEach((groupName) => {
+        sortedGroups[groupName] = sortItems(groupedProducts.value[groupName])
+    })
+    return sortedGroups
+})
+
+// 获取排序规则说明文本（使用预设排序）
+const sortRuleDescription = computed<string[]>(() => {
+    const typeNames = CATEGORY_TYPE_SORT_ORDER.map((type) => getCategoryTypeName(type)).join('→')
+    return [
+        `1. 按商品类型排序（${typeNames}）`,
+        '2. 按截止时间升序排序（临近过期在前）',
+        '3. 按价格降序排序（高价在前）'
+    ]
+})
 
 // 锚点数据
 const anchorItems = computed<AnchorProps['items']>(() => {
@@ -102,13 +136,14 @@ const loadShopData = async () => {
         loading.value = true
         const response = await getMythicShopV2()
 
-        if (response.code === 200 && response.data) {
+        const { data } = response
+        if (response.code === 200 && data) {
             // 使用统一的数据处理函数
-            processShopDataV2(response.data)
+            processShopDataV2(data)
 
             // 设置更新时间
-            if (response.data.updateTime) {
-                const date = new Date(response.data.updateTime * 1000)
+            if (data.updateTime) {
+                const date = new Date(data.updateTime * 1000)
                 updateTime.value = date.toLocaleString('zh-CN')
             }
 
@@ -120,7 +155,6 @@ const loadShopData = async () => {
         }
     } catch (error) {
         message.error('获取神话商店数据时发生错误')
-        console.error('Error loading shop data:', error)
     } finally {
         loading.value = false
     }
@@ -195,8 +229,43 @@ onBeforeUnmount(() => {})
 
                 <!-- 右侧内容区域 -->
                 <div class="content-wrapper">
+                    <!-- 排序控制区域 -->
+                    <a-card class="sort-control-card" style="margin-bottom: 20px">
+                        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+                            <span>商品排序</span>
+                            <a-switch
+                                v-model:checked="isSortingEnabled"
+                                checked-children="开"
+                                un-checked-children="关"
+                            />
+                            <span v-if="isSortingEnabled" style="color: #1890ff; font-size: 12px"
+                                >已启用排序</span
+                            >
+                            <span v-else style="color: #ccc; font-size: 12px">未启用排序</span>
+
+                            <!-- 排序规则说明 -->
+                            <a-popover v-if="isSortingEnabled" placement="bottom" trigger="hover">
+                                <template #content>
+                                    <div style="font-size: 12px; max-width: 300px">
+                                        <div style="margin-bottom: 8px; font-weight: bold">
+                                            排序规则：
+                                        </div>
+                                        <div
+                                            v-for="(rule, index) in sortRuleDescription"
+                                            :key="index"
+                                            style="margin-bottom: 4px"
+                                        >
+                                            {{ rule }}
+                                        </div>
+                                    </div>
+                                </template>
+                                <question-circle-outlined style="color: #1890ff; font-size: 14px" />
+                            </a-popover>
+                        </div>
+                    </a-card>
+
                     <a-card
-                        v-for="(items, groupName) in groupedProducts"
+                        v-for="(items, groupName) in sortedGroupedProducts"
                         :id="getCategoryAnchorIdV2(groupName)"
                         :key="groupName"
                         class="product-section-card"
@@ -249,6 +318,7 @@ onBeforeUnmount(() => {})
                                     >
                                         <template #cover>
                                             <div
+                                                @click="() => setImgVisible(true, item.assetsUrl)"
                                                 class="product-image"
                                                 :class="{
                                                     'chromas-image': item.isChromas === '1',
@@ -421,6 +491,11 @@ onBeforeUnmount(() => {})
         .content-wrapper {
             flex: 1;
 
+            .sort-control-card {
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+            }
+
             .product-section-card {
                 margin-bottom: 20px;
                 border-radius: 8px;
@@ -584,6 +659,11 @@ onBeforeUnmount(() => {})
         }
 
         .content-wrapper {
+            .sort-control-card {
+                background: #1f1f1f;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
+            }
+
             .product-section-card {
                 background: #1f1f1f;
                 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.25);
