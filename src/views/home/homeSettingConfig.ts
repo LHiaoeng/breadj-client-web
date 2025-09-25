@@ -1,18 +1,5 @@
 import { Dict, DictItem } from '@/api/dict'
 
-// 字典配置
-const dictConfig = {
-    wallpaperType: {
-        code: 'wallpaper_type'
-    },
-    wallpaperSource: {
-        code: 'wallpaper_source'
-    }
-}
-
-// 提取dictConfig每个对象的code
-const dictCodes: string[] = Object.values(dictConfig).map((item) => item.code)
-
 // 每日一图
 const isDailyBackground: boolean = true
 
@@ -65,7 +52,5 @@ export {
     backgroundSourceSelectedList,
     backgroundTypeSelectedList,
     isDailyBackground,
-    dictCodes,
-    dictConfig,
     searchEngines
 }

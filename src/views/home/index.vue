@@ -3,9 +3,6 @@ import BackgroundLayer from '@/views/home/layers/BackgroundLayer.vue'
 import MainLayer from '@/views/home/layers/MainLayer.vue'
 import FeedbackLayer from '@/views/home/layers/FeedbackLayer.vue'
 import { computed, onMounted, ref, watchEffect } from 'vue'
-import useDictStore from '@/store/modules/DictStore'
-import { getDictList } from '@/api/dict'
-import { dictCodes } from '@/views/home/homeSettingConfig'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { storeToRefs } from 'pinia'
 import { theme } from 'ant-design-vue'
@@ -56,8 +53,6 @@ const themeVariables = computed(() => {
         '--fontSizeHeading3': token.value.fontSizeHeading3
     }
 })
-
-const dictStore = useDictStore()
 
 // Tour相关
 const tourOpen = ref<boolean>(false)
@@ -112,13 +107,6 @@ const tourSteps: TourProps['steps'] = [
         target: () => document.querySelector('.applyBgBtn') as HTMLElement
     }
 ]
-
-// 获取系统字典
-const getSysDictList = async () => {
-    const res = await getDictList({ dictCodes })
-    const dictList = res.data
-    dictStore.setSysDictList(dictList)
-}
 
 // 在页面加载完成后计算首屏时间
 window.addEventListener('load', () => {
@@ -215,9 +203,7 @@ const handleFirstVisitCancel = () => {
     systemStore.setShowTour(false)
 }
 
-onMounted(() => {
-    getSysDictList()
-})
+onMounted(() => {})
 </script>
 
 <template>
