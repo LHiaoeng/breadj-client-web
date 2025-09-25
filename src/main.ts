@@ -3,6 +3,7 @@ import router from '@/router/index'
 // import Antd from 'ant-design-vue'
 import { createFromIconfontCN } from '@ant-design/icons-vue'
 import { websiteLogoIconfontUrl } from '@/config'
+import { initSysDictAsync } from '@/utils/dictUtil'
 import App from './App.vue'
 import store from './store'
 import 'ant-design-vue/dist/reset.css'
@@ -10,6 +11,9 @@ import 'ant-design-vue/dist/reset.css'
 const IconFont = createFromIconfontCN({
     scriptUrl: websiteLogoIconfontUrl
 })
+
+// 异步初始化系统字典
+initSysDictAsync()
 
 const app = createApp(App)
 

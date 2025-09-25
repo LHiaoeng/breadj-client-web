@@ -5,14 +5,10 @@ import { ref } from 'vue'
 import type { Locale } from 'ant-design-vue/es/locale-provider'
 import zhCN from 'ant-design-vue/es/locale/zh_CN'
 import { useSystemStore } from '@/store/modules/SystemStore'
-import { initSysDictAsync } from '@/utils/dictUtil'
 
 const locale = ref<Locale>(zhCN)
 
 const systemStore = useSystemStore()
-
-// 异步获取系统字典（非阻塞）
-initSysDictAsync()
 </script>
 
 <template>
