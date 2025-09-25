@@ -14,6 +14,7 @@ import {
     sortItems,
     getCategoryTypeName,
     CATEGORY_TYPE_SORT_ORDER,
+    MYTHIC_SHOP_GROUP_ORDER,
     Item,
     MYTHIC_SHOP_GROUPS_V2
 } from '@/utils/mythicShopUtilsV2'
@@ -84,6 +85,32 @@ const sortedGroupedProducts = computed<Record<string, Item[]>>(() => {
     return sortedGroups
 })
 
+// 新增：排序后的商品分组（按统一顺序排列）
+const orderedGroupedProducts = computed<Record<string, Item[]>>(() => {
+    const orderedGroups: Record<string, Item[]> = {}
+
+    // 按照配置的顺序添加分组
+    MYTHIC_SHOP_GROUP_ORDER.forEach((groupKey) => {
+        const groupName = getCategoryNameV2(groupKey)
+        if (sortedGroupedProducts.value[groupName]) {
+            orderedGroups[groupName] = sortedGroupedProducts.value[groupName]
+        }
+    })
+
+    // 添加剩余的分组
+    Object.keys(sortedGroupedProducts.value).forEach((groupName) => {
+        const isAlreadyAdded = MYTHIC_SHOP_GROUP_ORDER.some(
+            (groupKey) => getCategoryNameV2(groupKey) === groupName
+        )
+
+        if (!isAlreadyAdded) {
+            orderedGroups[groupName] = sortedGroupedProducts.value[groupName]
+        }
+    })
+
+    return orderedGroups
+})
+
 // 获取排序规则说明文本（使用预设排序）
 const sortRuleDescription = computed<string[]>(() => {
     const typeNames = CATEGORY_TYPE_SORT_ORDER.map((type) => getCategoryTypeName(type)).join('→')
@@ -98,11 +125,36 @@ const sortRuleDescription = computed<string[]>(() => {
 const anchorItems = computed<AnchorProps['items']>(() => {
     if (!groupedProducts.value) return []
 
-    return Object.keys(groupedProducts.value).map((groupName) => ({
-        key: groupName,
-        href: `#${getCategoryAnchorIdV2(groupName)}`,
-        title: getCategoryNameV2(groupName)
-    }))
+    // 按照配置的顺序返回锚点项
+    const orderedItems = MYTHIC_SHOP_GROUP_ORDER.map((groupKey) => {
+        // 检查该组是否存在于groupedProducts中
+        const groupName = getCategoryNameV2(groupKey)
+        if (groupedProducts.value[groupName]) {
+            return {
+                key: groupKey,
+                href: `#${getCategoryAnchorIdV2(groupKey)}`,
+                title: groupName
+            }
+        }
+
+        return null
+    }).filter((item) => item !== null) as AnchorProps['items']
+
+    // 添加不在预设顺序中的其他组
+    const remainingItems = Object.keys(groupedProducts.value)
+        .filter((groupName) => {
+            // 检查该组是否已经在orderedItems中
+            return !MYTHIC_SHOP_GROUP_ORDER.some(
+                (groupKey) => getCategoryNameV2(groupKey) === groupName
+            )
+        })
+        .map((groupName) => ({
+            key: groupName,
+            href: `#${getCategoryAnchorIdV2(groupName)}`,
+            title: groupName
+        }))
+
+    return [...orderedItems, ...remainingItems]
 })
 
 // 滚动到指定锚点
@@ -265,14 +317,15 @@ onBeforeUnmount(() => {})
                     </a-card>
 
                     <a-card
-                        v-for="(items, groupName) in sortedGroupedProducts"
+                        v-for="(items, groupName) in orderedGroupedProducts"
                         :id="getCategoryAnchorIdV2(groupName)"
                         :key="groupName"
                         class="product-section-card"
                     >
                         <template #title>
                             <h2 class="section-title">
-                                {{ getCategoryNameV2(groupName) }}
+                                {{ groupName }}
+                                <!--                                {{ getCategoryNameV2(groupName) }}-->
                             </h2>
                         </template>
                         <template #extra> {{ items.length }} 件商品</template>

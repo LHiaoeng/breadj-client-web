@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref, watchEffect } from 'vue'
-import { ReloadOutlined, VerticalAlignTopOutlined, ArrowsAltOutlined } from '@ant-design/icons-vue'
+import { ArrowsAltOutlined, ReloadOutlined, VerticalAlignTopOutlined } from '@ant-design/icons-vue'
 import { getWeiboHot } from '@/api/news/weibo'
 import { getBilibiliHot } from '@/api/news/bilibili'
 import { getDouyinHot } from '@/api/news/douyin'
@@ -8,15 +8,10 @@ import getZhihuHot from '@/api/news/zhihu'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { storeToRefs } from 'pinia'
 import getLolAnnouncementNews from '@/api/news/lol'
-import { getMythicShop } from '@/api/lol/mythicShop'
+import { getMythicShopV2 } from '@/api/lol/mythicShop'
 import dayjs from 'dayjs'
 import { useRouter } from 'vue-router'
-import {
-    getCategoryName,
-    getMythicEssenceCost,
-    getTimeUntilRefresh,
-    getCategoryAnchorId
-} from '@/utils/mythicShopUtils'
+import { formatMythicShopDataForNewsCard, goToMythicShop } from '@/utils/mythicShopUtilsV2'
 
 const mainLayoutStore = useMainLayoutStore()
 const router = useRouter()
@@ -35,7 +30,7 @@ const newsPlatforms = [
         key: 'lolMythicShop',
         tab: '英雄联盟神话商店',
         icon: 'icon-lol1',
-        fetchMethod: getMythicShop
+        fetchMethod: getMythicShopV2
     },
     {
         key: 'weibo',
@@ -68,17 +63,6 @@ const isScrollShow = ref<boolean>(true)
 
 const backTop = () => {
     scrollElement.value?.scrollTo({ top: 0, behavior: 'smooth' })
-}
-
-const goToMythicShop = (anchorId: string) => {
-    // 确保anchorId是字符串类型，避免传递事件对象
-    const anchor = typeof anchorId === 'string' ? anchorId : ''
-
-    const routeData = router.resolve({
-        name: 'LolMythicShop',
-        hash: anchor ? `#${anchor}` : undefined
-    })
-    window.open(routeData.href, '_blank')
 }
 
 // 动态生成 tabList
@@ -206,54 +190,7 @@ const fetchNews = async (platformKey: string) => {
 
         // 处理神话商店数据
         if (platformKey === 'lolMythicShop') {
-            // 格式化商店数据以便在列表中展示
-            const formattedData = []
-            // 按分组组织数据
-            const groupedData: Record<string, any[]> = {}
-            // 遍历所有商品数据
-            ret.data.body.data.forEach((product: any) => {
-                const groupName = getCategoryName(product.name)
-                const anchorId = getCategoryAnchorId(product.name)
-                // 初始化分组
-                if (!groupedData[groupName]) {
-                    groupedData[groupName] = []
-                }
-                // 添加分组内的商品
-                product.catalogEntries.forEach((entry: any) => {
-                    const purchaseUnit = entry.purchaseUnits[0]
-                    const price = getMythicEssenceCost(purchaseUnit)
-                    const timeUntilRefresh = getTimeUntilRefresh(entry.endTime)
-                    groupedData[groupName].push({
-                        type: 'item',
-                        title: purchaseUnit.fulfillment.name,
-                        price,
-                        endTime: entry.endTime,
-                        timeUntilRefresh,
-                        groupName,
-                        anchorId,
-                        url: 'https://lol.qq.com/'
-                    })
-                })
-            })
-            // 定义分组显示顺序，每日轮换放在最上面
-            const groupOrder = ['每日轮换', '每周轮换', '每双周轮换', '精选商品']
-            // 按照指定顺序添加分组数据
-            groupOrder.forEach((groupName) => {
-                if (groupedData[groupName]) {
-                    groupedData[groupName].forEach((item) => {
-                        formattedData.push(item)
-                    })
-                }
-            })
-            // 添加剩余的分组（如果有的话）
-            Object.keys(groupedData).forEach((groupName) => {
-                if (!groupOrder.includes(groupName)) {
-                    groupedData[groupName].forEach((item) => {
-                        formattedData.push(item)
-                    })
-                }
-            })
-            contentList[platformKey] = formattedData
+            contentList[platformKey] = formatMythicShopDataForNewsCard(ret.data)
         } else {
             contentList[platformKey] = ret.data
         }
@@ -318,7 +255,7 @@ onMounted(() => {
                         v-if="key === 'lolMythicShop'"
                         size="small"
                         title="打开神话商店页面"
-                        @click="goToMythicShop('')"
+                        @click="goToMythicShop('', router)"
                         ><ArrowsAltOutlined
                     /></a-button>
                     <a-button type="text" size="small" title="刷新" @click="refreshNew"
@@ -366,7 +303,7 @@ onMounted(() => {
                             </a-tag>
                             <a
                                 target="_blank"
-                                @click="goToMythicShop(item.anchorId)"
+                                @click="goToMythicShop(item.anchorId, router)"
                                 :title="item.title"
                             >
                                 {{ item.title }}
