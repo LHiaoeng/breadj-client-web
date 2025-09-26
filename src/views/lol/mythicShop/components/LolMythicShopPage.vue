@@ -2,7 +2,12 @@
 import { ref, onMounted, computed, nextTick, h } from 'vue'
 import { getMythicShopV2 } from '@/api/lol/mythicShop'
 import { message } from 'ant-design-vue'
-import { EyeOutlined, QuestionCircleOutlined, RedoOutlined } from '@ant-design/icons-vue'
+import {
+    EyeOutlined,
+    QuestionCircleOutlined,
+    RedoOutlined,
+    MoreOutlined
+} from '@ant-design/icons-vue'
 import {
     useMythicShopData,
     getCategoryName,
@@ -97,7 +102,7 @@ const setImgVisible = (value: boolean, url?: string): void => {
 }
 
 // 新增：跳转到Bilibili搜索
-const goToBilibiliSearch = (item: Item, groupName?: string) => {
+const goToBilibiliUpSearch = (item: Item, groupName?: string) => {
     let searchItemName = item.shopItemName
 
     // 如果是每周轮换的炫彩商品，使用特殊关键词
@@ -115,6 +120,73 @@ const goToBilibiliSearch = (item: Item, groupName?: string) => {
         searchItemName
     )}`
     window.open(searchUrl, '_blank')
+}
+
+// 新增：更多操作下拉菜单选项
+const moreActions = [
+    {
+        key: 'bilibiliUp',
+        label: (itemName: string) => `在B站UP主【@白礼白里白】空间搜索"${itemName}"相关内容`,
+        icon: 'icon-bzhan',
+        action: (item: Item, groupName?: string) => goToBilibiliUpSearch(item, groupName),
+        // 只有在特定条件下才显示此选项
+        condition: (item: Item, groupName?: string) => true // 默认总是显示
+    },
+    {
+        key: 'bilibili',
+        label: (itemName: string) => `在B站搜索"${itemName}"的皮肤演示`,
+        icon: 'icon-bzhan',
+        action: (item: Item, groupName?: string) => {
+            const searchUrl = `https://search.bilibili.com/all?keyword=${encodeURIComponent(
+                item.shopItemName
+            )}`
+            window.open(searchUrl, '_blank')
+        },
+        // 只有在特定条件下才显示此选项
+        condition: (item: Item, groupName?: string) => true // 默认总是显示
+    },
+    // {
+    //     key: 'youtube',
+    //     label: (itemName: string) => `Youtube搜索"${itemName}"的皮肤演示`,
+    //     icon: 'icon-youtube',
+    //     action: (item: Item, groupName?: string) => {
+    //         const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
+    //             item.shopItemName
+    //         )}`
+    //         window.open(searchUrl, '_blank')
+    //     }
+    //     // 只有在特定条件下才显示此选项
+    // },
+    {
+        key: 'Khada',
+        label: (itemName: string) => `在【布锅锅 x 卡达】查看"${itemName}"的3D模型`,
+        icon: 'icon-Khada',
+        action: (item: Item, groupName?: string) => {
+            const searchUrl = `https://3d.buguoguo.cn/model-viewer?id=${item.itemId}`
+            window.open(searchUrl, '_blank')
+        },
+        condition: (item: Item, groupName?: string) => {
+            return item.isChromas !== '1' && item.categoryType === 'CHAMPION_SKIN'
+        }
+    }
+]
+
+// 新增：根据条件过滤显示的菜单项
+const getFilteredActions = (item: Item, groupName?: string) => {
+    return moreActions.filter((action) => {
+        if (action.condition) {
+            return action.condition(item, groupName)
+        }
+        return true
+    })
+}
+
+// 新增：处理更多操作
+const handleMoreAction = (actionKey: string, item: Item, groupName?: string) => {
+    const action = moreActions.find((a) => a.key === actionKey)
+    if (action && action.action) {
+        action.action(item, groupName)
+    }
 }
 
 // 使用统一的数据处理hook
@@ -536,14 +608,44 @@ onMounted(() => {
                                                 title="预览"
                                                 @click="() => setImgVisible(true, item.assetsUrl)"
                                             />
-                                            <span
-                                                key="bilibili"
-                                                title="搜索B站UP主 @白礼白里白 的皮肤演示视频"
-                                                @click="() => goToBilibiliSearch(item, groupName)"
-                                                class="bilibili-link"
-                                            >
-                                                <icon-font type="icon-bzhan" />
-                                            </span>
+                                            <a-dropdown :trigger="['hover']">
+                                                <MoreOutlined />
+                                                <template #overlay>
+                                                    <a-menu>
+                                                        <a-menu-item
+                                                            v-for="action in getFilteredActions(
+                                                                item,
+                                                                groupName
+                                                            )"
+                                                            :key="action.key"
+                                                            @click="
+                                                                () =>
+                                                                    handleMoreAction(
+                                                                        action.key,
+                                                                        item,
+                                                                        groupName
+                                                                    )
+                                                            "
+                                                        >
+                                                            <icon-font
+                                                                style="margin-right: 8px"
+                                                                :type="action.icon"
+                                                                v-if="action.icon"
+                                                            />
+                                                            <span :style="{ fontWeight: 'bold' }">
+                                                                {{
+                                                                    typeof action.label ===
+                                                                    'function'
+                                                                        ? action.label(
+                                                                              item.shopItemName
+                                                                          )
+                                                                        : action.label
+                                                                }}
+                                                            </span>
+                                                        </a-menu-item>
+                                                    </a-menu>
+                                                </template>
+                                            </a-dropdown>
                                         </template>
 
                                         <a-card-meta>

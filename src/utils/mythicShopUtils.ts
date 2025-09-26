@@ -10,6 +10,7 @@ interface Currency {
 
 export interface Item {
     instanceId: string
+    itemId: string
     shopItemName: string
     isChromas: string
     assetsUrl: string
