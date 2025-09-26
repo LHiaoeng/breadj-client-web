@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, nextTick, onBeforeUnmount } from 'vue'
+import { ref, onMounted, computed, nextTick, h } from 'vue'
 import { getMythicShopV2 } from '@/api/lol/mythicShop'
 import { message } from 'ant-design-vue'
-import { EyeOutlined, QuestionCircleOutlined } from '@ant-design/icons-vue'
+import { EyeOutlined, QuestionCircleOutlined, RedoOutlined } from '@ant-design/icons-vue'
 import {
     useMythicShopData,
     getCategoryName,
@@ -36,6 +36,51 @@ const mythicShopStore = useMythicShopStore()
 const isSortingEnabled = computed({
     get: () => mythicShopStore.isSortingEnabled,
     set: (value) => mythicShopStore.setIsSortingEnabled(value)
+})
+
+// 新增：筛选相关的响应式变量
+const selectedCategoryTypes = ref<string[]>([])
+
+// 新增：从接口数据中提取的所有categoryType类型
+const availableCategoryTypes = computed<string[]>(() => {
+    const categoryTypes = new Set<string>()
+
+    if (groupedProducts.value) {
+        Object.values(groupedProducts.value).forEach((items) => {
+            items.forEach((item) => {
+                categoryTypes.add(item.categoryType)
+                // 如果是炫彩皮肤，额外添加"炫彩"类型
+                if (item.isChromas === '1') {
+                    categoryTypes.add('CHROMAS')
+                }
+            })
+        })
+    }
+
+    // 转换为数组并按CATEGORY_TYPE_SORT_ORDER排序，炫彩放在皮肤后面
+    const result = Array.from(categoryTypes)
+
+    // 创建一个映射，用于自定义排序
+    const sortOrderMap: Record<string, number> = {}
+    CATEGORY_TYPE_SORT_ORDER.forEach((type, index) => {
+        sortOrderMap[type] = index
+    })
+
+    // 炫彩应该紧跟在皮肤后面
+    if (sortOrderMap.CHAMPION_SKIN !== undefined) {
+        sortOrderMap.CHROMAS = sortOrderMap.CHAMPION_SKIN + 0.5
+    } else {
+        // 如果皮肤类型不在预设排序中，将炫彩放在最后
+        sortOrderMap.CHROMAS = CATEGORY_TYPE_SORT_ORDER.length
+    }
+
+    result.sort((a, b) => {
+        const aOrder = sortOrderMap[a] !== undefined ? sortOrderMap[a] : result.length
+        const bOrder = sortOrderMap[b] !== undefined ? sortOrderMap[b] : result.length
+        return aOrder - bOrder
+    })
+
+    return result
 })
 
 // 锚点相关
@@ -75,16 +120,45 @@ const goToBilibiliSearch = (item: Item, groupName?: string) => {
 // 使用统一的数据处理hook
 const { shopData, groupedProducts, processShopData } = useMythicShopData()
 
+// 新增：处理筛选后的商品
+const filteredGroupedProducts = computed<Record<string, Item[]>>(() => {
+    const filteredGroups: Record<string, Item[]> = {}
+
+    Object.keys(groupedProducts.value).forEach((groupName) => {
+        // 筛选符合所选分类的商品
+        const filteredItems = groupedProducts.value[groupName].filter((item) => {
+            // 如果是炫彩皮肤，只在选择了炫彩选项时显示
+            if (item.isChromas === '1') {
+                return selectedCategoryTypes.value.includes('CHROMAS')
+            }
+
+            // 对于非炫彩皮肤，检查是否选择了该categoryType
+            if (selectedCategoryTypes.value.includes(item.categoryType)) {
+                return true
+            }
+
+            return false
+        })
+
+        // 只有当筛选后还有商品时才添加该分组
+        if (filteredItems.length > 0) {
+            filteredGroups[groupName] = filteredItems
+        }
+    })
+
+    return filteredGroups
+})
+
 // 新增：排序后的商品分组
 const sortedGroupedProducts = computed<Record<string, Item[]>>(() => {
     if (!isSortingEnabled.value) {
-        return groupedProducts.value
+        return filteredGroupedProducts.value
     }
 
     const sortedGroups: Record<string, Item[]> = {}
     // 修复 ESLint 错误：使用 Object.keys() 替代 for...in
-    Object.keys(groupedProducts.value).forEach((groupName) => {
-        sortedGroups[groupName] = sortItems(groupedProducts.value[groupName])
+    Object.keys(filteredGroupedProducts.value).forEach((groupName) => {
+        sortedGroups[groupName] = sortItems(filteredGroupedProducts.value[groupName])
     })
     return sortedGroups
 })
@@ -127,7 +201,7 @@ const sortRuleDescription = computed<string[]>(() => {
 
 // 锚点数据
 const anchorItems = computed<AnchorProps['items']>(() => {
-    if (!groupedProducts.value) return []
+    if (!filteredGroupedProducts.value) return []
 
     // 按照配置的顺序返回锚点项
     const orderedItems = MYTHIC_SHOP_GROUP_ORDER.map((groupKey) => {
@@ -135,7 +209,7 @@ const anchorItems = computed<AnchorProps['items']>(() => {
         const groupName = getCategoryName(groupKey)
         const anchorId = getCategoryAnchorId(groupKey)
 
-        if (groupedProducts.value[groupKey]) {
+        if (filteredGroupedProducts.value[groupKey]) {
             return {
                 key: anchorId,
                 href: `#${anchorId}`,
@@ -147,7 +221,7 @@ const anchorItems = computed<AnchorProps['items']>(() => {
     }).filter((item) => item !== null) as AnchorProps['items']
 
     // 添加不在预设顺序中的其他组
-    const remainingItems = Object.keys(groupedProducts.value)
+    const remainingItems = Object.keys(filteredGroupedProducts.value)
         .filter((groupKey) => {
             // 检查该组是否已经在orderedItems中
             return !MYTHIC_SHOP_GROUP_ORDER.some((key) => key === groupKey)
@@ -220,6 +294,9 @@ const loadShopData = async () => {
                 updateTime.value = date.toLocaleString('zh-CN')
             }
 
+            // 初始化筛选器选项
+            selectedCategoryTypes.value = [...availableCategoryTypes.value]
+
             // 等待DOM更新后处理锚点定位
             await nextTick()
             handleAnchorFromUrl()
@@ -237,10 +314,10 @@ const loadShopData = async () => {
 const groupTimeInfo = computed(() => {
     const info: Record<string, { endTime: string; timeUntilRefresh: string }> = {}
 
-    if (!groupedProducts.value) return info
+    if (!filteredGroupedProducts.value) return info
 
-    Object.keys(groupedProducts.value).forEach((groupName) => {
-        const items = groupedProducts.value[groupName]
+    Object.keys(filteredGroupedProducts.value).forEach((groupName) => {
+        const items = filteredGroupedProducts.value[groupName]
         const endTime = getGroupEndTime(items)
         const timeUntilRefresh = getTimeUntilRefresh(endTime)
 
@@ -257,10 +334,10 @@ const groupTimeInfo = computed(() => {
 const groupTimeConsistency = computed(() => {
     const consistency: Record<string, boolean> = {}
 
-    if (!groupedProducts.value) return consistency
+    if (!filteredGroupedProducts.value) return consistency
 
-    Object.keys(groupedProducts.value).forEach((groupName) => {
-        const items = groupedProducts.value[groupName]
+    Object.keys(filteredGroupedProducts.value).forEach((groupName) => {
+        const items = filteredGroupedProducts.value[groupName]
         consistency[groupName] = isGroupTimeConsistent(items)
     })
 
@@ -270,6 +347,11 @@ const groupTimeConsistency = computed(() => {
 // 获取商品标签配置
 const getItemTags = (categoryType: string, isChromas?: string) => {
     return getItemTagConfig(categoryType, isChromas)
+}
+
+// 新增：处理筛选器变化
+const handleCategoryTypeFilterChange = (checkedValues: string[]) => {
+    selectedCategoryTypes.value = checkedValues
 }
 
 // 组件挂载时加载数据
@@ -308,7 +390,7 @@ onMounted(() => {
                 <div class="content-wrapper">
                     <!-- 排序控制区域 -->
                     <a-card class="sort-control-card">
-                        <div class="sort-control-container">
+                        <a-space warp>
                             <span>商品排序</span>
                             <a-switch
                                 v-model:checked="isSortingEnabled"
@@ -336,7 +418,39 @@ onMounted(() => {
                                 </template>
                                 <question-circle-outlined class="sort-help-icon" />
                             </a-popover>
-                        </div>
+                        </a-space>
+                    </a-card>
+
+                    <!-- 筛选控制区域 -->
+                    <a-card class="filter-control-card">
+                        <a-space warp>
+                            <span class="filter-title">商品筛选</span>
+                            <a-button
+                                :icon="h(RedoOutlined)"
+                                size="small"
+                                title="重置筛选"
+                                @click="selectedCategoryTypes = [...availableCategoryTypes]"
+                            />
+                            <a-checkbox-group
+                                v-model:value="selectedCategoryTypes"
+                                @change="handleCategoryTypeFilterChange"
+                                class="filter-checkbox-group"
+                            >
+                                <a-space :wrap="true">
+                                    <a-checkbox
+                                        v-for="categoryType in availableCategoryTypes"
+                                        :key="categoryType"
+                                        :value="categoryType"
+                                    >
+                                        {{
+                                            categoryType === 'CHROMAS'
+                                                ? '炫彩'
+                                                : getCategoryTypeName(categoryType)
+                                        }}
+                                    </a-checkbox>
+                                </a-space>
+                            </a-checkbox-group>
+                        </a-space>
                     </a-card>
 
                     <a-card
@@ -565,6 +679,24 @@ onMounted(() => {
             .sort-control-card {
                 border-radius: 8px;
                 box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                margin-bottom: 20px;
+            }
+
+            .filter-control-card {
+                border-radius: 8px;
+                box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+                margin-bottom: 20px;
+
+                .filter-control-container {
+                    display: flex;
+                    align-items: center;
+                    gap: 12px;
+                    flex-wrap: wrap;
+
+                    .filter-title {
+                        font-weight: bold;
+                    }
+                }
             }
 
             .product-section-card {
@@ -707,10 +839,6 @@ onMounted(() => {
         cursor: pointer;
     }
 
-    .sort-control-card {
-        margin-bottom: 20px;
-    }
-
     .sort-control-container {
         display: flex;
         align-items: center;
@@ -837,13 +965,6 @@ onMounted(() => {
             }
         }
     }
-}
-
-// 紧凑模式样式适配
-:deep(.ant-btn-sm) {
-    font-size: 12px;
-    padding: 4px 8px;
-    height: 24px;
 }
 
 // 移动端适配 - 隐藏锚点组件

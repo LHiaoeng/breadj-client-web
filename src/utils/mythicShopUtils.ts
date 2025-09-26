@@ -285,7 +285,7 @@ export const getItemTagConfig = (categoryType: string, isChromas?: string): Item
         case 'CHAMPION_SKIN':
             // 如果是炫彩皮肤，只显示炫彩标签
             if (isChromas === '1') {
-                return [{ text: categoryName || '炫彩', color: '#ff6699' }]
+                return [{ text: '炫彩', color: '#ff6699' }]
             }
             // 普通皮肤只显示皮肤标签
             return [{ text: categoryName || '皮肤', color: '#ff9900' }]
