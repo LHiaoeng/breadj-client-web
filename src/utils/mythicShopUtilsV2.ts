@@ -227,6 +227,8 @@ export const formatMythicShopDataForNewsCard = (data: MythicShopDataV2) => {
                 endTime: item.endTime,
                 timeUntilRefresh,
                 groupName,
+                categoryType: item.categoryType,
+                isChromas: item.isChromas,
                 anchorId, // 使用英文锚点ID而不是中文
                 url: 'https://lol.qq.com/'
             })

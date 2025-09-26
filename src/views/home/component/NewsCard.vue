@@ -12,6 +12,7 @@ import { getMythicShopV2 } from '@/api/lol/mythicShop'
 import dayjs from 'dayjs'
 import { useRouter } from 'vue-router'
 import { formatMythicShopDataForNewsCard, goToMythicShop } from '@/utils/mythicShopUtilsV2'
+import { getItemTagConfig } from '@/views/lol/mythicShop/components/itemTagConfig'
 
 const mainLayoutStore = useMainLayoutStore()
 const router = useRouter()
@@ -141,6 +142,11 @@ const lolTagIdsTagsKey = {
     1939: { n_tag: '掌盟-视频', n_class: 'amusement', c_tag: '视频' },
     1941: { n_tag: '掌盟-教学', n_class: 'amusement', c_tag: '视频' },
     1942: { n_tag: '掌盟-娱乐', n_class: 'amusement', c_tag: '视频' }
+}
+
+const getItemTags = (categoryType: string, isChromas?: string) => {
+    console.log(categoryType, isChromas)
+    return getItemTagConfig(categoryType, isChromas)
 }
 
 // 通用的新闻获取方法
@@ -300,6 +306,16 @@ onMounted(() => {
                                 "
                             >
                                 {{ item.groupName }}
+                            </a-tag>
+                            <a-tag
+                                v-for="(tag, tagIndex) in getItemTags(
+                                    item.categoryType,
+                                    item.isChromas
+                                )"
+                                :key="tagIndex"
+                                :color="tag.color"
+                            >
+                                {{ tag.text }}
                             </a-tag>
                             <a
                                 target="_blank"
