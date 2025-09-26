@@ -283,7 +283,7 @@ onMounted(() => {
 <template>
     <div class="mythic-shop">
         <div class="shop-header">
-            <h1 @click="$router.push('/')" style="cursor: pointer">
+            <h1 @click="$router.push('/')" class="clickable-header">
                 <LogoSvg class="logo" :title="`${projectTitle} - ${projectSlogan}`" />
                 英雄联盟神话商店
             </h1>
@@ -307,36 +307,34 @@ onMounted(() => {
                 <!-- 右侧内容区域 -->
                 <div class="content-wrapper">
                     <!-- 排序控制区域 -->
-                    <a-card class="sort-control-card" style="margin-bottom: 20px">
-                        <div style="display: flex; align-items: center; gap: 12px; flex-wrap: wrap">
+                    <a-card class="sort-control-card">
+                        <div class="sort-control-container">
                             <span>商品排序</span>
                             <a-switch
                                 v-model:checked="isSortingEnabled"
                                 checked-children="开"
                                 un-checked-children="关"
                             />
-                            <span v-if="isSortingEnabled" style="color: #1890ff; font-size: 12px"
+                            <span v-if="isSortingEnabled" class="sort-enabled-text"
                                 >已启用排序</span
                             >
-                            <span v-else style="color: #ccc; font-size: 12px">未启用排序</span>
+                            <span v-else class="sort-disabled-text">未启用排序</span>
 
                             <!-- 排序规则说明 -->
                             <a-popover placement="bottom" trigger="hover">
                                 <template #content>
-                                    <div style="font-size: 12px; max-width: 300px">
-                                        <div style="margin-bottom: 8px; font-weight: bold">
-                                            排序规则：
-                                        </div>
+                                    <div class="sort-rule-content">
+                                        <div class="sort-rule-title">排序规则：</div>
                                         <div
                                             v-for="(rule, index) in sortRuleDescription"
                                             :key="index"
-                                            style="margin-bottom: 4px"
+                                            class="sort-rule-item"
                                         >
                                             {{ rule }}
                                         </div>
                                     </div>
                                 </template>
-                                <question-circle-outlined style="color: #1890ff; font-size: 14px" />
+                                <question-circle-outlined class="sort-help-icon" />
                             </a-popover>
                         </div>
                     </a-card>
@@ -345,17 +343,13 @@ onMounted(() => {
                         v-for="(items, groupName) in orderedGroupedProducts"
                         :id="getCategoryAnchorId(groupName)"
                         :key="groupName"
+                        :title="getCategoryName(groupName)"
                         class="product-section-card"
                     >
-                        <template #title>
-                            <h2 class="section-title">
-                                {{ getCategoryName(groupName) }}
-                            </h2>
-                        </template>
                         <template #extra> {{ items.length }} 件商品</template>
                         <div class="product-section">
                             <!-- 显示截止时间和下次刷新时间（时间一致时在分组标题下统一显示） -->
-                            <a-space direction="vertical" style="width: 100%">
+                            <a-space direction="vertical" class="full-width-space">
                                 <a-alert
                                     v-if="
                                         groupTimeInfo[groupName] && groupTimeConsistency[groupName]
@@ -432,7 +426,7 @@ onMounted(() => {
                                                 key="bilibili"
                                                 title="搜索B站UP主 @白礼白里白 的皮肤演示视频"
                                                 @click="() => goToBilibiliSearch(item, groupName)"
-                                                style="cursor: pointer"
+                                                class="bilibili-link"
                                             >
                                                 <icon-font type="icon-bzhan" />
                                             </span>
@@ -498,7 +492,7 @@ onMounted(() => {
     <a-image
         :width="200"
         :src="previewImgUrl"
-        :style="{ display: 'none' }"
+        class="preview-image"
         :preview="{
             visible: imgVisible,
             onVisibleChange: setImgVisible
@@ -580,6 +574,8 @@ onMounted(() => {
             }
 
             .section-title {
+                font-size: calc(var(--sizeXL) * 1px);
+                //font-size: var(--sizeXL);
                 margin-bottom: 0 !important;
             }
 
@@ -704,6 +700,63 @@ onMounted(() => {
     // 暗色主题适配 - 商品名称
     [data-theme='dark'] .product-name {
         color: #fff;
+    }
+
+    // 添加的行内样式对应的类
+    .clickable-header {
+        cursor: pointer;
+    }
+
+    .sort-control-card {
+        margin-bottom: 20px;
+    }
+
+    .sort-control-container {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+
+    .sort-enabled-text {
+        color: var(--primaryColor);
+        font-size: 12px;
+    }
+
+    .sort-disabled-text {
+        color: #ccc;
+        font-size: 12px;
+    }
+
+    .sort-rule-content {
+        font-size: 12px;
+        max-width: 300px;
+    }
+
+    .sort-rule-title {
+        margin-bottom: 8px;
+        font-weight: bold;
+    }
+
+    .sort-rule-item {
+        margin-bottom: 4px;
+    }
+
+    .sort-help-icon {
+        color: var(--primaryColor);
+        font-size: 14px;
+    }
+
+    .full-width-space {
+        width: 100%;
+    }
+
+    .bilibili-link {
+        cursor: pointer;
+    }
+
+    .preview-image {
+        display: none;
     }
 }
 
