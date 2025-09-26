@@ -134,7 +134,7 @@ const moreActions = [
     },
     {
         key: 'bilibili',
-        label: (itemName: string) => `在B站搜索"${itemName}"的皮肤演示`,
+        label: (itemName: string) => `在B站搜索"${itemName}"相关内容`,
         icon: 'icon-bzhan',
         action: (item: Item, groupName?: string) => {
             const searchUrl = `https://search.bilibili.com/all?keyword=${encodeURIComponent(
