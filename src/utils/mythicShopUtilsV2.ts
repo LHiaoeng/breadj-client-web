@@ -289,11 +289,8 @@ export const useMythicShopDataV2 = () => {
         // 按类型分组商品
         const groups: Record<string, Item[]> = {}
 
-        console.log('groups', groups)
-
         data.catalogs.forEach((catalog) => {
             const groupKey = catalog.catalog.key
-            console.log('groupKey', groupKey)
 
             if (!groups[groupKey]) {
                 groups[groupKey] = []
@@ -303,8 +300,6 @@ export const useMythicShopDataV2 = () => {
                 groups[groupKey].push(item)
             })
         })
-
-        console.log('groupsEnd', groups)
 
         groupedProducts.value = groups
     }

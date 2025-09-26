@@ -38,6 +38,10 @@ const isSortingEnabled = computed({
     set: (value) => mythicShopStore.setIsSortingEnabled(value)
 })
 
+// 锚点相关
+const targetOffset = ref<number | undefined>(20)
+const scrollContainer = ref<HTMLElement | null>(null)
+
 const imgVisible = ref<boolean>(false)
 const previewImgUrl = ref<string>('')
 const setImgVisible = (value: boolean, url?: string): void => {
@@ -108,8 +112,6 @@ const orderedGroupedProducts = computed<Record<string, Item[]>>(() => {
         }
     })
 
-    console.log('排序后的商品分组：', orderedGroups)
-
     return orderedGroups
 })
 
@@ -162,7 +164,24 @@ const anchorItems = computed<AnchorProps['items']>(() => {
 // 滚动到指定锚点
 const scrollToAnchor = (hash: string) => {
     const targetElement = document.querySelector(hash)
-    targetElement?.scrollIntoView({ behavior: 'smooth' })
+    if (targetElement && scrollContainer.value) {
+        const containerRect = scrollContainer.value.getBoundingClientRect()
+        const targetRect = targetElement.getBoundingClientRect()
+        const { scrollTop } = scrollContainer.value
+        const offsetTop = targetRect.top - containerRect.top + scrollTop
+
+        scrollContainer.value.scrollTo({
+            top: offsetTop - 20, // 距离顶部20px
+            behavior: 'smooth'
+        })
+    } else if (targetElement) {
+        // 如果没有找到滚动容器，回退到使用window
+        const targetTop = targetElement.getBoundingClientRect().top + window.pageYOffset
+        window.scrollTo({
+            top: targetTop - 20, // 距离顶部20px
+            behavior: 'smooth'
+        })
+    }
 }
 
 // 处理URL中的锚点
@@ -256,10 +275,9 @@ const getItemTags = (categoryType: string, isChromas?: string) => {
 // 组件挂载时加载数据
 onMounted(() => {
     loadShopData()
+    // 获取具有 lol-mythic-shop-page-v2 类的元素作为滚动容器
+    scrollContainer.value = document.querySelector('.lol-mythic-shop-page-v2') || null
 })
-
-// 组件卸载前无需移除监听，因为现在使用工具方法判断是否为移动端
-onBeforeUnmount(() => {})
 </script>
 
 <template>
@@ -277,7 +295,12 @@ onBeforeUnmount(() => {})
                 <!-- 左侧锚点导航 (仅在PC端显示) -->
                 <div class="anchor-wrapper" :class="{ 'mobile-hidden': isMobile }">
                     <a-card class="category-card">
-                        <a-anchor :items="anchorItems" class="category-anchor" />
+                        <a-anchor
+                            :items="anchorItems"
+                            class="category-anchor"
+                            :targetOffset="targetOffset"
+                            :get-container="() => scrollContainer"
+                        />
                     </a-card>
                 </div>
 
