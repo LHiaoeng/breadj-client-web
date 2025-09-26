@@ -4,26 +4,26 @@ import { getMythicShopV2 } from '@/api/lol/mythicShop'
 import { message } from 'ant-design-vue'
 import { EyeOutlined, QuestionCircleOutlined } from '@ant-design/icons-vue'
 import {
-    useMythicShopDataV2,
-    getCategoryNameV2,
-    getCategoryAnchorIdV2,
+    useMythicShopData,
+    getCategoryName,
+    getCategoryAnchorId,
     formatDate,
-    getGroupEndTimeV2,
-    getTimeUntilRefreshV2,
-    isGroupTimeConsistentV2,
+    getGroupEndTime,
+    getTimeUntilRefresh,
+    isGroupTimeConsistent,
     sortItems,
     getCategoryTypeName,
     CATEGORY_TYPE_SORT_ORDER,
     MYTHIC_SHOP_GROUP_ORDER,
     Item,
-    MYTHIC_SHOP_GROUPS_V2
-} from '@/utils/mythicShopUtilsV2'
+    MYTHIC_SHOP_GROUPS,
+    getItemTagConfig
+} from '@/utils/mythicShopUtils'
 import type { AnchorProps } from 'ant-design-vue'
 import { isMobile as isMobileDevice } from '@/utils/util'
 import { projectSlogan, projectTitle } from '@/config'
 import LogoSvg from '@/components/common/LogoSvg.vue'
 import useMythicShopStore from '@/store/modules/MythicShopStore'
-import { getItemTagConfig } from './itemTagConfig'
 
 // 每行商品数量配置 - 可手动修改这个值来改变每行显示的商品数量
 const itemsPerRow = ref<number>(4)
@@ -58,7 +58,7 @@ const goToBilibiliSearch = (item: Item, groupName?: string) => {
     // 如果是每周轮换的炫彩商品，使用特殊关键词
     if (
         groupName &&
-        groupName === MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.key &&
+        groupName === MYTHIC_SHOP_GROUPS.WEEKLY_ROTATION.key &&
         item.isChromas === '1'
     ) {
         searchItemName = '代币炫彩'
@@ -73,7 +73,7 @@ const goToBilibiliSearch = (item: Item, groupName?: string) => {
 }
 
 // 使用统一的数据处理hook
-const { shopData, groupedProducts, processShopDataV2 } = useMythicShopDataV2()
+const { shopData, groupedProducts, processShopData } = useMythicShopData()
 
 // 新增：排序后的商品分组
 const sortedGroupedProducts = computed<Record<string, Item[]>>(() => {
@@ -95,7 +95,7 @@ const orderedGroupedProducts = computed<Record<string, Item[]>>(() => {
 
     // 按照配置的顺序添加分组
     MYTHIC_SHOP_GROUP_ORDER.forEach((groupKey) => {
-        const groupName = getCategoryNameV2(groupKey)
+        const groupName = getCategoryName(groupKey)
         if (sortedGroupedProducts.value[groupName]) {
             orderedGroups[groupName] = sortedGroupedProducts.value[groupName]
         }
@@ -104,7 +104,7 @@ const orderedGroupedProducts = computed<Record<string, Item[]>>(() => {
     // 添加剩余的分组
     Object.keys(sortedGroupedProducts.value).forEach((groupName) => {
         const isAlreadyAdded = MYTHIC_SHOP_GROUP_ORDER.some(
-            (groupKey) => getCategoryNameV2(groupKey) === groupName
+            (groupKey) => getCategoryName(groupKey) === groupName
         )
 
         if (!isAlreadyAdded) {
@@ -132,8 +132,8 @@ const anchorItems = computed<AnchorProps['items']>(() => {
     // 按照配置的顺序返回锚点项
     const orderedItems = MYTHIC_SHOP_GROUP_ORDER.map((groupKey) => {
         // 检查该组是否存在于groupedProducts中
-        const groupName = getCategoryNameV2(groupKey)
-        const anchorId = getCategoryAnchorIdV2(groupKey)
+        const groupName = getCategoryName(groupKey)
+        const anchorId = getCategoryAnchorId(groupKey)
 
         if (groupedProducts.value[groupKey]) {
             return {
@@ -154,8 +154,8 @@ const anchorItems = computed<AnchorProps['items']>(() => {
         })
         .map((groupKey) => ({
             key: groupKey,
-            href: `#${getCategoryAnchorIdV2(groupKey)}`,
-            title: getCategoryNameV2(groupKey)
+            href: `#${getCategoryAnchorId(groupKey)}`,
+            title: getCategoryName(groupKey)
         }))
 
     return [...orderedItems, ...remainingItems]
@@ -212,7 +212,7 @@ const loadShopData = async () => {
         const { data } = response
         if (response.code === 200 && data) {
             // 使用统一的数据处理函数
-            processShopDataV2(data)
+            processShopData(data)
 
             // 设置更新时间
             if (data.updateTime) {
@@ -241,8 +241,8 @@ const groupTimeInfo = computed(() => {
 
     Object.keys(groupedProducts.value).forEach((groupName) => {
         const items = groupedProducts.value[groupName]
-        const endTime = getGroupEndTimeV2(items)
-        const timeUntilRefresh = getTimeUntilRefreshV2(endTime)
+        const endTime = getGroupEndTime(items)
+        const timeUntilRefresh = getTimeUntilRefresh(endTime)
 
         info[groupName] = {
             endTime,
@@ -261,7 +261,7 @@ const groupTimeConsistency = computed(() => {
 
     Object.keys(groupedProducts.value).forEach((groupName) => {
         const items = groupedProducts.value[groupName]
-        consistency[groupName] = isGroupTimeConsistentV2(items)
+        consistency[groupName] = isGroupTimeConsistent(items)
     })
 
     return consistency
@@ -321,7 +321,7 @@ onMounted(() => {
                             <span v-else style="color: #ccc; font-size: 12px">未启用排序</span>
 
                             <!-- 排序规则说明 -->
-                            <a-popover v-if="isSortingEnabled" placement="bottom" trigger="hover">
+                            <a-popover placement="bottom" trigger="hover">
                                 <template #content>
                                     <div style="font-size: 12px; max-width: 300px">
                                         <div style="margin-bottom: 8px; font-weight: bold">
@@ -343,13 +343,13 @@ onMounted(() => {
 
                     <a-card
                         v-for="(items, groupName) in orderedGroupedProducts"
-                        :id="getCategoryAnchorIdV2(groupName)"
+                        :id="getCategoryAnchorId(groupName)"
                         :key="groupName"
                         class="product-section-card"
                     >
                         <template #title>
                             <h2 class="section-title">
-                                {{ getCategoryNameV2(groupName) }}
+                                {{ getCategoryName(groupName) }}
                             </h2>
                         </template>
                         <template #extra> {{ items.length }} 件商品</template>
@@ -415,7 +415,7 @@ onMounted(() => {
                                                 >
                                                     <span class="time-value"
                                                         >剩余{{
-                                                            getTimeUntilRefreshV2(item.endTime)
+                                                            getTimeUntilRefresh(item.endTime)
                                                         }}</span
                                                     >
                                                 </div>

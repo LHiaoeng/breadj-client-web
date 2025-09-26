@@ -11,8 +11,11 @@ import getLolAnnouncementNews from '@/api/news/lol'
 import { getMythicShopV2 } from '@/api/lol/mythicShop'
 import dayjs from 'dayjs'
 import { useRouter } from 'vue-router'
-import { formatMythicShopDataForNewsCard, goToMythicShop } from '@/utils/mythicShopUtilsV2'
-import { getItemTagConfig } from '@/views/lol/mythicShop/components/itemTagConfig'
+import {
+    formatMythicShopDataForNewsCard,
+    goToMythicShop,
+    getItemTagConfig
+} from '@/utils/mythicShopUtils'
 
 const mainLayoutStore = useMainLayoutStore()
 const router = useRouter()
@@ -145,7 +148,6 @@ const lolTagIdsTagsKey = {
 }
 
 const getItemTags = (categoryType: string, isChromas?: string) => {
-    console.log(categoryType, isChromas)
     return getItemTagConfig(categoryType, isChromas)
 }
 

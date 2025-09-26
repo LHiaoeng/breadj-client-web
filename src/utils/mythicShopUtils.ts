@@ -22,6 +22,12 @@ export interface Item {
     endTime: string
 }
 
+// 商品标签配置
+export interface ItemTagConfig {
+    text: string
+    color: string
+}
+
 interface CatalogInfo {
     key: string
     name: string
@@ -33,13 +39,15 @@ interface Catalog {
     items: Item[]
 }
 
-export interface MythicShopDataV2 {
+export interface MythicShopData {
     catalogs: Catalog[]
     updateTime: number
 }
 
-// 神话商店分组配置常量 (V2版本)
-export const MYTHIC_SHOP_GROUPS_V2 = {
+// ==================== 配置常量 ====================
+
+// 神话商店分组配置常量
+export const MYTHIC_SHOP_GROUPS = {
     FEATURED: {
         key: 'MYTHIC_SHOPPE_FEATURED',
         name: '精选商品',
@@ -64,14 +72,16 @@ export const MYTHIC_SHOP_GROUPS_V2 = {
 
 // 定义分组显示顺序，每日轮换放在最上面
 export const MYTHIC_SHOP_GROUP_ORDER = [
-    MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.key,
-    MYTHIC_SHOP_GROUPS_V2.FEATURED.key,
-    MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.key,
-    MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.key
+    MYTHIC_SHOP_GROUPS.DAILY_ROTATION.key,
+    MYTHIC_SHOP_GROUPS.FEATURED.key,
+    MYTHIC_SHOP_GROUPS.WEEKLY_ROTATION.key,
+    MYTHIC_SHOP_GROUPS.BIWEEKLY_ROTATION.key
 ]
 
 // categoryType 排序顺序配置常量（预设排序）
 export const CATEGORY_TYPE_SORT_ORDER = ['CHAMPION_SKIN', 'WARD_SKIN', 'SUMMONER_ICON', 'EMOTE']
+
+// ==================== 工具函数 ====================
 
 // 从字典获取分类名称
 export const getCategoryTypeName = (categoryType: string): string => {
@@ -89,36 +99,22 @@ export const getCategoryTypeName = (categoryType: string): string => {
     return categoryType
 }
 
-export const getCategoryNameV2 = (groupKey: string): string => {
-    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.FEATURED.key))
-        return MYTHIC_SHOP_GROUPS_V2.FEATURED.name
-    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.key))
-        return MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.name
-    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.key))
-        return MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.name
-    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.key))
-        return MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.name
-    return groupKey
+export const getCategoryName = (groupKey: string): string => {
+    const group = Object.values(MYTHIC_SHOP_GROUPS).find((g) => groupKey.includes(g.key))
+    return group ? group.name : groupKey
 }
 
-export const getCategoryAnchorIdV2 = (groupKey: string): string => {
-    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.FEATURED.key))
-        return MYTHIC_SHOP_GROUPS_V2.FEATURED.anchorId
-    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.key))
-        return MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.anchorId
-    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.key))
-        return MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.anchorId
-    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.key))
-        return MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.anchorId
-    return groupKey
+export const getCategoryAnchorId = (groupKey: string): string => {
+    const group = Object.values(MYTHIC_SHOP_GROUPS).find((g) => groupKey.includes(g.key))
+    return group ? group.anchorId : groupKey
 }
 
-export const getMythicEssenceCostV2 = (item: Item): number => {
+export const getMythicEssenceCost = (item: Item): number => {
     return item.finalDelta
 }
 
-// 获取分组中最晚的截止时间 (V2版本)
-export const getGroupEndTimeV2 = (items: Item[]): string => {
+// 获取分组中最晚的截止时间
+export const getGroupEndTime = (items: Item[]): string => {
     if (!items || items.length === 0) return ''
 
     const endTimes = items.map((item) => new Date(item.endTime).getTime())
@@ -127,7 +123,7 @@ export const getGroupEndTimeV2 = (items: Item[]): string => {
 }
 
 // 计算距离下次刷新的时间 (V2版本)
-export const getTimeUntilRefreshV2 = (endTime: string): string => {
+export const getTimeUntilRefresh = (endTime: string): string => {
     if (!endTime) return ''
 
     const now = new Date().getTime()
@@ -155,7 +151,7 @@ export const getTimeUntilRefreshV2 = (endTime: string): string => {
 }
 
 // 检查分组内所有商品的截止时间是否一致 (V2版本)
-export const isGroupTimeConsistentV2 = (items: Item[]): boolean => {
+export const isGroupTimeConsistent = (items: Item[]): boolean => {
     if (!items || items.length <= 1) return true
 
     const endTimes = items.map((item) => item.endTime)
@@ -200,15 +196,15 @@ export const sortItems = (
 }
 
 // 格式化神话商店数据用于新闻卡片展示
-export const formatMythicShopDataForNewsCard = (data: MythicShopDataV2) => {
+export const formatMythicShopDataForNewsCard = (data: MythicShopData) => {
     const formattedData: any[] = []
     const groupedData: Record<string, any[]> = {}
     const groupOrder: string[] = []
 
     // 遍历所有商品数据
     data.catalogs.forEach((catalog) => {
-        const groupName = getCategoryNameV2(catalog.catalog.key)
-        const anchorId = getCategoryAnchorIdV2(catalog.catalog.key)
+        const groupName = getCategoryName(catalog.catalog.key)
+        const anchorId = getCategoryAnchorId(catalog.catalog.key)
 
         // 初始化分组
         if (!groupedData[groupName]) {
@@ -218,8 +214,8 @@ export const formatMythicShopDataForNewsCard = (data: MythicShopDataV2) => {
 
         // 添加分组内的商品
         catalog.items.forEach((item) => {
-            const price = getMythicEssenceCostV2(item)
-            const timeUntilRefresh = getTimeUntilRefreshV2(item.endTime)
+            const price = getMythicEssenceCost(item)
+            const timeUntilRefresh = getTimeUntilRefresh(item.endTime)
             groupedData[groupName].push({
                 type: 'item',
                 title: item.shopItemName,
@@ -229,7 +225,7 @@ export const formatMythicShopDataForNewsCard = (data: MythicShopDataV2) => {
                 groupName,
                 categoryType: item.categoryType,
                 isChromas: item.isChromas,
-                anchorId, // 使用英文锚点ID而不是中文
+                anchorId,
                 url: 'https://lol.qq.com/'
             })
         })
@@ -238,7 +234,7 @@ export const formatMythicShopDataForNewsCard = (data: MythicShopDataV2) => {
     // 按照指定顺序添加分组数据
     MYTHIC_SHOP_GROUP_ORDER.forEach((groupKey) => {
         // 获取组名（中文）
-        const groupName = getCategoryNameV2(groupKey)
+        const groupName = getCategoryName(groupKey)
         if (groupedData[groupName]) {
             groupedData[groupName].forEach((item) => {
                 formattedData.push(item)
@@ -250,7 +246,7 @@ export const formatMythicShopDataForNewsCard = (data: MythicShopDataV2) => {
     groupOrder.forEach((groupName) => {
         // 检查是否已经添加过该组
         const isAlreadyAdded = MYTHIC_SHOP_GROUP_ORDER.some(
-            (groupKey) => getCategoryNameV2(groupKey) === groupName
+            (groupKey) => getCategoryName(groupKey) === groupName
         )
 
         if (!isAlreadyAdded) {
@@ -279,13 +275,37 @@ export const goToMythicShop = (anchorId: string, router: any) => {
     window.open(routeData.href, '_blank')
 }
 
+// 根据categoryType和isChromas字段定义标签配置
+export const getItemTagConfig = (categoryType: string, isChromas?: string): ItemTagConfig[] => {
+    // 从字典获取分类名称
+    const categoryName = getCategoryTypeName(categoryType)
+
+    // 根据categoryType确定基础标签
+    switch (categoryType) {
+        case 'CHAMPION_SKIN':
+            // 如果是炫彩皮肤，只显示炫彩标签
+            if (isChromas === '1') {
+                return [{ text: categoryName || '炫彩', color: '#ff6699' }]
+            }
+            // 普通皮肤只显示皮肤标签
+            return [{ text: categoryName || '皮肤', color: '#ff9900' }]
+
+        case 'SUMMONER_ICON':
+            return [{ text: categoryName || '图标', color: '#52c41a' }]
+        case 'WARD_SKIN':
+            return [{ text: categoryName || '守卫皮肤', color: '#722ed1' }]
+        default:
+            return [{ text: categoryName, color: '#1890ff' }]
+    }
+}
+
 // 主要的hook函数 (V2版本)
-export const useMythicShopDataV2 = () => {
-    const shopData = ref<MythicShopDataV2 | null>(null)
+export const useMythicShopData = () => {
+    const shopData = ref<MythicShopData | null>(null)
     const groupedProducts = ref<Record<string, Item[]>>({})
 
     // 处理商店数据
-    const processShopDataV2 = (data: MythicShopDataV2) => {
+    const processShopData = (data: MythicShopData) => {
         shopData.value = data
 
         // 按类型分组商品
@@ -307,8 +327,8 @@ export const useMythicShopDataV2 = () => {
     }
 
     return {
-        shopData: shopData as Ref<MythicShopDataV2 | null>,
+        shopData: shopData as Ref<MythicShopData | null>,
         groupedProducts: groupedProducts as Ref<Record<string, Item[]>>,
-        processShopDataV2
+        processShopData
     }
 }
