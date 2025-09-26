@@ -65,9 +65,9 @@ export const MYTHIC_SHOP_GROUPS_V2 = {
 // 定义分组显示顺序，每日轮换放在最上面
 export const MYTHIC_SHOP_GROUP_ORDER = [
     MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.key,
+    MYTHIC_SHOP_GROUPS_V2.FEATURED.key,
     MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.key,
-    MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.key,
-    MYTHIC_SHOP_GROUPS_V2.FEATURED.key
+    MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.key
 ]
 
 // categoryType 排序顺序配置常量（预设排序）
@@ -89,28 +89,28 @@ export const getCategoryTypeName = (categoryType: string): string => {
     return categoryType
 }
 
-export const getCategoryNameV2 = (groupName: string): string => {
-    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.FEATURED.key))
+export const getCategoryNameV2 = (groupKey: string): string => {
+    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.FEATURED.key))
         return MYTHIC_SHOP_GROUPS_V2.FEATURED.name
-    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.key))
+    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.key))
         return MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.name
-    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.key))
+    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.key))
         return MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.name
-    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.key))
+    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.key))
         return MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.name
-    return groupName
+    return groupKey
 }
 
-export const getCategoryAnchorIdV2 = (groupName: string): string => {
-    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.FEATURED.key))
+export const getCategoryAnchorIdV2 = (groupKey: string): string => {
+    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.FEATURED.key))
         return MYTHIC_SHOP_GROUPS_V2.FEATURED.anchorId
-    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.key))
+    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.key))
         return MYTHIC_SHOP_GROUPS_V2.DAILY_ROTATION.anchorId
-    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.key))
+    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.key))
         return MYTHIC_SHOP_GROUPS_V2.WEEKLY_ROTATION.anchorId
-    if (groupName.includes(MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.key))
+    if (groupKey.includes(MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.key))
         return MYTHIC_SHOP_GROUPS_V2.BIWEEKLY_ROTATION.anchorId
-    return groupName
+    return groupKey
 }
 
 export const getMythicEssenceCostV2 = (item: Item): number => {
@@ -207,8 +207,8 @@ export const formatMythicShopDataForNewsCard = (data: MythicShopDataV2) => {
 
     // 遍历所有商品数据
     data.catalogs.forEach((catalog) => {
-        const groupName = getCategoryNameV2(catalog.catalog.name)
-        const anchorId = getCategoryAnchorIdV2(catalog.catalog.name)
+        const groupName = getCategoryNameV2(catalog.catalog.key)
+        const anchorId = getCategoryAnchorIdV2(catalog.catalog.key)
 
         // 初始化分组
         if (!groupedData[groupName]) {
@@ -289,17 +289,22 @@ export const useMythicShopDataV2 = () => {
         // 按类型分组商品
         const groups: Record<string, Item[]> = {}
 
-        data.catalogs.forEach((catalog) => {
-            const groupName = catalog.catalog.key
+        console.log('groups', groups)
 
-            if (!groups[groupName]) {
-                groups[groupName] = []
+        data.catalogs.forEach((catalog) => {
+            const groupKey = catalog.catalog.key
+            console.log('groupKey', groupKey)
+
+            if (!groups[groupKey]) {
+                groups[groupKey] = []
             }
 
             catalog.items.forEach((item) => {
-                groups[groupName].push(item)
+                groups[groupKey].push(item)
             })
         })
+
+        console.log('groupsEnd', groups)
 
         groupedProducts.value = groups
     }

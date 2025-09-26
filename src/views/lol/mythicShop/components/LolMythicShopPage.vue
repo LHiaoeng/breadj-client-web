@@ -108,6 +108,8 @@ const orderedGroupedProducts = computed<Record<string, Item[]>>(() => {
         }
     })
 
+    console.log('排序后的商品分组：', orderedGroups)
+
     return orderedGroups
 })
 
@@ -129,10 +131,12 @@ const anchorItems = computed<AnchorProps['items']>(() => {
     const orderedItems = MYTHIC_SHOP_GROUP_ORDER.map((groupKey) => {
         // 检查该组是否存在于groupedProducts中
         const groupName = getCategoryNameV2(groupKey)
-        if (groupedProducts.value[groupName]) {
+        const anchorId = getCategoryAnchorIdV2(groupKey)
+
+        if (groupedProducts.value[groupKey]) {
             return {
-                key: groupKey,
-                href: `#${getCategoryAnchorIdV2(groupKey)}`,
+                key: anchorId,
+                href: `#${anchorId}`,
                 title: groupName
             }
         }
@@ -142,16 +146,14 @@ const anchorItems = computed<AnchorProps['items']>(() => {
 
     // 添加不在预设顺序中的其他组
     const remainingItems = Object.keys(groupedProducts.value)
-        .filter((groupName) => {
+        .filter((groupKey) => {
             // 检查该组是否已经在orderedItems中
-            return !MYTHIC_SHOP_GROUP_ORDER.some(
-                (groupKey) => getCategoryNameV2(groupKey) === groupName
-            )
+            return !MYTHIC_SHOP_GROUP_ORDER.some((key) => key === groupKey)
         })
-        .map((groupName) => ({
-            key: groupName,
-            href: `#${getCategoryAnchorIdV2(groupName)}`,
-            title: groupName
+        .map((groupKey) => ({
+            key: groupKey,
+            href: `#${getCategoryAnchorIdV2(groupKey)}`,
+            title: getCategoryNameV2(groupKey)
         }))
 
     return [...orderedItems, ...remainingItems]
@@ -324,8 +326,7 @@ onBeforeUnmount(() => {})
                     >
                         <template #title>
                             <h2 class="section-title">
-                                {{ groupName }}
-                                <!--                                {{ getCategoryNameV2(groupName) }}-->
+                                {{ getCategoryNameV2(groupName) }}
                             </h2>
                         </template>
                         <template #extra> {{ items.length }} 件商品</template>
