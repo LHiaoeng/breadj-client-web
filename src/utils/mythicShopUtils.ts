@@ -8,12 +8,47 @@ interface Currency {
     iconUrl: string
 }
 
+interface CuSkinInfo {
+    name: string
+    isChromas: string
+    chromas: string[]
+    tag: string
+    category: string
+    source: string
+    skinLabel: string
+}
+
+interface HeroInfo {
+    heroId: string
+    name: string
+    alias: string
+    title: string
+    roles: string[]
+    isWeekFree: string
+    attack: string
+    defense: string
+    magic: string
+    difficulty: string
+    selectAudio: string
+    banAudio: string
+    isARAMweekfree: string
+    ispermanentweekfree: string
+    changeLabel: string
+    goldPrice: string
+    couponPrice: string
+    camp: string
+    campId: string
+    keywords: string
+    instanceId: string
+}
+
 export interface Item {
     instanceId: string
     itemId: string
     shopItemName: string
     isChromas: string
     assetsUrl: string
+    bakAssetsUrl: string
     categoryType: string
     currency: Currency
     delta: number
@@ -21,6 +56,9 @@ export interface Item {
     discountedDelta: number
     finalDelta: number
     endTime: string
+    cuSkinInfo: CuSkinInfo
+    heroInfo: HeroInfo
+    sourceCuSkinInfo: CuSkinInfo
 }
 
 // 商品标签配置
@@ -320,7 +358,34 @@ export const useMythicShopData = () => {
             }
 
             catalog.items.forEach((item) => {
-                groups[groupKey].push(item)
+                let processedItem = item
+                let { assetsUrl } = item
+                let bakAssetsUrl
+                if (item.categoryType === 'CHAMPION_SKIN' && item.isChromas !== '1') {
+                    // https://game.gtimg.cn/images/lol/act/img/skinsource/Aatrox_555bcbb8-b728-46f2-a330-107ed9e96a87.jpg
+                    const baseUrl = '//game.gtimg.cn/images/lol/act/img/skinsource/'
+                    // game.gtimg.cn/images/lol/act/img/skin/big_aecd491c-d11e-4fa5-936c-f1288f0186ea.jpg
+                    const bigImgBaseUrl = '//game.gtimg.cn/images/lol/act/img/skin/big_'
+
+                    bakAssetsUrl = `${bigImgBaseUrl + item.instanceId}.jpg`
+
+                    if (!item.assetsUrl || !item.assetsUrl.includes(baseUrl)) {
+                        assetsUrl = `${baseUrl + item.heroInfo.alias}_${item.instanceId}.jpg`
+                    }
+                }
+
+                if (item.isChromas === '1') {
+                    //  //game.gtimg.cn/images/lol/act/img/chromas/222/222022.png
+                    bakAssetsUrl = `//game.gtimg.cn/images/lol/act/img/chromas/${item.heroInfo.heroId}/${item.itemId}.png`
+                }
+
+                processedItem = {
+                    ...item,
+                    assetsUrl,
+                    bakAssetsUrl
+                }
+
+                groups[groupKey].push(processedItem)
             })
         })
 

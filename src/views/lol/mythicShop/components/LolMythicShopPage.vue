@@ -21,7 +21,6 @@ import {
     isGroupTimeConsistent,
     Item,
     MYTHIC_SHOP_GROUP_ORDER,
-    MYTHIC_SHOP_GROUPS,
     sortItems,
     useMythicShopData
 } from '@/utils/mythicShopUtils'
@@ -51,6 +50,9 @@ const selectedCategoryTypes = ref<string[]>([])
 const refreshTimer = ref<number | null>(null)
 const timeUpdateTimer = ref<number | null>(null)
 const forceTimeUpdate = ref(false)
+
+// 产品图片引用
+const productImages = ref<Record<string, HTMLImageElement>>({})
 
 // 使用统一的数据处理hook
 const { shopData, groupedProducts, processShopData } = useMythicShopData()
@@ -169,11 +171,16 @@ const moreActions = [
         label: (itemName: string) => `在【布锅锅 x 卡达】查看"${itemName}"的3D模型`,
         icon: 'icon-Khada',
         action: (item: Item) => {
-            const searchUrl = `https://3d.buguoguo.cn/model-viewer?id=${item.itemId}`
+            let searchUrl
+            if (item.isChromas === '1') {
+                searchUrl = `https://3d.buguoguo.cn/model-viewer?id=${item.cuSkinInfo.source}&chroma=${item.itemId}`
+            } else {
+                searchUrl = `https://3d.buguoguo.cn/model-viewer?id=${item.itemId}`
+            }
             window.open(searchUrl, '_blank')
         },
         condition: (item: Item) => {
-            return item.isChromas !== '1' && item.categoryType === 'CHAMPION_SKIN'
+            return item.categoryType === 'CHAMPION_SKIN'
         }
     }
 ]
@@ -645,7 +652,6 @@ onUnmounted(() => {
                                     >
                                         <template #cover>
                                             <div
-                                                @click="() => setImgVisible(true, item.assetsUrl)"
                                                 class="product-image"
                                                 :class="{
                                                     'chromas-image': item.isChromas === '1',
@@ -654,9 +660,36 @@ onUnmounted(() => {
                                                 }"
                                             >
                                                 <img
-                                                    :src="item.assetsUrl || '/placeholder.jpg'"
+                                                    :ref="
+                                                        (el) => {
+                                                            if (el && itemIndex !== undefined) {
+                                                                if (!productImages.value) {
+                                                                    productImages.value = {}
+                                                                }
+                                                                productImages.value[
+                                                                    `${groupName}-${itemIndex}`
+                                                                ] = el
+                                                            }
+                                                        }
+                                                    "
+                                                    @click="
+                                                        (event) =>
+                                                            setImgVisible(true, event.target.src)
+                                                    "
+                                                    :src="item.assetsUrl || item.bakAssetsUrl"
                                                     :alt="item.shopItemName"
                                                     loading="lazy"
+                                                    @error="
+                                                        (e) => {
+                                                            const target = e.target
+                                                            if (
+                                                                item.bakAssetsUrl &&
+                                                                target.src !== item.bakAssetsUrl
+                                                            ) {
+                                                                target.src = item.bakAssetsUrl
+                                                            }
+                                                        }
+                                                    "
                                                 />
                                                 <!-- 显示截止时间和下次刷新时间（时间不一致时在商品右上角显示） -->
                                                 <div
@@ -677,7 +710,22 @@ onUnmounted(() => {
                                             <eye-outlined
                                                 key="preview"
                                                 title="预览"
-                                                @click="() => setImgVisible(true, item.assetsUrl)"
+                                                @click="
+                                                    () => {
+                                                        const imgElement =
+                                                            productImages.value[
+                                                                `${groupName}-${itemIndex}`
+                                                            ]
+                                                        if (imgElement) {
+                                                            setImgVisible(true, imgElement.src)
+                                                        } else {
+                                                            setImgVisible(
+                                                                true,
+                                                                item.assetsUrl || item.bakAssetsUrl
+                                                            )
+                                                        }
+                                                    }
+                                                "
                                             />
                                             <a-dropdown :trigger="['hover']">
                                                 <MoreOutlined />
