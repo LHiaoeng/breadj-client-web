@@ -21,14 +21,19 @@ import {
     isGroupTimeConsistent,
     Item,
     MYTHIC_SHOP_GROUP_ORDER,
+    MYTHIC_SHOP_GROUPS,
     sortItems,
     useMythicShopData
 } from '@/utils/mythicShopUtils'
 import { isMobile as isMobileDevice } from '@/utils/util'
 import { projectSlogan, projectTitle } from '@/config'
 import LogoSvg from '@/components/common/LogoSvg.vue'
+import ChromaColorCircle from '@/components/common/ChromaColorCircle.vue'
 import useMythicShopStore from '@/store/modules/MythicShopStore'
 import dayjs from 'dayjs'
+import { getPbeChampionInfo } from '@/api/lol/baseInfo'
+import { ApiResponse } from '@/utils/request'
+import { PbeChampion } from '@/types/lol/pbe_champion'
 
 // 每行商品数量配置 - 可手动修改这个值来改变每行显示的商品数量
 const itemsPerRow = ref<number>(4)
@@ -485,6 +490,58 @@ const handleCategoryTypeFilterChange = (checkedValues: string[]) => {
     selectedCategoryTypes.value = checkedValues
 }
 
+// 新增：炫彩颜色相关状态
+const chromaColors = ref<Record<string, string[] | null>>({})
+const chromaLoading = ref<Record<string, boolean>>({})
+
+// 新增：获取炫彩颜色的方法
+const fetchChromaColor = async (item: Item, groupName: string, itemIndex: number) => {
+    const chromaId = item.itemId
+    const key = `${groupName}-${itemIndex}`
+
+    // 如果已经获取过颜色或正在加载中，则跳过
+    if (chromaColors.value[key] !== undefined || chromaLoading.value[key]) {
+        return
+    }
+
+    // 设置加载状态
+    chromaLoading.value[key] = true
+
+    try {
+        // 根据英雄ID获取PBE英雄信息
+        const championId = parseInt(item.heroInfo.heroId, 10)
+        if (!isNaN(championId)) {
+            const res: ApiResponse<PbeChampion> = await getPbeChampionInfo(championId)
+
+            if (res.code === 200 && res.data?.skins) {
+                // 查找对应的皮肤和炫彩
+                const allColors: string[] = []
+                for (const skin of res.data.skins) {
+                    const chroma = skin.chromas.find((c) => c.id === parseInt(chromaId, 10))
+                    if (chroma && chroma.colors && chroma.colors.length > 0) {
+                        // 收集所有颜色
+                        allColors.push(...chroma.colors)
+                    }
+                }
+                chromaColors.value[key] = allColors
+            }
+        }
+    } catch (error) {
+        console.error('获取炫彩颜色失败:', error)
+        chromaColors.value[key] = null
+    } finally {
+        chromaLoading.value[key] = false
+    }
+}
+
+// 获取PBE英雄信息
+const getPBEHeroInfo = async () => {
+    getPbeChampionInfo(21).then((res: ApiResponse<PbeChampion>) => {
+        console.log(res.data.skins)
+    })
+}
+getPBEHeroInfo()
+
 // 组件挂载时加载数据
 onMounted(() => {
     loadShopData()
@@ -511,6 +568,13 @@ onUnmounted(() => {
         timeUpdateTimer.value = null
     }
 })
+
+// 新增：在图片加载完成后获取炫彩颜色
+const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
+    if (item.isChromas === '1') {
+        fetchChromaColor(item, groupName, itemIndex)
+    }
+}
 </script>
 
 <template>
@@ -676,6 +740,7 @@ onUnmounted(() => {
                                                         (event) =>
                                                             setImgVisible(true, event.target.src)
                                                     "
+                                                    @load="onImageLoad(item, groupName, itemIndex)"
                                                     :src="item.assetsUrl || item.bakAssetsUrl"
                                                     :alt="item.shopItemName"
                                                     loading="lazy"
@@ -703,6 +768,17 @@ onUnmounted(() => {
                                                         }}</span
                                                     >
                                                 </div>
+
+                                                <!-- 炫彩颜色圆圈 -->
+                                                <ChromaColorCircle
+                                                    v-if="item.isChromas === '1'"
+                                                    :colors="
+                                                        chromaColors[`${groupName}-${itemIndex}`]
+                                                    "
+                                                    :loading="
+                                                        chromaLoading[`${groupName}-${itemIndex}`]
+                                                    "
+                                                />
                                             </div>
                                         </template>
 
