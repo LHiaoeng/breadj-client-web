@@ -49,6 +49,8 @@ const selectedCategoryTypes = ref<string[]>([])
 
 // 定时器引用
 const refreshTimer = ref<number | null>(null)
+const timeUpdateTimer = ref<number | null>(null)
+const forceTimeUpdate = ref(false)
 
 // 使用统一的数据处理hook
 const { shopData, groupedProducts, processShopData } = useMythicShopData()
@@ -435,6 +437,9 @@ const groupTimeInfo = computed(() => {
 
     if (!filteredGroupedProducts.value) return info
 
+    // 使用 forceTimeUpdate 强制重新计算
+    forceTimeUpdate.value
+
     Object.keys(filteredGroupedProducts.value).forEach((groupName) => {
         const items = filteredGroupedProducts.value[groupName]
         const endTime = getGroupEndTime(items)
@@ -478,6 +483,12 @@ onMounted(() => {
     loadShopData()
     // 获取具有 lol-mythic-shop-page-v2 类的元素作为滚动容器
     scrollContainer.value = document.querySelector('.lol-mythic-shop-page-v2') || null
+
+    // 设置每分钟更新时间显示的定时器
+    timeUpdateTimer.value = window.setInterval(() => {
+        // 触发重新渲染时间显示
+        forceTimeUpdate.value = !forceTimeUpdate.value
+    }, 60000) // 每分钟更新一次
 })
 
 // 组件卸载时清除定时器
@@ -485,6 +496,12 @@ onUnmounted(() => {
     if (refreshTimer.value) {
         window.clearTimeout(refreshTimer.value)
         refreshTimer.value = null
+    }
+
+    // 清除时间更新定时器
+    if (timeUpdateTimer.value) {
+        window.clearInterval(timeUpdateTimer.value)
+        timeUpdateTimer.value = null
     }
 })
 </script>
@@ -550,7 +567,7 @@ onUnmounted(() => {
 
                     <!-- 筛选控制区域 -->
                     <a-card class="filter-control-card">
-                        <a-space warp>
+                        <a-space align="start">
                             <span class="filter-title">商品筛选</span>
                             <a-button
                                 :icon="h(RedoOutlined)"
@@ -561,21 +578,18 @@ onUnmounted(() => {
                             <a-checkbox-group
                                 v-model:value="selectedCategoryTypes"
                                 @change="handleCategoryTypeFilterChange"
-                                class="filter-checkbox-group"
                             >
-                                <a-space :wrap="true">
-                                    <a-checkbox
-                                        v-for="categoryType in availableCategoryTypes"
-                                        :key="categoryType"
-                                        :value="categoryType"
-                                    >
-                                        {{
-                                            categoryType === 'CHROMAS'
-                                                ? '炫彩'
-                                                : getCategoryTypeName(categoryType)
-                                        }}
-                                    </a-checkbox>
-                                </a-space>
+                                <a-checkbox
+                                    v-for="categoryType in availableCategoryTypes"
+                                    :key="categoryType"
+                                    :value="categoryType"
+                                >
+                                    {{
+                                        categoryType === 'CHROMAS'
+                                            ? '炫彩'
+                                            : getCategoryTypeName(categoryType)
+                                    }}
+                                </a-checkbox>
                             </a-checkbox-group>
                         </a-space>
                     </a-card>
@@ -604,7 +618,8 @@ onUnmounted(() => {
                                             <span class="time-label">距离下次刷新：</span>
                                             <span class="time-value"
                                                 >剩余{{
-                                                    groupTimeInfo[groupName].timeUntilRefresh
+                                                    groupTimeInfo[groupName].timeUntilRefresh +
+                                                    (forceTimeUpdate.value ? '' : '')
                                                 }}</span
                                             >
                                         </div>
@@ -650,7 +665,8 @@ onUnmounted(() => {
                                                 >
                                                     <span class="time-value"
                                                         >剩余{{
-                                                            getTimeUntilRefresh(item.endTime)
+                                                            getTimeUntilRefresh(item.endTime) +
+                                                            (forceTimeUpdate.value ? '' : '')
                                                         }}</span
                                                     >
                                                 </div>
@@ -1147,6 +1163,11 @@ onUnmounted(() => {
 
             .product-grid {
                 grid-template-columns: 1fr !important;
+            }
+
+            // 防止筛选标题在小屏幕上换行
+            .filter-title {
+                white-space: nowrap;
             }
         }
     }
