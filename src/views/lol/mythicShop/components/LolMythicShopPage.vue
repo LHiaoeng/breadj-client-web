@@ -33,7 +33,7 @@ import useMythicShopStore from '@/store/modules/MythicShopStore'
 import dayjs from 'dayjs'
 import { getPbeChampionInfo } from '@/api/lol/baseInfo'
 import { ApiResponse } from '@/utils/request'
-import { PbeChampion } from '@/types/lol/pbe_champion'
+import { PbeChampion } from '@/types/lol/pbe_champion.d'
 
 // 每行商品数量配置 - 可手动修改这个值来改变每行显示的商品数量
 const itemsPerRow = ref<number>(4)
