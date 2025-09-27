@@ -1,34 +1,35 @@
 <script setup lang="ts">
-import { ref, onMounted, computed, nextTick, h } from 'vue'
+import { computed, h, nextTick, onMounted, onUnmounted, ref } from 'vue'
 import { getMythicShopV2 } from '@/api/lol/mythicShop'
+import type { AnchorProps } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import {
     EyeOutlined,
+    MoreOutlined,
     QuestionCircleOutlined,
-    RedoOutlined,
-    MoreOutlined
+    RedoOutlined
 } from '@ant-design/icons-vue'
 import {
-    useMythicShopData,
-    getCategoryName,
-    getCategoryAnchorId,
+    CATEGORY_TYPE_SORT_ORDER,
     formatDate,
+    getCategoryAnchorId,
+    getCategoryName,
+    getCategoryTypeName,
     getGroupEndTime,
+    getItemTagConfig,
     getTimeUntilRefresh,
     isGroupTimeConsistent,
-    sortItems,
-    getCategoryTypeName,
-    CATEGORY_TYPE_SORT_ORDER,
-    MYTHIC_SHOP_GROUP_ORDER,
     Item,
+    MYTHIC_SHOP_GROUP_ORDER,
     MYTHIC_SHOP_GROUPS,
-    getItemTagConfig
+    sortItems,
+    useMythicShopData
 } from '@/utils/mythicShopUtils'
-import type { AnchorProps } from 'ant-design-vue'
 import { isMobile as isMobileDevice } from '@/utils/util'
 import { projectSlogan, projectTitle } from '@/config'
 import LogoSvg from '@/components/common/LogoSvg.vue'
 import useMythicShopStore from '@/store/modules/MythicShopStore'
+import dayjs from 'dayjs'
 
 // 每行商品数量配置 - 可手动修改这个值来改变每行显示的商品数量
 const itemsPerRow = ref<number>(4)
@@ -45,6 +46,12 @@ const isSortingEnabled = computed({
 
 // 新增：筛选相关的响应式变量
 const selectedCategoryTypes = ref<string[]>([])
+
+// 定时器引用
+const refreshTimer = ref<number | null>(null)
+
+// 使用统一的数据处理hook
+const { shopData, groupedProducts, processShopData } = useMythicShopData()
 
 // 新增：从接口数据中提取的所有categoryType类型
 const availableCategoryTypes = computed<string[]>(() => {
@@ -129,21 +136,19 @@ const moreActions = [
         label: (itemName: string) => `在B站UP主【@白礼白里白】空间搜索"${itemName}"相关内容`,
         icon: 'icon-bzhan',
         action: (item: Item, groupName?: string) => goToBilibiliUpSearch(item, groupName),
-        // 只有在特定条件下才显示此选项
-        condition: (item: Item, groupName?: string) => true // 默认总是显示
+        condition: () => true // 默认总是显示
     },
     {
         key: 'bilibili',
         label: (itemName: string) => `在B站搜索"${itemName}"相关内容`,
         icon: 'icon-bzhan',
-        action: (item: Item, groupName?: string) => {
+        action: (item: Item) => {
             const searchUrl = `https://search.bilibili.com/all?keyword=${encodeURIComponent(
                 item.shopItemName
             )}`
             window.open(searchUrl, '_blank')
         },
-        // 只有在特定条件下才显示此选项
-        condition: (item: Item, groupName?: string) => true // 默认总是显示
+        condition: () => true // 默认总是显示
     },
     // {
     //     key: 'youtube',
@@ -161,11 +166,11 @@ const moreActions = [
         key: 'Khada',
         label: (itemName: string) => `在【布锅锅 x 卡达】查看"${itemName}"的3D模型`,
         icon: 'icon-Khada',
-        action: (item: Item, groupName?: string) => {
+        action: (item: Item) => {
             const searchUrl = `https://3d.buguoguo.cn/model-viewer?id=${item.itemId}`
             window.open(searchUrl, '_blank')
         },
-        condition: (item: Item, groupName?: string) => {
+        condition: (item: Item) => {
             return item.isChromas !== '1' && item.categoryType === 'CHAMPION_SKIN'
         }
     }
@@ -188,9 +193,6 @@ const handleMoreAction = (actionKey: string, item: Item, groupName?: string) => 
         action.action(item, groupName)
     }
 }
-
-// 使用统一的数据处理hook
-const { shopData, groupedProducts, processShopData } = useMythicShopData()
 
 // 新增：处理筛选后的商品
 const filteredGroupedProducts = computed<Record<string, Item[]>>(() => {
@@ -350,6 +352,48 @@ const itemMinWidth = computed(() => {
     return `calc(${100 / itemsPerRow.value}% - 20px)`
 })
 
+// 获取最早的截止时间（转换为东八区时间进行比较）
+const getEarliestEndTime = (): dayjs.Dayjs | null => {
+    if (!groupedProducts.value) return null
+
+    let earliestTime: dayjs.Dayjs | null = null
+
+    // 使用数组迭代替代 for...of 循环以符合 ESLint 规则
+    Object.values(groupedProducts.value).forEach((groupItems) => {
+        groupItems.forEach((item) => {
+            if (item.endTime) {
+                const endTimeDayjs = dayjs(item.endTime)
+
+                if (earliestTime === null || endTimeDayjs.isBefore(earliestTime)) {
+                    earliestTime = endTimeDayjs
+                }
+            }
+        })
+    })
+
+    return earliestTime
+}
+
+// 设置刷新定时器
+const setupRefreshTimer = (earliestEndTime: dayjs.Dayjs | null) => {
+    // 清除现有的定时器
+    if (refreshTimer.value) {
+        window.clearTimeout(refreshTimer.value)
+        refreshTimer.value = null
+    }
+
+    // 如果有截止时间，则设置定时器
+    if (earliestEndTime !== null) {
+        const now = dayjs()
+        const delay = Math.max(0, earliestEndTime.diff(now))
+
+        // 设置定时器，在截止时间到达后2秒刷新页面
+        refreshTimer.value = window.setTimeout(() => {
+            window.location.reload()
+        }, delay + 2000) // 延迟2秒刷新
+    }
+}
+
 const loadShopData = async () => {
     try {
         loading.value = true
@@ -368,6 +412,10 @@ const loadShopData = async () => {
 
             // 初始化筛选器选项
             selectedCategoryTypes.value = [...availableCategoryTypes.value]
+
+            // 获取最早的截止时间并设置刷新定时器
+            const earliestEndTime = getEarliestEndTime()
+            setupRefreshTimer(earliestEndTime)
 
             // 等待DOM更新后处理锚点定位
             await nextTick()
@@ -431,6 +479,14 @@ onMounted(() => {
     loadShopData()
     // 获取具有 lol-mythic-shop-page-v2 类的元素作为滚动容器
     scrollContainer.value = document.querySelector('.lol-mythic-shop-page-v2') || null
+})
+
+// 组件卸载时清除定时器
+onUnmounted(() => {
+    if (refreshTimer.value) {
+        window.clearTimeout(refreshTimer.value)
+        refreshTimer.value = null
+    }
 })
 </script>
 
