@@ -406,8 +406,7 @@ const loadShopData = async () => {
 
             // 设置更新时间
             if (data.updateTime) {
-                const date = new Date(data.updateTime * 1000)
-                updateTime.value = date.toLocaleString('zh-CN')
+                updateTime.value = dayjs.unix(data.updateTime).format('YYYY-MM-DD HH:mm')
             }
 
             // 初始化筛选器选项
@@ -497,7 +496,7 @@ onUnmounted(() => {
                 <LogoSvg class="logo" :title="`${projectTitle} - ${projectSlogan}`" />
                 英雄联盟神话商店
             </h1>
-            <!--            <p v-if="updateTime" class="update-time">数据更新时间: {{ updateTime }}</p>-->
+            <p v-if="updateTime" class="update-time">数据更新时间: {{ updateTime }}</p>
         </div>
 
         <a-spin :spinning="loading" size="large">
