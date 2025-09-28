@@ -934,7 +934,7 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
     <a-image
         :width="200"
         :src="previewImgUrl"
-        class="preview-image"
+        :style="{ display: 'none' }"
         :preview="{
             visible: imgVisible,
             onVisibleChange: setImgVisible
