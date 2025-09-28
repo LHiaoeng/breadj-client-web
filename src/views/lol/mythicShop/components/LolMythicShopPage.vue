@@ -941,6 +941,7 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
         }"
     >
     </a-image>
+    <a-back-top :visibilityHeight="200" :target="() => scrollContainer" />
 </template>
 
 <style lang="scss" scoped>
