@@ -41,6 +41,13 @@ const itemsPerRow = ref<number>(4)
 const loading = ref(false)
 const updateTime = ref<string>('')
 const isMobile = ref(isMobileDevice)
+// 检测是否为平板设备
+const isTablet = ref(
+    /iPad|Android.*Silk/i.test(navigator.userAgent) ||
+        (navigator.userAgent.includes('Mac') && 'ontouchend' in document)
+)
+// 检测屏幕方向，true为竖屏，false为横屏
+const isPortrait = ref(window.matchMedia('(orientation: portrait)').matches)
 const mythicShopStore = useMythicShopStore()
 // 使用 store 中的排序状态
 const isSortingEnabled = computed({
@@ -362,6 +369,10 @@ const itemMinWidth = computed(() => {
     if (isMobile.value) {
         return '100%' // 移动端始终为100%
     }
+    // 平板端根据屏幕方向确定列数：竖屏2列，横屏4列
+    if (isTablet.value) {
+        return isPortrait.value ? 'calc(50% - 20px)' : 'calc(25% - 20px)'
+    }
     // PC端根据每行数量计算最小宽度
     return `calc(${100 / itemsPerRow.value}% - 20px)`
 })
@@ -535,6 +546,9 @@ const fetchChromaColor = async (item: Item, groupName: string, itemIndex: number
 }
 
 // 获取PBE英雄信息
+// 屏幕方向变化监听器引用
+let handleOrientationChange: (e: MediaQueryListEvent) => void
+
 const getPBEHeroInfo = async () => {
     getPbeChampionInfo(21).then((res: ApiResponse<PbeChampion>) => {
         console.log(res.data.skins)
@@ -547,6 +561,13 @@ onMounted(() => {
     loadShopData()
     // 获取具有 lol-mythic-shop-page-v2 类的元素作为滚动容器
     scrollContainer.value = document.querySelector('.lol-mythic-shop-page-v2') || null
+
+    // 监听屏幕方向变化
+    const mediaQuery = window.matchMedia('(orientation: portrait)')
+    handleOrientationChange = (e: MediaQueryListEvent) => {
+        isPortrait.value = e.matches
+    }
+    mediaQuery.addEventListener('change', handleOrientationChange)
 
     // 设置每分钟更新时间显示的定时器
     timeUpdateTimer.value = window.setInterval(() => {
@@ -566,6 +587,12 @@ onUnmounted(() => {
     if (timeUpdateTimer.value) {
         window.clearInterval(timeUpdateTimer.value)
         timeUpdateTimer.value = null
+    }
+
+    // 移除屏幕方向变化监听器
+    const mediaQuery = window.matchMedia('(orientation: portrait)')
+    if (handleOrientationChange) {
+        mediaQuery.removeEventListener('change', handleOrientationChange)
     }
 })
 
@@ -605,7 +632,7 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                 <div class="content-wrapper">
                     <!-- 排序控制区域 -->
                     <a-card class="sort-control-card">
-                        <a-space warp>
+                        <a-flex gap="small">
                             <span>商品排序</span>
                             <a-switch
                                 v-model:checked="isSortingEnabled"
@@ -633,12 +660,12 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                                 </template>
                                 <question-circle-outlined class="sort-help-icon" />
                             </a-popover>
-                        </a-space>
+                        </a-flex>
                     </a-card>
 
                     <!-- 筛选控制区域 -->
                     <a-card class="filter-control-card">
-                        <a-space align="start">
+                        <a-flex gap="small">
                             <span class="filter-title">商品筛选</span>
                             <a-button
                                 :icon="h(RedoOutlined)"
@@ -662,7 +689,7 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                                     }}
                                 </a-checkbox>
                             </a-checkbox-group>
-                        </a-space>
+                        </a-flex>
                     </a-card>
 
                     <a-card
@@ -721,7 +748,10 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                                                     'chromas-image': item.isChromas === '1',
                                                     'ward-skin-image':
                                                         item.categoryType === 'WARD_SKIN',
-                                                    'emote-image': item.isChromas === 'EMOTE'
+                                                    'summoner-icon-image':
+                                                        item.categoryType === 'SUMMONER_ICON' &&
+                                                        isMobile,
+                                                    'emote-image': item.categoryType === 'EMOTE'
                                                 }"
                                             >
                                                 <img
@@ -1148,12 +1178,10 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
 
     .sort-enabled-text {
         color: var(--primaryColor);
-        font-size: 12px;
     }
 
     .sort-disabled-text {
         color: #ccc;
-        font-size: 12px;
     }
 
     .sort-rule-content {
