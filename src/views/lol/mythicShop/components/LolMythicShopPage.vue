@@ -720,7 +720,8 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                                                 :class="{
                                                     'chromas-image': item.isChromas === '1',
                                                     'ward-skin-image':
-                                                        item.categoryType === 'WARD_SKIN'
+                                                        item.categoryType === 'WARD_SKIN',
+                                                    'emote-image': item.isChromas === 'EMOTE'
                                                 }"
                                             >
                                                 <img
@@ -1099,6 +1100,8 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                             }
 
                             &.chromas-image,
+                            &.summoner-icon-image,
+                            &.emote-image,
                             &.ward-skin-image {
                                 background-color: rgba(0, 0, 0, 0.8);
 
