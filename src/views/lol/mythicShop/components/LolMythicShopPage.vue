@@ -166,20 +166,8 @@ const moreActions = [
         },
         condition: () => true // 默认总是显示
     },
-    // {
-    //     key: 'youtube',
-    //     label: (itemName: string) => `Youtube搜索"${itemName}"的皮肤演示`,
-    //     icon: 'icon-youtube',
-    //     action: (item: Item, groupName?: string) => {
-    //         const searchUrl = `https://www.youtube.com/results?search_query=${encodeURIComponent(
-    //             item.shopItemName
-    //         )}`
-    //         window.open(searchUrl, '_blank')
-    //     }
-    //     // 只有在特定条件下才显示此选项
-    // },
     {
-        key: 'Khada',
+        key: 'Khada_CN',
         label: (itemName: string) => `在【布锅锅 x 卡达】查看"${itemName}"的3D模型`,
         icon: 'icon-Khada',
         action: (item: Item) => {
@@ -188,6 +176,24 @@ const moreActions = [
                 searchUrl = `https://3d.buguoguo.cn/model-viewer?id=${item.cuSkinInfo.source}&chroma=${item.itemId}`
             } else {
                 searchUrl = `https://3d.buguoguo.cn/model-viewer?id=${item.itemId}`
+            }
+            window.open(searchUrl, '_blank')
+        },
+        condition: (item: Item) => {
+            return item.categoryType === 'CHAMPION_SKIN'
+        }
+    },
+    {
+        key: 'Khada',
+        label: (itemName: string) => `在卡达查看"${itemName}"的3D模型`,
+        icon: 'icon-Khada',
+        action: (item: Item) => {
+            // https://modelviewer.lol/model-viewer?id=84092&lang=zh-CN&chroma=84098
+            let searchUrl
+            if (item.isChromas === '1') {
+                searchUrl = `https://modelviewer.lol/model-viewer?id=${item.cuSkinInfo.source}&chroma=${item.itemId}`
+            } else {
+                searchUrl = `https://modelviewer.lol/model-viewer?id=${item.itemId}`
             }
             window.open(searchUrl, '_blank')
         },
