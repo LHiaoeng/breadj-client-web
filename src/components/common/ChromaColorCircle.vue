@@ -30,6 +30,9 @@
                         <a-button shape="circle" size="small" :style="{ backgroundColor: color }">
                         </a-button>
                         <span class="color-value">{{ color }}</span>
+                        <span class="chinese-color-name"
+                            >({{ getChineseColorName(getHueFromHex(color)) }})</span
+                        >
                     </a-flex>
                 </a-flex>
             </template>
@@ -41,6 +44,7 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { LoadingOutlined } from '@ant-design/icons-vue'
+import { getHueFromHex, getChineseColorName } from '@/utils/colorUtil'
 
 const props = defineProps<{
     colors?: string[] | null
@@ -145,6 +149,11 @@ const circleStyle = computed(() => {
         height: 100%;
         border-radius: 50%;
         cursor: pointer;
+    }
+
+    .chinese-color-name {
+        font-size: 12px;
+        color: #666;
     }
 }
 </style>

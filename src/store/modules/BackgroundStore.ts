@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { getImgColorPalette } from '@/utils/colorThiefUtil'
+import { getImgColorPalette } from '@/utils/colorUtil'
 import { computed } from 'vue'
 import {
     backgroundSourceSelectedList,
