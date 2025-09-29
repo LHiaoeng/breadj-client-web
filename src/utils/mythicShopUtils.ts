@@ -47,6 +47,7 @@ export interface Item {
     itemId: string
     shopItemName: string
     isChromas: string
+    isTencentChromas: boolean // 是否臻彩
     assetsUrl: string
     bakAssetsUrl: string
     categoryType: string

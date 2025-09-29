@@ -1,13 +1,14 @@
 <script setup lang="ts">
 import { computed, h, nextTick, onMounted, onUnmounted, ref } from 'vue'
-import { getMythicShopV2 } from '@/api/lol/mythicShop'
+import { getMythicShopV2, getTencentChromasInfo } from '@/api/lol/mythicShop'
 import type { AnchorProps } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import {
     EyeOutlined,
     MoreOutlined,
     QuestionCircleOutlined,
-    RedoOutlined
+    RedoOutlined,
+    ExclamationCircleOutlined
 } from '@ant-design/icons-vue'
 import {
     CATEGORY_TYPE_SORT_ORDER,
@@ -34,6 +35,7 @@ import dayjs from 'dayjs'
 import { getPbeChampionInfo } from '@/api/lol/baseInfo'
 import { ApiResponse } from '@/utils/request'
 import { PbeChampion } from '@/types/lol/pbe_champion.d'
+import { ChromasVO } from '@/types/lol/chromas_vo'
 
 // 每行商品数量配置 - 可手动修改这个值来改变每行显示的商品数量
 const itemsPerRow = ref<number>(4)
@@ -68,6 +70,10 @@ const productImages = ref<Record<string, HTMLImageElement>>({})
 
 // 使用统一的数据处理hook
 const { shopData, groupedProducts, processShopData } = useMythicShopData()
+
+// 新增：腾讯炫彩皮肤信息存储
+const tencentChromasInfo = ref<Record<string, ChromasVO>>({})
+const tencentChromasLoading = ref<Record<string, boolean>>({})
 
 // 新增：从接口数据中提取的所有categoryType类型
 const availableCategoryTypes = computed<string[]>(() => {
@@ -511,6 +517,32 @@ const handleCategoryTypeFilterChange = (checkedValues: string[]) => {
 const chromaColors = ref<Record<string, string[] | null>>({})
 const chromaLoading = ref<Record<string, boolean>>({})
 
+// 新增：获取腾讯炫彩皮肤信息
+const fetchTencentChromasInfo = async (item: Item) => {
+    // 只处理炫彩皮肤
+    if (item.isChromas !== '1') return
+
+    const key = item.itemId
+    // 如果已经获取过信息或正在加载中，则跳过
+    if (tencentChromasInfo.value[key] || tencentChromasLoading.value[key]) {
+        return
+    }
+
+    // 设置加载状态
+    tencentChromasLoading.value[key] = true
+
+    try {
+        const response = await getTencentChromasInfo(item.instanceId, item.shopItemName)
+        if (response.code === 200 && response.data) {
+            tencentChromasInfo.value[key] = response.data
+        }
+    } catch (error) {
+        console.error('获取腾讯炫彩皮肤信息失败:', error)
+    } finally {
+        tencentChromasLoading.value[key] = false
+    }
+}
+
 // 新增：获取炫彩颜色的方法
 const fetchChromaColor = async (item: Item, groupName: string, itemIndex: number) => {
     const chromaId = item.itemId
@@ -562,6 +594,18 @@ const getPBEHeroInfo = async () => {
 }
 getPBEHeroInfo()
 
+// 新增：检查是否有同系列的臻彩皮肤
+const hasSameSeriesChromas = (item: Item) => {
+    if (item.isChromas !== '1') return false
+
+    const chromasInfo = tencentChromasInfo.value[item.itemId]
+    return (
+        chromasInfo &&
+        chromasInfo.sameSeriesTencentChromasList &&
+        chromasInfo.sameSeriesTencentChromasList.length > 0
+    )
+}
+
 // 组件挂载时加载数据
 onMounted(() => {
     loadShopData()
@@ -605,6 +649,9 @@ onUnmounted(() => {
 // 新增：在图片加载完成后获取炫彩颜色
 const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
     if (item.isChromas === '1') {
+        // 获取腾讯炫彩皮肤信息
+        fetchTencentChromasInfo(item)
+        // 获取炫彩颜色
         fetchChromaColor(item, groupName, itemIndex)
     }
 }
@@ -891,6 +938,43 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                                                 >
                                                     <a-typography-title :level="5">
                                                         {{ item.shopItemName }}
+                                                        <a-popover
+                                                            v-if="hasSameSeriesChromas(item)"
+                                                            placement="top"
+                                                            trigger="hover"
+                                                            title="同系列臻彩皮肤"
+                                                        >
+                                                            <template #content>
+                                                                <div class="same-series-popover">
+                                                                    <div
+                                                                        v-for="chroma in tencentChromasInfo[
+                                                                            item.itemId
+                                                                        ]
+                                                                            ?.sameSeriesTencentChromasList"
+                                                                        :key="chroma.instanceId"
+                                                                        class="chroma-item"
+                                                                    >
+                                                                        <a-space
+                                                                            @click="
+                                                                                () =>
+                                                                                    setImgVisible(
+                                                                                        true,
+                                                                                        `https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-${chroma.instanceId}.jpg`
+                                                                                    )
+                                                                            "
+                                                                        >
+                                                                            <span>
+                                                                                {{ chroma.name }}
+                                                                            </span>
+                                                                            <eye-outlined />
+                                                                        </a-space>
+                                                                    </div>
+                                                                </div>
+                                                            </template>
+                                                            <exclamation-circle-outlined
+                                                                class="same-series-icon"
+                                                            />
+                                                        </a-popover>
                                                     </a-typography-title>
                                                 </a-typography>
                                                 <div class="product-meta">
@@ -923,6 +1007,28 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                                                             class="product-tag"
                                                         >
                                                             {{ tag.text }}
+                                                        </a-tag>
+                                                        <!-- 炫彩皮肤标签 -->
+                                                        <a-tag
+                                                            v-if="item.isChromas === '1'"
+                                                            :color="
+                                                                tencentChromasInfo[item.itemId]
+                                                                    ? tencentChromasInfo[
+                                                                          item.itemId
+                                                                      ].tencentChromas
+                                                                        ? 'purple'
+                                                                        : 'cyan'
+                                                                    : 'default'
+                                                            "
+                                                            class="product-tag"
+                                                        >
+                                                            {{
+                                                                tencentChromasInfo[item.itemId] &&
+                                                                tencentChromasInfo[item.itemId]
+                                                                    .tencentChromas
+                                                                    ? '臻彩'
+                                                                    : '非臻彩'
+                                                            }}
                                                         </a-tag>
                                                     </div>
                                                 </div>
@@ -1220,6 +1326,31 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
 
     .preview-image {
         display: none;
+    }
+
+    .same-series-icon {
+        color: #ff4d4f;
+        margin-left: 4px;
+        cursor: pointer;
+    }
+
+    .same-series-popover {
+        .popover-title {
+            font-weight: bold;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+
+        .chroma-item {
+            padding: 4px 0;
+            text-align: center;
+
+            .chroma-preview-image {
+                width: 300px;
+                height: 169px;
+                object-fit: cover;
+            }
+        }
     }
 }
 

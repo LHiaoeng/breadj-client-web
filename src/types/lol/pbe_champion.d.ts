@@ -33,6 +33,10 @@ interface SkinLine {
     id: number
 }
 
+interface Description {}
+
+interface Rarity {}
+
 // PBE炫彩信息
 interface Chroma {
     id: number

@@ -57,6 +57,7 @@ declare module 'vue' {
     BackgroundSetting: typeof import('./src/components/SettingDrawer/BackgroundSetting.vue')['default']
     ChromaColorCircle: typeof import('./src/components/common/ChromaColorCircle.vue')['default']
     Coffee: typeof import('./src/components/common/Coffee.vue')['default']
+    ConcatCaptcha: typeof import('./src/components/Captcha/ConcatCaptcha.vue')['default']
     CopyrightUrl: typeof import('./src/components/common/CopyrightUrl.vue')['default']
     CustomShortcut: typeof import('./src/components/CustomShortcut/CustomShortcut.vue')['default']
     ExportOutUrl: typeof import('./src/components/common/ExportOutUrl.vue')['default']
@@ -64,11 +65,14 @@ declare module 'vue' {
     Index: typeof import('./src/components/weiboHotList/Index.vue')['default']
     LogoSvg: typeof import('./src/components/common/LogoSvg.vue')['default']
     PlaceholderImage: typeof import('./src/components/common/PlaceholderImage.vue')['default']
+    RotateCaptcha: typeof import('./src/components/Captcha/RotateCaptcha.vue')['default']
     RouterLink: typeof import('vue-router')['RouterLink']
     RouterView: typeof import('vue-router')['RouterView']
     SettingDrawer: typeof import('./src/components/SettingDrawer/SettingDrawer.vue')['default']
     ShortcutForm: typeof import('./src/components/CustomShortcut/ShortcutForm.vue')['default']
     ShortcutItem: typeof import('./src/components/CustomShortcut/ShortcutItem.vue')['default']
+    SliderCaptcha: typeof import('./src/components/Captcha/SliderCaptcha.vue')['default']
     SponsorList: typeof import('./src/components/common/SponsorList.vue')['default']
+    WordClickCaptcha: typeof import('./src/components/Captcha/WordClickCaptcha.vue')['default']
   }
 }
