@@ -1,6 +1,10 @@
 <script setup lang="ts">
 import { computed, h, nextTick, onMounted, onUnmounted, ref } from 'vue'
-import { getMythicShopV2, getTencentChromasInfo } from '@/api/lol/mythicShop'
+import {
+    getMythicShopV2,
+    getTencentChromasInfo,
+    queryMythicShopByInstanceId
+} from '@/api/lol/mythicShop'
 import type { AnchorProps } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import {
@@ -8,7 +12,8 @@ import {
     MoreOutlined,
     QuestionCircleOutlined,
     RedoOutlined,
-    ExclamationCircleOutlined
+    ExclamationCircleOutlined,
+    BarChartOutlined
 } from '@ant-design/icons-vue'
 import {
     CATEGORY_TYPE_SORT_ORDER,
@@ -35,7 +40,7 @@ import dayjs from 'dayjs'
 import { getPbeChampionInfo } from '@/api/lol/baseInfo'
 import { ApiResponse } from '@/utils/request'
 import { PbeChampion } from '@/types/lol/pbe_champion.d'
-import { ChromasVO } from '@/types/lol/chromas_vo'
+import { ChromasVO } from '@/types/lol/chromas_vo.d'
 
 // 每行商品数量配置 - 可手动修改这个值来改变每行显示的商品数量
 const itemsPerRow = ref<number>(4)
@@ -449,6 +454,16 @@ const loadShopData = async () => {
             // 初始化筛选器选项
             selectedCategoryTypes.value = [...availableCategoryTypes.value]
 
+            // 初始化统计loading状态
+            if (groupedProducts.value) {
+                Object.values(groupedProducts.value).forEach((items) => {
+                    items.forEach((item) => {
+                        // 为每个商品初始化加载状态为false
+                        itemStatisticsLoading.value[item.instanceId] = false
+                    })
+                })
+            }
+
             // 获取最早的截止时间并设置刷新定时器
             const earliestEndTime = getEarliestEndTime()
             setupRefreshTimer(earliestEndTime)
@@ -606,6 +621,52 @@ const hasSameSeriesChromas = (item: Item) => {
     )
 }
 
+// 新增：商品统计信息相关状态
+const itemStatistics = ref<Record<string, any>>({})
+const itemStatisticsLoading = ref<Record<string, boolean>>({})
+
+// 新增：获取商品统计信息
+const fetchItemStatistics = async (item: Item) => {
+    const key = item.instanceId
+    // 如果已经获取过信息或正在加载中，则跳过
+    if (itemStatistics.value[key] || itemStatisticsLoading.value[key]) {
+        return
+    }
+
+    // 设置加载状态
+    itemStatisticsLoading.value[key] = true
+
+    try {
+        const response = await queryMythicShopByInstanceId(item.instanceId)
+        if (response.code === 200 && response.data) {
+            itemStatistics.value[key] = response.data
+        } else {
+            message.error('获取商品统计信息失败')
+        }
+    } catch (error) {
+        message.error('获取商品统计信息时发生错误')
+        console.error('获取商品统计信息失败:', error)
+    } finally {
+        itemStatisticsLoading.value[key] = false
+    }
+}
+
+const handleHoverStatisticsChange = (visible: boolean, item: Item) => {
+    if (visible) {
+        // 当popover打开时，获取统计数据
+        fetchItemStatistics(item)
+    }
+}
+
+// 新增：获取商品上一次结束购买时间
+const getLastPurchaseTime = (itemId: string) => {
+    const statistics = itemStatistics.value[itemId]
+    if (statistics && statistics.records && statistics.records.length > 1) {
+        return formatDate(statistics.records[1].endTime)
+    }
+    return '暂无数据'
+}
+
 // 组件挂载时加载数据
 onMounted(() => {
     loadShopData()
@@ -667,381 +728,406 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
             <p v-if="updateTime" class="update-time">数据更新时间: {{ updateTime }}</p>
         </div>
 
-        <a-spin :spinning="loading" size="large">
-            <div v-if="shopData" class="shop-content">
-                <!-- 左侧锚点导航 (仅在PC端显示) -->
-                <div class="anchor-wrapper" :class="{ 'mobile-hidden': isMobile }">
-                    <a-card class="category-card">
-                        <a-anchor
-                            :items="anchorItems"
-                            class="category-anchor"
-                            :targetOffset="targetOffset"
-                            :get-container="() => scrollContainer"
+        <a-spin :spinning="loading" size="large" />
+        <div v-if="shopData" class="shop-content">
+            <!-- 左侧锚点导航 (仅在PC端显示) -->
+            <div class="anchor-wrapper" :class="{ 'mobile-hidden': isMobile }">
+                <a-card class="category-card">
+                    <a-anchor
+                        :items="anchorItems"
+                        class="category-anchor"
+                        :targetOffset="targetOffset"
+                        :get-container="() => scrollContainer"
+                    />
+                </a-card>
+            </div>
+
+            <!-- 右侧内容区域 -->
+            <div class="content-wrapper">
+                <!-- 排序控制区域 -->
+                <a-card class="sort-control-card">
+                    <a-flex gap="small">
+                        <span>商品排序</span>
+                        <a-switch
+                            v-model:checked="isSortingEnabled"
+                            checked-children="开"
+                            un-checked-children="关"
                         />
-                    </a-card>
-                </div>
+                        <span v-if="isSortingEnabled" class="sort-enabled-text">已启用排序</span>
+                        <span v-else class="sort-disabled-text">未启用排序</span>
 
-                <!-- 右侧内容区域 -->
-                <div class="content-wrapper">
-                    <!-- 排序控制区域 -->
-                    <a-card class="sort-control-card">
-                        <a-flex gap="small">
-                            <span>商品排序</span>
-                            <a-switch
-                                v-model:checked="isSortingEnabled"
-                                checked-children="开"
-                                un-checked-children="关"
-                            />
-                            <span v-if="isSortingEnabled" class="sort-enabled-text"
-                                >已启用排序</span
+                        <!-- 排序规则说明 -->
+                        <a-popover placement="bottom" trigger="hover">
+                            <template #content>
+                                <div class="sort-rule-content">
+                                    <div class="sort-rule-title">排序规则：</div>
+                                    <div
+                                        v-for="(rule, index) in sortRuleDescription"
+                                        :key="index"
+                                        class="sort-rule-item"
+                                    >
+                                        {{ rule }}
+                                    </div>
+                                </div>
+                            </template>
+                            <question-circle-outlined class="sort-help-icon" />
+                        </a-popover>
+                    </a-flex>
+                </a-card>
+
+                <!-- 筛选控制区域 -->
+                <a-card class="filter-control-card">
+                    <a-flex gap="small">
+                        <span class="filter-title">商品筛选</span>
+                        <a-button
+                            :icon="h(RedoOutlined)"
+                            size="small"
+                            title="重置筛选"
+                            @click="selectedCategoryTypes = [...availableCategoryTypes]"
+                        />
+                        <a-checkbox-group
+                            v-model:value="selectedCategoryTypes"
+                            @change="handleCategoryTypeFilterChange"
+                        >
+                            <a-checkbox
+                                v-for="categoryType in availableCategoryTypes"
+                                :key="categoryType"
+                                :value="categoryType"
                             >
-                            <span v-else class="sort-disabled-text">未启用排序</span>
+                                {{
+                                    categoryType === 'CHROMAS'
+                                        ? '炫彩'
+                                        : getCategoryTypeName(categoryType)
+                                }}
+                            </a-checkbox>
+                        </a-checkbox-group>
+                    </a-flex>
+                </a-card>
 
-                            <!-- 排序规则说明 -->
-                            <a-popover placement="bottom" trigger="hover">
-                                <template #content>
-                                    <div class="sort-rule-content">
-                                        <div class="sort-rule-title">排序规则：</div>
-                                        <div
-                                            v-for="(rule, index) in sortRuleDescription"
-                                            :key="index"
-                                            class="sort-rule-item"
+                <a-card
+                    v-for="(items, groupName) in orderedGroupedProducts"
+                    :id="getCategoryAnchorId(groupName)"
+                    :key="groupName"
+                    :title="getCategoryName(groupName)"
+                    class="product-section-card"
+                >
+                    <template #extra> {{ items.length }} 件商品</template>
+                    <div class="product-section">
+                        <!-- 显示截止时间和下次刷新时间（时间一致时在分组标题下统一显示） -->
+                        <a-space direction="vertical" class="full-width-space">
+                            <a-alert
+                                v-if="groupTimeInfo[groupName] && groupTimeConsistency[groupName]"
+                                type="info"
+                                show-icon
+                                class="section-time-info"
+                            >
+                                <template #message>
+                                    <div class="time-item">
+                                        <span class="time-label">距离下次刷新：</span>
+                                        <span class="time-value"
+                                            >剩余{{
+                                                groupTimeInfo[groupName].timeUntilRefresh +
+                                                (forceTimeUpdate.value ? '' : '')
+                                            }}</span
                                         >
-                                            {{ rule }}
-                                        </div>
+                                    </div>
+                                    <div class="time-item">
+                                        <span class="time-label">截止时间：</span>
+                                        <span class="time-value">{{
+                                            formatDate(groupTimeInfo[groupName].endTime)
+                                        }}</span>
                                     </div>
                                 </template>
-                                <question-circle-outlined class="sort-help-icon" />
-                            </a-popover>
-                        </a-flex>
-                    </a-card>
+                            </a-alert>
 
-                    <!-- 筛选控制区域 -->
-                    <a-card class="filter-control-card">
-                        <a-flex gap="small">
-                            <span class="filter-title">商品筛选</span>
-                            <a-button
-                                :icon="h(RedoOutlined)"
-                                size="small"
-                                title="重置筛选"
-                                @click="selectedCategoryTypes = [...availableCategoryTypes]"
-                            />
-                            <a-checkbox-group
-                                v-model:value="selectedCategoryTypes"
-                                @change="handleCategoryTypeFilterChange"
-                            >
-                                <a-checkbox
-                                    v-for="categoryType in availableCategoryTypes"
-                                    :key="categoryType"
-                                    :value="categoryType"
+                            <div class="product-grid">
+                                <a-card
+                                    v-for="(item, itemIndex) in items"
+                                    :key="itemIndex"
+                                    class="product-card"
+                                    hoverable
+                                    :class="{
+                                        'chromas-card': item.isChromas === '1',
+                                        'ward-skin-card': item.categoryType === 'WARD_SKIN'
+                                    }"
                                 >
-                                    {{
-                                        categoryType === 'CHROMAS'
-                                            ? '炫彩'
-                                            : getCategoryTypeName(categoryType)
-                                    }}
-                                </a-checkbox>
-                            </a-checkbox-group>
-                        </a-flex>
-                    </a-card>
-
-                    <a-card
-                        v-for="(items, groupName) in orderedGroupedProducts"
-                        :id="getCategoryAnchorId(groupName)"
-                        :key="groupName"
-                        :title="getCategoryName(groupName)"
-                        class="product-section-card"
-                    >
-                        <template #extra> {{ items.length }} 件商品</template>
-                        <div class="product-section">
-                            <!-- 显示截止时间和下次刷新时间（时间一致时在分组标题下统一显示） -->
-                            <a-space direction="vertical" class="full-width-space">
-                                <a-alert
-                                    v-if="
-                                        groupTimeInfo[groupName] && groupTimeConsistency[groupName]
-                                    "
-                                    type="info"
-                                    show-icon
-                                    class="section-time-info"
-                                >
-                                    <template #message>
-                                        <div class="time-item">
-                                            <span class="time-label">距离下次刷新：</span>
-                                            <span class="time-value"
-                                                >剩余{{
-                                                    groupTimeInfo[groupName].timeUntilRefresh +
-                                                    (forceTimeUpdate.value ? '' : '')
-                                                }}</span
-                                            >
-                                        </div>
-                                        <div class="time-item">
-                                            <span class="time-label">截止时间：</span>
-                                            <span class="time-value">{{
-                                                formatDate(groupTimeInfo[groupName].endTime)
-                                            }}</span>
-                                        </div>
-                                    </template>
-                                </a-alert>
-
-                                <div class="product-grid">
-                                    <a-card
-                                        v-for="(item, itemIndex) in items"
-                                        :key="itemIndex"
-                                        class="product-card"
-                                        hoverable
-                                        :class="{
-                                            'chromas-card': item.isChromas === '1',
-                                            'ward-skin-card': item.categoryType === 'WARD_SKIN'
-                                        }"
-                                    >
-                                        <template #cover>
-                                            <div
-                                                class="product-image"
-                                                :class="{
-                                                    'chromas-image': item.isChromas === '1',
-                                                    'ward-skin-image':
-                                                        item.categoryType === 'WARD_SKIN',
-                                                    'summoner-icon-image':
-                                                        item.categoryType === 'SUMMONER_ICON' &&
-                                                        isMobile,
-                                                    'emote-image': item.categoryType === 'EMOTE'
-                                                }"
-                                            >
-                                                <img
-                                                    :ref="
-                                                        (el) => {
-                                                            if (el && itemIndex !== undefined) {
-                                                                if (!productImages.value) {
-                                                                    productImages.value = {}
-                                                                }
-                                                                productImages.value[
-                                                                    `${groupName}-${itemIndex}`
-                                                                ] = el
+                                    <template #cover>
+                                        <div
+                                            class="product-image"
+                                            :class="{
+                                                'chromas-image': item.isChromas === '1',
+                                                'ward-skin-image':
+                                                    item.categoryType === 'WARD_SKIN',
+                                                'summoner-icon-image':
+                                                    item.categoryType === 'SUMMONER_ICON' &&
+                                                    isMobile,
+                                                'emote-image': item.categoryType === 'EMOTE'
+                                            }"
+                                        >
+                                            <img
+                                                :ref="
+                                                    (el) => {
+                                                        if (el && itemIndex !== undefined) {
+                                                            if (!productImages.value) {
+                                                                productImages.value = {}
                                                             }
-                                                        }
-                                                    "
-                                                    @click="
-                                                        (event) =>
-                                                            setImgVisible(true, event.target.src)
-                                                    "
-                                                    @load="onImageLoad(item, groupName, itemIndex)"
-                                                    :src="item.assetsUrl || item.bakAssetsUrl"
-                                                    :alt="item.shopItemName"
-                                                    loading="lazy"
-                                                    @error="
-                                                        (e) => {
-                                                            const target = e.target
-                                                            if (
-                                                                item.bakAssetsUrl &&
-                                                                target.src !== item.bakAssetsUrl
-                                                            ) {
-                                                                target.src = item.bakAssetsUrl
-                                                            }
-                                                        }
-                                                    "
-                                                />
-                                                <!-- 显示截止时间和下次刷新时间（时间不一致时在商品右上角显示） -->
-                                                <div
-                                                    class="product-time-info"
-                                                    v-if="!groupTimeConsistency[groupName]"
-                                                >
-                                                    <span class="time-value"
-                                                        >剩余{{
-                                                            getTimeUntilRefresh(item.endTime) +
-                                                            (forceTimeUpdate.value ? '' : '')
-                                                        }}</span
-                                                    >
-                                                </div>
-
-                                                <!-- 炫彩颜色圆圈 -->
-                                                <ChromaColorCircle
-                                                    v-if="item.isChromas === '1'"
-                                                    :colors="
-                                                        chromaColors[`${groupName}-${itemIndex}`]
-                                                    "
-                                                    :loading="
-                                                        chromaLoading[`${groupName}-${itemIndex}`]
-                                                    "
-                                                />
-                                            </div>
-                                        </template>
-
-                                        <template #actions>
-                                            <eye-outlined
-                                                key="preview"
-                                                title="预览"
-                                                @click="
-                                                    () => {
-                                                        const imgElement =
                                                             productImages.value[
                                                                 `${groupName}-${itemIndex}`
-                                                            ]
-                                                        if (imgElement) {
-                                                            setImgVisible(true, imgElement.src)
-                                                        } else {
-                                                            setImgVisible(
-                                                                true,
-                                                                item.assetsUrl || item.bakAssetsUrl
-                                                            )
+                                                            ] = el
+                                                        }
+                                                    }
+                                                "
+                                                @click="
+                                                    (event) => setImgVisible(true, event.target.src)
+                                                "
+                                                @load="onImageLoad(item, groupName, itemIndex)"
+                                                :src="item.assetsUrl || item.bakAssetsUrl"
+                                                :alt="item.shopItemName"
+                                                loading="lazy"
+                                                @error="
+                                                    (e) => {
+                                                        const target = e.target
+                                                        if (
+                                                            item.bakAssetsUrl &&
+                                                            target.src !== item.bakAssetsUrl
+                                                        ) {
+                                                            target.src = item.bakAssetsUrl
                                                         }
                                                     }
                                                 "
                                             />
-                                            <a-dropdown :trigger="['hover']">
-                                                <MoreOutlined />
-                                                <template #overlay>
-                                                    <a-menu>
-                                                        <a-menu-item
-                                                            v-for="action in getFilteredActions(
-                                                                item,
-                                                                groupName
-                                                            )"
-                                                            :key="action.key"
-                                                            @click="
-                                                                () =>
-                                                                    handleMoreAction(
-                                                                        action.key,
-                                                                        item,
-                                                                        groupName
-                                                                    )
-                                                            "
-                                                        >
-                                                            <icon-font
-                                                                style="margin-right: 8px"
-                                                                :type="action.icon"
-                                                                v-if="action.icon"
-                                                            />
-                                                            <span :style="{ fontWeight: 'bold' }">
-                                                                {{
-                                                                    typeof action.label ===
-                                                                    'function'
-                                                                        ? action.label(
-                                                                              item.shopItemName
-                                                                          )
-                                                                        : action.label
-                                                                }}
-                                                            </span>
-                                                        </a-menu-item>
-                                                    </a-menu>
-                                                </template>
-                                            </a-dropdown>
-                                        </template>
-
-                                        <a-card-meta>
-                                            <template #description>
-                                                <a-typography
-                                                    class="product-name"
-                                                    :title="item.shopItemName"
-                                                    :ellipsis="{
-                                                        rows: 2
-                                                    }"
+                                            <!-- 显示截止时间和下次刷新时间（时间不一致时在商品右上角显示） -->
+                                            <div
+                                                class="product-time-info"
+                                                v-if="!groupTimeConsistency[groupName]"
+                                            >
+                                                <span class="time-value"
+                                                    >剩余{{
+                                                        getTimeUntilRefresh(item.endTime) +
+                                                        (forceTimeUpdate.value ? '' : '')
+                                                    }}</span
                                                 >
-                                                    <a-typography-title :level="5">
-                                                        {{ item.shopItemName }}
-                                                        <a-popover
-                                                            v-if="hasSameSeriesChromas(item)"
-                                                            placement="top"
-                                                            trigger="hover"
-                                                            title="同系列臻彩皮肤"
-                                                        >
-                                                            <template #content>
-                                                                <div class="same-series-popover">
-                                                                    <div
-                                                                        v-for="chroma in tencentChromasInfo[
-                                                                            item.itemId
-                                                                        ]
-                                                                            ?.sameSeriesTencentChromasList"
-                                                                        :key="chroma.instanceId"
-                                                                        class="chroma-item"
-                                                                    >
-                                                                        <a-space
-                                                                            @click="
-                                                                                () =>
-                                                                                    setImgVisible(
-                                                                                        true,
-                                                                                        `https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-${chroma.instanceId}.jpg`
-                                                                                    )
-                                                                            "
-                                                                        >
-                                                                            <span>
-                                                                                {{ chroma.name }}
-                                                                            </span>
-                                                                            <eye-outlined />
-                                                                        </a-space>
-                                                                    </div>
-                                                                </div>
-                                                            </template>
-                                                            <exclamation-circle-outlined
-                                                                class="same-series-icon"
-                                                            />
-                                                        </a-popover>
-                                                    </a-typography-title>
-                                                </a-typography>
-                                                <div class="product-meta">
-                                                    <!-- 价格行 -->
-                                                    <div
-                                                        class="price-row"
-                                                        :title="
-                                                            item.finalDelta + item.currency.name
+                                            </div>
+
+                                            <!-- 炫彩颜色圆圈 -->
+                                            <ChromaColorCircle
+                                                v-if="item.isChromas === '1'"
+                                                :colors="chromaColors[`${groupName}-${itemIndex}`]"
+                                                :loading="
+                                                    chromaLoading[`${groupName}-${itemIndex}`]
+                                                "
+                                            />
+                                        </div>
+                                    </template>
+
+                                    <template #actions>
+                                        <eye-outlined
+                                            key="preview"
+                                            title="预览"
+                                            @click="
+                                                () => {
+                                                    const imgElement =
+                                                        productImages.value[
+                                                            `${groupName}-${itemIndex}`
+                                                        ]
+                                                    if (imgElement) {
+                                                        setImgVisible(true, imgElement.src)
+                                                    } else {
+                                                        setImgVisible(
+                                                            true,
+                                                            item.assetsUrl || item.bakAssetsUrl
+                                                        )
+                                                    }
+                                                }
+                                            "
+                                        />
+                                        <a-popover
+                                            placement="top"
+                                            :title="`${item.shopItemName} 统计数据`"
+                                            @openChange="
+                                                (visible) =>
+                                                    handleHoverStatisticsChange(visible, item)
+                                            "
+                                        >
+                                            <template #content>
+                                                <a-spin
+                                                    :spinning="
+                                                        itemStatisticsLoading[item.instanceId]
+                                                    "
+                                                >
+                                                    <div class="item-statistics-popover">
+                                                        <a-statistic
+                                                            title="轮换次数"
+                                                            :value="
+                                                                itemStatistics[item.instanceId]
+                                                                    ?.total || 0
+                                                            "
+                                                        />
+                                                        <a-statistic
+                                                            title="上一次结束购买时间"
+                                                            :value="
+                                                                getLastPurchaseTime(item.instanceId)
+                                                            "
+                                                        />
+                                                        <a-alert
+                                                            style="margin-top: 10px"
+                                                            message="统计数据自 2025-09-25 起"
+                                                            banner
+                                                        />
+                                                    </div>
+                                                </a-spin>
+                                            </template>
+                                            <bar-chart-outlined key="statistics" title="统计" />
+                                        </a-popover>
+                                        <a-dropdown :trigger="['hover']">
+                                            <MoreOutlined />
+                                            <template #overlay>
+                                                <a-menu>
+                                                    <a-menu-item
+                                                        v-for="action in getFilteredActions(
+                                                            item,
+                                                            groupName
+                                                        )"
+                                                        :key="action.key"
+                                                        @click="
+                                                            () =>
+                                                                handleMoreAction(
+                                                                    action.key,
+                                                                    item,
+                                                                    groupName
+                                                                )
                                                         "
                                                     >
-                                                        <img
-                                                            :src="item.currency.iconUrl"
-                                                            :alt="item.currency.name"
-                                                            class="currency-icon"
+                                                        <icon-font
+                                                            style="margin-right: 8px"
+                                                            :type="action.icon"
+                                                            v-if="action.icon"
                                                         />
-                                                        <span class="price">
-                                                            {{ item.finalDelta }}
-                                                        </span>
-                                                    </div>
-
-                                                    <!-- 标签行 -->
-                                                    <div class="tags-row">
-                                                        <a-tag
-                                                            v-for="(tag, tagIndex) in getItemTags(
-                                                                item.categoryType,
-                                                                item.isChromas
-                                                            )"
-                                                            :key="tagIndex"
-                                                            :color="tag.color"
-                                                            class="product-tag"
-                                                        >
-                                                            {{ tag.text }}
-                                                        </a-tag>
-                                                        <!-- 炫彩皮肤标签 -->
-                                                        <a-tag
-                                                            v-if="item.isChromas === '1'"
-                                                            :color="
-                                                                tencentChromasInfo[item.itemId]
-                                                                    ? tencentChromasInfo[
-                                                                          item.itemId
-                                                                      ].tencentChromas
-                                                                        ? 'purple'
-                                                                        : 'cyan'
-                                                                    : 'default'
-                                                            "
-                                                            class="product-tag"
-                                                        >
+                                                        <span :style="{ fontWeight: 'bold' }">
                                                             {{
-                                                                tencentChromasInfo[item.itemId] &&
-                                                                tencentChromasInfo[item.itemId]
-                                                                    .tencentChromas
-                                                                    ? '臻彩'
-                                                                    : '非臻彩'
+                                                                typeof action.label === 'function'
+                                                                    ? action.label(
+                                                                          item.shopItemName
+                                                                      )
+                                                                    : action.label
                                                             }}
-                                                        </a-tag>
-                                                    </div>
-                                                </div>
+                                                        </span>
+                                                    </a-menu-item>
+                                                </a-menu>
                                             </template>
-                                        </a-card-meta>
-                                    </a-card>
-                                </div>
-                            </a-space>
-                        </div>
-                    </a-card>
-                </div>
+                                        </a-dropdown>
+                                    </template>
+
+                                    <a-card-meta>
+                                        <template #description>
+                                            <a-typography
+                                                class="product-name"
+                                                :title="item.shopItemName"
+                                                :ellipsis="{
+                                                    rows: 2
+                                                }"
+                                            >
+                                                <a-typography-title :level="5">
+                                                    {{ item.shopItemName }}
+                                                    <a-popover
+                                                        v-if="hasSameSeriesChromas(item)"
+                                                        placement="top"
+                                                        trigger="hover"
+                                                        title="同系列臻彩皮肤"
+                                                    >
+                                                        <template #content>
+                                                            <div class="same-series-popover">
+                                                                <div
+                                                                    v-for="chroma in tencentChromasInfo[
+                                                                        item.itemId
+                                                                    ]?.sameSeriesTencentChromasList"
+                                                                    :key="chroma.instanceId"
+                                                                    class="chroma-item"
+                                                                >
+                                                                    <a-space
+                                                                        @click="
+                                                                            () =>
+                                                                                setImgVisible(
+                                                                                    true,
+                                                                                    `https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-${chroma.instanceId}.jpg`
+                                                                                )
+                                                                        "
+                                                                    >
+                                                                        <span>
+                                                                            {{ chroma.name }}
+                                                                        </span>
+                                                                        <eye-outlined />
+                                                                    </a-space>
+                                                                </div>
+                                                            </div>
+                                                        </template>
+                                                        <exclamation-circle-outlined
+                                                            class="same-series-icon"
+                                                        />
+                                                    </a-popover>
+                                                </a-typography-title>
+                                            </a-typography>
+                                            <div class="product-meta">
+                                                <!-- 价格行 -->
+                                                <div
+                                                    class="price-row"
+                                                    :title="item.finalDelta + item.currency.name"
+                                                >
+                                                    <img
+                                                        :src="item.currency.iconUrl"
+                                                        :alt="item.currency.name"
+                                                        class="currency-icon"
+                                                    />
+                                                    <span class="price">
+                                                        {{ item.finalDelta }}
+                                                    </span>
+                                                </div>
+
+                                                <!-- 标签行 -->
+                                                <div class="tags-row">
+                                                    <a-tag
+                                                        v-for="(tag, tagIndex) in getItemTags(
+                                                            item.categoryType,
+                                                            item.isChromas
+                                                        )"
+                                                        :key="tagIndex"
+                                                        :color="tag.color"
+                                                        class="product-tag"
+                                                    >
+                                                        {{ tag.text }}
+                                                    </a-tag>
+                                                    <!-- 炫彩皮肤标签 -->
+                                                    <a-tag
+                                                        v-if="item.isChromas === '1'"
+                                                        :color="
+                                                            tencentChromasInfo[item.itemId]
+                                                                ? tencentChromasInfo[item.itemId]
+                                                                      .tencentChromas
+                                                                    ? 'purple'
+                                                                    : 'cyan'
+                                                                : 'default'
+                                                        "
+                                                        class="product-tag"
+                                                    >
+                                                        {{
+                                                            tencentChromasInfo[item.itemId] &&
+                                                            tencentChromasInfo[item.itemId]
+                                                                .tencentChromas
+                                                                ? '臻彩'
+                                                                : '非臻彩'
+                                                        }}
+                                                    </a-tag>
+                                                </div>
+                                            </div>
+                                        </template>
+                                    </a-card-meta>
+                                </a-card>
+                            </div>
+                        </a-space>
+                    </div>
+                </a-card>
             </div>
-        </a-spin>
+        </div>
     </div>
     <a-image
         :width="200"
@@ -1062,6 +1148,13 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
     max-width: 1200px;
     margin: 0 auto;
     min-height: 100%;
+
+    :deep(.ant-spin) {
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        min-height: 300px;
+    }
 
     .shop-header {
         text-align: center;
@@ -1354,12 +1447,9 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
     }
 }
 
-// 明暗模式适配
-:deep(.ant-spin) {
-    display: flex;
-    justify-content: center;
-    align-items: center;
-    min-height: 300px;
+.item-statistics-popover {
+    //min-height: 150px;
+    min-width: 227px;
 }
 
 // 暗色主题适配

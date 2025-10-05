@@ -1,6 +1,7 @@
 import request, { ApiResponse } from '@/utils/request'
-import type { MythicShopData } from '@/utils/mythicShopUtils'
+import { Item, MythicShopData } from '@/utils/mythicShopUtils'
 import { ChromasVO } from '@/types/lol/chromas_vo.d'
+import { PageResult } from '@/api/types'
 
 const getMythicShop = async (): Promise<ApiResponse<any[]>> => {
     return request.get('/getMythicShop')
@@ -18,4 +19,11 @@ const getTencentChromasInfo = async (
     return request.get('/lol/getTencentChromasInfo', { chromasInstanceId, chromasName })
 }
 
-export { getMythicShop, getMythicShopV2, getTencentChromasInfo }
+// 根据实例ID分页获取神话商店的数据
+const queryMythicShopByInstanceId = async (
+    instanceId: string
+): Promise<ApiResponse<PageResult<Item>>> => {
+    return request.get('/queryMythicShopByInstanceId', { instanceId })
+}
+
+export { getMythicShop, getMythicShopV2, getTencentChromasInfo, queryMythicShopByInstanceId }
