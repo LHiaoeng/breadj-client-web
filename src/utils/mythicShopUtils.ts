@@ -119,7 +119,13 @@ export const MYTHIC_SHOP_GROUP_ORDER = [
 ]
 
 // categoryType 排序顺序配置常量（预设排序）
-export const CATEGORY_TYPE_SORT_ORDER = ['CHAMPION_SKIN', 'WARD_SKIN', 'SUMMONER_ICON', 'EMOTE']
+export const CATEGORY_TYPE_SORT_ORDER = [
+    'CHAMPION_SKIN',
+    'CHROMAS',
+    'WARD_SKIN',
+    'SUMMONER_ICON',
+    'EMOTE'
+]
 
 // ==================== 工具函数 ====================
 
@@ -133,6 +139,10 @@ export const getCategoryTypeName = (categoryType: string): string => {
         if (item && item.name) {
             return item.name
         }
+    }
+
+    if (categoryType === 'CHROMAS') {
+        return '炫彩'
     }
 
     // 如果字典中没有找到，则返回原始值
@@ -216,23 +226,55 @@ export const sortItems = (
     items: Item[],
     sortOrder: string[] = CATEGORY_TYPE_SORT_ORDER
 ): Item[] => {
-    return [...items].sort((a, b) => {
-        // 1. 按 categoryType 排序（根据配置的顺序）
-        const aIndex = sortOrder.indexOf(a.categoryType)
-        const bIndex = sortOrder.indexOf(b.categoryType)
-        const categoryTypeOrder =
-            (aIndex === -1 ? sortOrder.length : aIndex) -
-            (bIndex === -1 ? sortOrder.length : bIndex)
-        if (categoryTypeOrder !== 0) return categoryTypeOrder
+    // 先按 categoryType 分组
+    const groupedItems: Record<string, Item[]> = {}
 
-        // 2. 按 endTime 从小到大排序
-        const aTime = new Date(a.endTime).getTime()
-        const bTime = new Date(b.endTime).getTime()
-        if (aTime !== bTime) return aTime - bTime
+    items.forEach((item) => {
+        // 如果是炫彩单独一组
+        if (item.isChromas === '1') {
+            if (!groupedItems.CHROMAS) {
+                groupedItems.CHROMAS = []
+            }
+            groupedItems.CHROMAS.push(item)
+            return
+        }
 
-        // 3. 按 finalDelta 从大到小排序
-        return b.finalDelta - a.finalDelta
+        if (!groupedItems[item.categoryType]) {
+            groupedItems[item.categoryType] = []
+        }
+
+        groupedItems[item.categoryType].push(item)
     })
+
+    // 对每组内的商品进行排序：先按 endTime 从小到大，再按 finalDelta 从大到小
+    Object.keys(groupedItems).forEach((categoryType) => {
+        groupedItems[categoryType].sort((a, b) => {
+            // 1. 按 endTime 从小到大排序
+            const aTime = new Date(a.endTime).getTime()
+            const bTime = new Date(b.endTime).getTime()
+            if (aTime !== bTime) return aTime - bTime
+
+            // 2. 按 finalDelta 从大到小排序
+            return b.finalDelta - a.finalDelta
+        })
+    })
+
+    // 按 sortOrder 顺序合并分组
+    const result: Item[] = []
+    sortOrder.forEach((categoryType) => {
+        if (groupedItems[categoryType]) {
+            result.push(...groupedItems[categoryType])
+        }
+    })
+
+    // 添加未在 sortOrder 中定义的 categoryType
+    Object.keys(groupedItems).forEach((categoryType) => {
+        if (!sortOrder.includes(categoryType)) {
+            result.push(...groupedItems[categoryType])
+        }
+    })
+
+    return result
 }
 
 // 格式化神话商店数据用于新闻卡片展示
@@ -329,7 +371,8 @@ export const getItemTagConfig = (categoryType: string, isChromas?: string): Item
             }
             // 普通皮肤只显示皮肤标签
             return [{ text: categoryName || '皮肤', color: '#ff9900' }]
-
+        case 'CHROMAS':
+            return [{ text: '炫彩', color: '#ff6699' }]
         case 'SUMMONER_ICON':
             return [{ text: categoryName || '图标', color: '#52c41a' }]
         case 'WARD_SKIN':

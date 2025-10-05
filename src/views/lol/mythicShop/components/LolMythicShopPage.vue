@@ -552,7 +552,7 @@ const fetchTencentChromasInfo = async (item: Item) => {
             tencentChromasInfo.value[key] = response.data
         }
     } catch (error) {
-        console.error('获取腾讯炫彩皮肤信息失败:', error)
+        console.error('获取臻彩信息失败:', error)
     } finally {
         tencentChromasLoading.value[key] = false
     }
