@@ -528,6 +528,22 @@ const handleCategoryTypeFilterChange = (checkedValues: string[]) => {
     selectedCategoryTypes.value = checkedValues
 }
 
+// 新增：全选/反选功能
+const toggleSelectAll = () => {
+    if (selectedCategoryTypes.value.length === availableCategoryTypes.value.length) {
+        // 如果已经全选，则清空选择
+        selectedCategoryTypes.value = []
+    } else {
+        // 否则全选所有
+        selectedCategoryTypes.value = [...availableCategoryTypes.value]
+    }
+}
+
+// 新增：检查是否全选
+const isAllSelected = computed(() => {
+    return selectedCategoryTypes.value.length === availableCategoryTypes.value.length
+})
+
 // 新增：炫彩颜色相关状态
 const chromaColors = ref<Record<string, string[] | null>>({})
 const chromaLoading = ref<Record<string, boolean>>({})
@@ -797,6 +813,11 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                             title="重置筛选"
                             @click="selectedCategoryTypes = [...availableCategoryTypes]"
                         />
+
+                        <a-button size="small" @click="toggleSelectAll">
+                            {{ isAllSelected ? '取消全选' : '全选' }}
+                        </a-button>
+
                         <a-checkbox-group
                             v-model:value="selectedCategoryTypes"
                             @change="handleCategoryTypeFilterChange"
