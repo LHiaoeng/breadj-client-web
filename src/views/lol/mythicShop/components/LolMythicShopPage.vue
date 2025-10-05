@@ -602,13 +602,6 @@ const fetchChromaColor = async (item: Item, groupName: string, itemIndex: number
 // 屏幕方向变化监听器引用
 let handleOrientationChange: (e: MediaQueryListEvent) => void
 
-const getPBEHeroInfo = async () => {
-    getPbeChampionInfo(21).then((res: ApiResponse<PbeChampion>) => {
-        console.log(res.data.skins)
-    })
-}
-getPBEHeroInfo()
-
 // 新增：检查是否有同系列的臻彩皮肤
 const hasSameSeriesChromas = (item: Item) => {
     if (item.isChromas !== '1') return false
@@ -668,6 +661,28 @@ const getLastPurchaseTime = (itemId: string) => {
 }
 
 // 组件挂载时加载数据
+// 新增：设置精确的时间更新定时器
+const setupTimeUpdateTimer = () => {
+    // 清除现有定时器
+    if (timeUpdateTimer.value) {
+        window.clearTimeout(timeUpdateTimer.value)
+        timeUpdateTimer.value = null
+    }
+
+    // 计算到下一分钟开始的精确延迟时间
+    const now = new Date()
+    const delay = (60 - now.getSeconds()) * 1000 - now.getMilliseconds()
+
+    // 第一次触发在下一分钟开始时
+    timeUpdateTimer.value = window.setTimeout(() => {
+        forceTimeUpdate.value = !forceTimeUpdate.value
+        // 之后每分钟触发一次
+        timeUpdateTimer.value = window.setInterval(() => {
+            forceTimeUpdate.value = !forceTimeUpdate.value
+        }, 60000)
+    }, delay)
+}
+
 onMounted(() => {
     loadShopData()
     // 获取具有 lol-mythic-shop-page-v2 类的元素作为滚动容器
@@ -680,11 +695,8 @@ onMounted(() => {
     }
     mediaQuery.addEventListener('change', handleOrientationChange)
 
-    // 设置每分钟更新时间显示的定时器
-    timeUpdateTimer.value = window.setInterval(() => {
-        // 触发重新渲染时间显示
-        forceTimeUpdate.value = !forceTimeUpdate.value
-    }, 60000) // 每分钟更新一次
+    // 设置基于实际时间的定时器（当实际时间过去一分钟就触发）
+    setupTimeUpdateTimer()
 })
 
 // 组件卸载时清除定时器
@@ -943,7 +955,7 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                                         />
                                         <a-popover
                                             placement="top"
-                                            :title="`${item.shopItemName} 统计数据`"
+                                            :title="`“${item.shopItemName}”统计数据`"
                                             @openChange="
                                                 (visible) =>
                                                     handleHoverStatisticsChange(visible, item)
@@ -1036,30 +1048,23 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                                                         title="同系列臻彩皮肤"
                                                     >
                                                         <template #content>
-                                                            <div class="same-series-popover">
-                                                                <div
+                                                            <a-space direction="vertical">
+                                                                <a-typography-link
                                                                     v-for="chroma in tencentChromasInfo[
                                                                         item.itemId
                                                                     ]?.sameSeriesTencentChromasList"
                                                                     :key="chroma.instanceId"
-                                                                    class="chroma-item"
-                                                                >
-                                                                    <a-space
-                                                                        @click="
-                                                                            () =>
-                                                                                setImgVisible(
-                                                                                    true,
-                                                                                    `https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-${chroma.instanceId}.jpg`
-                                                                                )
-                                                                        "
-                                                                    >
-                                                                        <span>
-                                                                            {{ chroma.name }}
-                                                                        </span>
-                                                                        <eye-outlined />
-                                                                    </a-space>
-                                                                </div>
-                                                            </div>
+                                                                    @click="
+                                                                        () =>
+                                                                            setImgVisible(
+                                                                                true,
+                                                                                `https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-${chroma.instanceId}.jpg`
+                                                                            )
+                                                                    "
+                                                                    >{{ chroma.name }}
+                                                                    <eye-outlined
+                                                                /></a-typography-link>
+                                                            </a-space>
                                                         </template>
                                                         <exclamation-circle-outlined
                                                             class="same-series-icon"
@@ -1375,13 +1380,6 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
         cursor: pointer;
     }
 
-    .sort-control-container {
-        display: flex;
-        align-items: center;
-        gap: 12px;
-        flex-wrap: wrap;
-    }
-
     .sort-enabled-text {
         color: var(--primaryColor);
     }
@@ -1413,37 +1411,10 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
         width: 100%;
     }
 
-    .bilibili-link {
-        cursor: pointer;
-    }
-
-    .preview-image {
-        display: none;
-    }
-
     .same-series-icon {
         color: #ff4d4f;
         margin-left: 4px;
         cursor: pointer;
-    }
-
-    .same-series-popover {
-        .popover-title {
-            font-weight: bold;
-            margin-bottom: 8px;
-            text-align: center;
-        }
-
-        .chroma-item {
-            padding: 4px 0;
-            text-align: center;
-
-            .chroma-preview-image {
-                width: 300px;
-                height: 169px;
-                object-fit: cover;
-            }
-        }
     }
 }
 

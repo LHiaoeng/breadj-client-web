@@ -55,6 +55,7 @@ declare module 'vue' {
     ATooltip: typeof import('ant-design-vue/es')['Tooltip']
     ATour: typeof import('ant-design-vue/es')['Tour']
     ATypography: typeof import('ant-design-vue/es')['Typography']
+    ATypographyLink: typeof import('ant-design-vue/es')['TypographyLink']
     ATypographyParagraph: typeof import('ant-design-vue/es')['TypographyParagraph']
     ATypographyTitle: typeof import('ant-design-vue/es')['TypographyTitle']
     BackgroundSetting: typeof import('./src/components/SettingDrawer/BackgroundSetting.vue')['default']
