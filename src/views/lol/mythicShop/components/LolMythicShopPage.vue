@@ -398,10 +398,10 @@ const scrollToAnchor = (hash: string) => {
 const handleAnchorFromUrl = () => {
     const { hash } = window.location
     if (hash) {
-        // 等待DOM更新后再滚动到锚点
-        nextTick(() => {
+        // 延长0.5秒再处理
+        setTimeout(() => {
             scrollToAnchor(hash)
-        })
+        }, 500)
     }
 }
 
