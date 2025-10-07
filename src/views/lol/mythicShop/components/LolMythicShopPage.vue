@@ -8,12 +8,12 @@ import {
 import type { AnchorProps } from 'ant-design-vue'
 import { message } from 'ant-design-vue'
 import {
+    BarChartOutlined,
+    ExclamationCircleOutlined,
     EyeOutlined,
     MoreOutlined,
     QuestionCircleOutlined,
-    RedoOutlined,
-    ExclamationCircleOutlined,
-    BarChartOutlined
+    RedoOutlined
 } from '@ant-design/icons-vue'
 import {
     CATEGORY_TYPE_SORT_ORDER,
@@ -37,10 +37,11 @@ import LogoSvg from '@/components/common/LogoSvg.vue'
 import ChromaColorCircle from '@/components/common/ChromaColorCircle.vue'
 import useMythicShopStore from '@/store/modules/MythicShopStore'
 import dayjs from 'dayjs'
-import { getPbeChampionInfo } from '@/api/lol/baseInfo'
+import { getPbeChampionInfo, getWallpaperByInstanceId } from '@/api/lol/baseInfo'
 import { ApiResponse } from '@/utils/request'
 import { PbeChampion } from '@/types/lol/pbe_champion.d'
 import { ChromasVO } from '@/types/lol/chromas_vo.d'
+import type { Wallpaper } from '@/store/modules/BackgroundStore'
 
 // 每行商品数量配置 - 可手动修改这个值来改变每行显示的商品数量
 const itemsPerRow = ref<number>(4)
@@ -79,6 +80,10 @@ const { shopData, groupedProducts, processShopData } = useMythicShopData()
 // 新增：腾讯炫彩皮肤信息存储
 const tencentChromasInfo = ref<Record<string, ChromasVO>>({})
 const tencentChromasLoading = ref<Record<string, boolean>>({})
+
+// 新增：壁纸信息存储
+const wallpaperInfo = ref<Record<string, Wallpaper[] | null>>({})
+const wallpaperLoading = ref<Record<string, boolean>>({})
 
 // 新增：从接口数据中提取的所有categoryType类型
 const availableCategoryTypes = computed<string[]>(() => {
@@ -128,8 +133,18 @@ const scrollContainer = ref<HTMLElement | null>(null)
 
 const imgVisible = ref<boolean>(false)
 const previewImgUrl = ref<string>('')
-const setImgVisible = (value: boolean, url?: string): void => {
+const setImgVisible = (value: boolean, url?: string, item?: Item): void => {
     imgVisible.value = value
+
+    if (item && item.wallpaperList && item.wallpaperList.length > 0) {
+        const wallpaperUrl = item.wallpaperList.filter((wallpaper) => wallpaper.type === 1)[0].url
+
+        if (wallpaperUrl) {
+            previewImgUrl.value = wallpaperUrl
+            return
+        }
+    }
+
     if (url !== undefined) {
         previewImgUrl.value = url
     }
@@ -211,6 +226,15 @@ const moreActions = [
         condition: (item: Item) => {
             return item.categoryType === 'CHAMPION_SKIN'
         }
+    },
+    {
+        key: 'test',
+        label: (itemName: string) => `test`,
+        icon: 'icon-bzhan',
+        action: (item: Item) => {
+            console.log(item)
+        },
+        condition: () => true // 默认总是显示
     }
 ]
 
@@ -735,6 +759,46 @@ onUnmounted(() => {
     }
 })
 
+// 新增：获取壁纸信息的方法
+const fetchWallpaperInfo = async (item: Item, groupName: string) => {
+    // 只处理皮肤且不是炫彩的情况
+    if (item.categoryType !== 'CHAMPION_SKIN' || item.isChromas === '1') return
+
+    const key = item.instanceId
+    // 如果已经获取过信息或正在加载中，则跳过
+    if (wallpaperInfo.value[key] !== undefined || wallpaperLoading.value[key]) {
+        return
+    }
+
+    // 设置加载状态
+    wallpaperLoading.value[key] = true
+
+    try {
+        const response: ApiResponse<Wallpaper[]> = await getWallpaperByInstanceId(key)
+        if (response.code === 200 && response.data) {
+            wallpaperInfo.value[key] = response.data
+
+            // 创建新的对象数组而不是直接修改参数属性
+            groupedProducts.value[groupName] = groupedProducts.value[groupName].map((itm) => {
+                if (itm.instanceId === key) {
+                    return {
+                        ...itm,
+                        wallpaperList: response.data
+                    }
+                }
+                return itm
+            })
+        } else {
+            wallpaperInfo.value[key] = null
+        }
+    } catch (error) {
+        console.error('获取壁纸信息失败:', error)
+        wallpaperInfo.value[key] = null
+    } finally {
+        wallpaperLoading.value[key] = false
+    }
+}
+
 // 新增：在图片加载完成后获取炫彩颜色
 const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
     if (item.isChromas === '1') {
@@ -742,7 +806,38 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
         fetchTencentChromasInfo(item)
         // 获取炫彩颜色
         fetchChromaColor(item, groupName, itemIndex)
+    } else if (item.categoryType === 'CHAMPION_SKIN') {
+        // 获取壁纸信息（仅对皮肤且非炫彩）
+        fetchWallpaperInfo(item, groupName)
     }
+}
+
+// 新增：检查是否有动态视频壁纸
+const hasVideoWallpaper = (item: Item): boolean => {
+    return !!(
+        item.wallpaperList &&
+        Array.isArray(item.wallpaperList) &&
+        item.wallpaperList.some((wallpaper) => wallpaper.type === 2)
+    )
+}
+
+// 新增：获取动态视频壁纸URL
+const getVideoWallpaperUrl = (item: Item): string | undefined => {
+    if (!item.wallpaperList || !Array.isArray(item.wallpaperList)) {
+        return undefined
+    }
+
+    const videoWallpaper = item.wallpaperList.find((wallpaper) => wallpaper.type === 2)
+    return videoWallpaper ? videoWallpaper.url : undefined
+}
+
+const getVideoImgUrl = (item: Item): string | undefined => {
+    if (!item.wallpaperList || !Array.isArray(item.wallpaperList)) {
+        return undefined
+    }
+
+    const videoWallpaper = item.wallpaperList.find((wallpaper) => wallpaper.type === 1)
+    return videoWallpaper ? videoWallpaper.url : undefined
 }
 </script>
 
@@ -897,38 +992,76 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                                                 'emote-image': item.categoryType === 'EMOTE'
                                             }"
                                         >
-                                            <img
-                                                :ref="
-                                                    (el) => {
-                                                        if (el && itemIndex !== undefined) {
-                                                            if (!productImages.value) {
-                                                                productImages.value = {}
+                                            <!-- 如果有动态视频壁纸，则显示视频 -->
+                                            <template v-if="hasVideoWallpaper(item)">
+                                                <video
+                                                    :ref="
+                                                        (el) => {
+                                                            if (el && itemIndex !== undefined) {
+                                                                if (!productImages.value) {
+                                                                    productImages.value = {}
+                                                                }
+                                                                productImages.value[
+                                                                    `${groupName}-${itemIndex}`
+                                                                ] = el
                                                             }
-                                                            productImages.value[
-                                                                `${groupName}-${itemIndex}`
-                                                            ] = el
                                                         }
-                                                    }
-                                                "
-                                                @click="
-                                                    (event) => setImgVisible(true, event.target.src)
-                                                "
-                                                @load="onImageLoad(item, groupName, itemIndex)"
-                                                :src="item.assetsUrl || item.bakAssetsUrl"
-                                                :alt="item.shopItemName"
-                                                loading="lazy"
-                                                @error="
-                                                    (e) => {
-                                                        const target = e.target
-                                                        if (
-                                                            item.bakAssetsUrl &&
-                                                            target.src !== item.bakAssetsUrl
-                                                        ) {
-                                                            target.src = item.bakAssetsUrl
+                                                    "
+                                                    @click="
+                                                        (event) =>
+                                                            setImgVisible(
+                                                                true,
+                                                                getVideoImgUrl(item)
+                                                            )
+                                                    "
+                                                    :src="getVideoWallpaperUrl(item)"
+                                                    autoplay
+                                                    muted
+                                                    loop
+                                                    playsinline
+                                                    class="product-video"
+                                                />
+                                            </template>
+                                            <!-- 否则显示图片 -->
+                                            <template v-else>
+                                                <img
+                                                    :ref="
+                                                        (el) => {
+                                                            if (el && itemIndex !== undefined) {
+                                                                if (!productImages.value) {
+                                                                    productImages.value = {}
+                                                                }
+                                                                productImages.value[
+                                                                    `${groupName}-${itemIndex}`
+                                                                ] = el
+                                                            }
                                                         }
-                                                    }
-                                                "
-                                            />
+                                                    "
+                                                    @click="
+                                                        (event) =>
+                                                            setImgVisible(
+                                                                true,
+                                                                event.target.src,
+                                                                item
+                                                            )
+                                                    "
+                                                    @load="onImageLoad(item, groupName, itemIndex)"
+                                                    :src="item.assetsUrl || item.bakAssetsUrl"
+                                                    :alt="item.shopItemName"
+                                                    loading="lazy"
+                                                    @error="
+                                                        (e) => {
+                                                            const target = e.target
+                                                            if (
+                                                                item.bakAssetsUrl &&
+                                                                target.src !== item.bakAssetsUrl
+                                                            ) {
+                                                                target.src = item.bakAssetsUrl
+                                                            }
+                                                        }
+                                                    "
+                                                />
+                                            </template>
                                             <!-- 显示截止时间和下次刷新时间（时间不一致时在商品右上角显示） -->
                                             <div
                                                 class="product-time-info"
@@ -964,11 +1097,12 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                                                             `${groupName}-${itemIndex}`
                                                         ]
                                                     if (imgElement) {
-                                                        setImgVisible(true, imgElement.src)
+                                                        setImgVisible(true, imgElement.src, item)
                                                     } else {
                                                         setImgVisible(
                                                             true,
-                                                            item.assetsUrl || item.bakAssetsUrl
+                                                            item.assetsUrl || item.bakAssetsUrl,
+                                                            item
                                                         )
                                                     }
                                                 }
@@ -1350,14 +1484,16 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                             overflow: hidden;
                             position: relative;
 
-                            img {
+                            img,
+                            video {
                                 width: 100%;
                                 height: 100%;
                                 object-fit: cover;
                                 transition: transform 0.3s;
                             }
 
-                            &:hover img {
+                            &:hover img,
+                            &:hover video {
                                 transform: scale(1.05);
                             }
 
@@ -1367,7 +1503,8 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                             &.ward-skin-image {
                                 background-color: rgba(0, 0, 0, 0.8);
 
-                                img {
+                                img,
+                                video {
                                     object-fit: contain;
                                     background-color: transparent;
                                 }
@@ -1383,6 +1520,12 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
                                 border-radius: 4px;
                                 font-size: 0.85rem;
                                 z-index: 1;
+                            }
+
+                            .product-video {
+                                width: 100%;
+                                height: 100%;
+                                object-fit: cover;
                             }
                         }
                     }

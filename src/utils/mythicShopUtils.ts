@@ -1,6 +1,7 @@
 import type { Ref } from 'vue'
 import { ref } from 'vue'
 import useDictStore from '@/store/modules/DictStore'
+import { Wallpaper } from '@/store/modules/BackgroundStore'
 
 // 定义V2数据接口
 interface Currency {
@@ -60,6 +61,7 @@ export interface Item {
     cuSkinInfo: CuSkinInfo
     heroInfo: HeroInfo
     sourceCuSkinInfo: CuSkinInfo
+    wallpaperList: Wallpaper[]
 }
 
 // 商品标签配置
