@@ -30,9 +30,9 @@
                         <a-button shape="circle" size="small" :style="{ backgroundColor: color }">
                         </a-button>
                         <span class="color-value">{{ color }}</span>
-                        <span class="chinese-color-name"
-                            >({{ getChineseColorName(getHueFromHex(color)) }})</span
-                        >
+                        <!--                        <span class="chinese-color-name"-->
+                        <!--                            >({{ getChineseColorName(getHueFromHex(color)) }})</span-->
+                        <!--                        >-->
                     </a-flex>
                 </a-flex>
             </template>

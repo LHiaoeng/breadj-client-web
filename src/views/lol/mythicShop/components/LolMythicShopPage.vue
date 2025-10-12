@@ -11,6 +11,7 @@ import {
     BarChartOutlined,
     ExclamationCircleOutlined,
     EyeOutlined,
+    InfoCircleOutlined,
     MoreOutlined,
     QuestionCircleOutlined,
     RedoOutlined
@@ -42,6 +43,7 @@ import { ApiResponse } from '@/utils/request'
 import { PbeChampion } from '@/types/lol/pbe_champion.d'
 import { ChromasVO } from '@/types/lol/chromas_vo.d'
 import type { Wallpaper } from '@/store/modules/BackgroundStore'
+import ItemInfoPopover from './ItemInfoPopover.vue'
 
 // 每行商品数量配置 - 可手动修改这个值来改变每行显示的商品数量
 const itemsPerRow = ref<number>(4)
@@ -226,15 +228,6 @@ const moreActions = [
         condition: (item: Item) => {
             return item.categoryType === 'CHAMPION_SKIN'
         }
-    },
-    {
-        key: 'test',
-        label: (itemName: string) => `test`,
-        icon: 'icon-bzhan',
-        action: (item: Item) => {
-            console.log(item)
-        },
-        condition: () => true // 默认总是显示
     }
 ]
 
@@ -658,6 +651,10 @@ const hasSameSeriesChromas = (item: Item) => {
 const itemStatistics = ref<Record<string, any>>({})
 const itemStatisticsLoading = ref<Record<string, boolean>>({})
 
+// 新增：商品信息相关状态
+const itemInfos = ref<Record<string, any>>({})
+const itemInfoLoading = ref<Record<string, boolean>>({})
+
 // 新增：获取商品统计信息
 const fetchItemStatistics = async (item: Item) => {
     const key = item.instanceId
@@ -684,10 +681,57 @@ const fetchItemStatistics = async (item: Item) => {
     }
 }
 
+// 新增：获取商品信息
+const fetchItemInfo = async (item: Item) => {
+    // 对于炫彩商品，直接使用已有的tencentChromasInfo数据
+    if (item.isChromas === '1') {
+        const key = item.itemId
+        if (tencentChromasInfo.value[key]) {
+            itemInfos.value[item.instanceId] = tencentChromasInfo.value[key]
+        }
+        return
+    }
+
+    // 其他类型商品可以在这里添加获取信息的逻辑
+    // 如果需要调用接口获取商品信息，可以在这里实现
+    const key = item.instanceId
+    // 如果已经获取过信息或正在加载中，则跳过
+    if (itemInfos.value[key] || itemInfoLoading.value[key]) {
+        return
+    }
+
+    // 设置加载状态
+    itemInfoLoading.value[key] = true
+
+    try {
+        // 这里可以调用获取商品信息的接口
+        // 示例：const response = await fetchItemInfoApi(item.instanceId)
+        // 暂时使用模拟数据
+        itemInfos.value[key] = {
+            name: item.shopItemName,
+            category: getCategoryTypeName(item.categoryType),
+            price: item.finalDelta,
+            currency: item.currency.name
+        }
+    } catch (error) {
+        message.error('获取商品信息时发生错误')
+        console.error('获取商品信息失败:', error)
+    } finally {
+        itemInfoLoading.value[key] = false
+    }
+}
+
 const handleHoverStatisticsChange = (visible: boolean, item: Item) => {
     if (visible) {
         // 当popover打开时，获取统计数据
         fetchItemStatistics(item)
+    }
+}
+
+const handleItemInfoPopoverChange = (visible: boolean, item: Item) => {
+    if (visible) {
+        // 当popover打开时，获取商品信息
+        fetchItemInfo(item)
     }
 }
 
@@ -1146,6 +1190,24 @@ const getVideoImgUrl = (item: Item): string | undefined => {
                                             </template>
                                             <bar-chart-outlined key="statistics" title="统计" />
                                         </a-popover>
+
+                                        <ItemInfoPopover
+                                            v-if="item.isChromas === '1'"
+                                            :item="item"
+                                            :tencent-chromas-info="tencentChromasInfo[item.itemId]"
+                                            :tencent-chromas-loading="
+                                                tencentChromasLoading[item.itemId]
+                                            "
+                                            :item-info="itemInfos[item.instanceId]"
+                                            :item-info-loading="itemInfoLoading[item.instanceId]"
+                                            @popover-change="
+                                                (visible) =>
+                                                    handleItemInfoPopoverChange(visible, item)
+                                            "
+                                            :fetch-item-info="fetchItemInfo"
+                                            :set-img-visible="setImgVisible"
+                                        />
+
                                         <a-dropdown :trigger="['hover']">
                                             <MoreOutlined />
                                             <template #overlay>
