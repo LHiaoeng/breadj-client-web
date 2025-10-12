@@ -1,6 +1,6 @@
 <template>
     <a-popover
-        :title="`${item.shopItemName}${item.instanceId}商品信息`"
+        :title="`“${item.shopItemName}”商品信息`"
         @openChange="handlePopoverChange"
         trigger="click"
         :overlayInnerStyle="{
