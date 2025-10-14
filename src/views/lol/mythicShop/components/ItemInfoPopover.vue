@@ -3,11 +3,7 @@
         :title="`“${item.shopItemName}”商品信息`"
         @openChange="handlePopoverChange"
         trigger="click"
-        :overlayInnerStyle="{
-            width: '600px',
-            height: '270px',
-            'overflow-y': 'auto'
-        }"
+        :overlayInnerStyle="overlayInnerStyle"
     >
         <template #content>
             <a-spin :spinning="isLoading">
@@ -18,7 +14,7 @@
                                 <div class="chromas-container">
                                     <a-row :gutter="[16, 8]">
                                         <!-- 基础炫彩项 -->
-                                        <a-col :span="6">
+                                        <a-col :xs="12" :sm="12" :md="8" :lg="6" :xl="6">
                                             <a-popover trigger="hover" :title="pbeBaseInfo.name">
                                                 <template #content>
                                                     <span
@@ -52,7 +48,11 @@
 
                                         <!-- 同系列炫彩项（臻彩项在前） -->
                                         <a-col
-                                            :span="6"
+                                            :xs="12"
+                                            :sm="12"
+                                            :md="8"
+                                            :lg="6"
+                                            :xl="6"
                                             v-for="(chroma, index) in orderedChromasList"
                                             :key="chroma.contentId"
                                         >
@@ -144,6 +144,35 @@ const props = defineProps<{
 const emit = defineEmits<{
     (e: 'popoverChange', visible: boolean): void
 }>()
+
+// 计算弹出框的样式，使其在不同设备上有不同的尺寸
+const overlayInnerStyle = computed(() => {
+    // 在小屏幕设备上使用较小的尺寸
+    if (window.innerWidth < 576) {
+        return {
+            width: '100vw',
+            height: 'auto',
+            'max-height': '70vh',
+            'overflow-y': 'auto'
+        }
+    }
+    // 在中等屏幕设备上使用中等尺寸
+    if (window.innerWidth < 992) {
+        return {
+            width: '100vw',
+            height: 'auto',
+            'max-height': '70vh',
+            'overflow-y': 'auto'
+        }
+    }
+    // 在大屏幕设备上使用原始尺寸
+    return {
+        width: '600px',
+        height: 'auto',
+        'max-height': '270px',
+        'overflow-y': 'auto'
+    }
+})
 
 const hasSameSeriesTencentChromas = computed(() => {
     return (
