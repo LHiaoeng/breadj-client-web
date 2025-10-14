@@ -5,7 +5,7 @@
         trigger="click"
         :overlayInnerStyle="{
             width: '600px',
-            height: '400px',
+            height: '270px',
             'overflow-y': 'auto'
         }"
     >
@@ -16,7 +16,7 @@
                         <a-tabs>
                             <a-tab-pane key="1" tab="同系列炫彩">
                                 <div class="chromas-container">
-                                    <a-row :gutter="[16, 16]">
+                                    <a-row :gutter="[16, 8]">
                                         <!-- 基础炫彩项 -->
                                         <a-col :span="6">
                                             <a-popover trigger="hover" :title="pbeBaseInfo.name">
@@ -56,19 +56,20 @@
                                             v-for="(chroma, index) in orderedChromasList"
                                             :key="chroma.contentId"
                                         >
-                                            <a-popover trigger="hover" :title="chroma.name">
+                                            <a-popover
+                                                trigger="hover"
+                                                :title="`${chroma.name}${
+                                                    chroma.prestigeChromasTagName
+                                                        ? `（${chroma.prestigeChromasTagName}）`
+                                                        : ''
+                                                }`"
+                                            >
                                                 <template #content>
                                                     <span v-if="chroma?.descriptions?.length > 0">
                                                         {{ chroma.descriptions[0].description }}
                                                     </span>
                                                 </template>
-                                                <div
-                                                    :class="`chroma-image-container ${
-                                                        chroma.isTencentChroma
-                                                            ? 'tencent-chroma'
-                                                            : 'default-chroma'
-                                                    }`"
-                                                >
+                                                <div class="chroma-image-container default-chroma">
                                                     <img
                                                         :src="
                                                             getChromaImageUrl(
@@ -85,11 +86,15 @@
                                                         class="chroma-image"
                                                         :alt="chroma.name"
                                                     />
-                                                    <span
-                                                        v-if="chroma.isTencentChroma"
+
+                                                    <img
+                                                        v-if="
+                                                            chroma.isTencentChroma &&
+                                                            chroma.prestigeChromasTagImgUrl
+                                                        "
+                                                        :src="chroma.prestigeChromasTagImgUrl"
                                                         class="tencent-badge"
-                                                        >臻彩</span
-                                                    >
+                                                    />
                                                 </div>
                                             </a-popover>
                                         </a-col>
@@ -176,10 +181,16 @@ const orderedChromasList = computed(() => {
 
     sameSeriesChromasList.value.forEach((chroma) => {
         if (tencentChromaIds.has(chroma.contentId)) {
+            const prestigeChroma = sameSeriesTencentChromasList.value.find(
+                (tencentChroma) => tencentChroma.instanceId === chroma.contentId
+            )
+
             // 标记为臻彩并添加到臻彩列表
             tencentChromas.push({
                 ...chroma,
-                isTencentChroma: true
+                isTencentChroma: true,
+                prestigeChromasTagImgUrl: prestigeChroma?.prestigeChromasTagImgUrl,
+                prestigeChromasTagName: prestigeChroma?.prestigeChromasTagName
             })
         } else {
             // 添加到普通炫彩列表
@@ -261,13 +272,10 @@ const handlePopoverChange = (visible: boolean) => {
 
 .tencent-badge {
     position: absolute;
-    top: 0;
-    right: 0;
-    background-color: gold;
-    color: #000;
-    font-size: 12px;
-    font-weight: bold;
-    padding: 2px 4px;
-    border-radius: 0 0 0 4px;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: 80%;
+    height: auto;
 }
 </style>

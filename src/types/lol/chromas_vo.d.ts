@@ -27,6 +27,8 @@ interface SameSeriesTencentChroma {
     sameSeriesTencentChromasList: any[]
     sameSkinLineChromasList: any[]
     tencentChromas: boolean
+    prestigeChromasTagImgUrl: string
+    prestigeChromasTagName: string
 }
 
 // 腾讯炫彩皮肤信息
@@ -37,4 +39,6 @@ export interface ChromasVO {
     sameSeriesTencentChromasList: SameSeriesTencentChroma[]
     sameSkinLineChromasList: PbeBaseInfo[]
     tencentChromas: boolean
+    prestigeChromasTagImgUrl: string
+    prestigeChromasTagName: string
 }
