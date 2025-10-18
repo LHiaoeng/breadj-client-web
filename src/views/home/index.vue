@@ -23,36 +23,10 @@ const SCROLL_POSITION = {
 } as const
 
 const systemStore = useSystemStore()
-const { mainContentWidth, bgOpacity, showTour, isFirstVisit } = storeToRefs(systemStore)
+const { showTour, isFirstVisit } = storeToRefs(systemStore)
 
 const backgroundStore = useBackgroundStore()
 const { backgroundModalOpen } = storeToRefs(backgroundStore)
-
-const { useToken } = theme
-const { token } = useToken()
-
-const themeVariables = computed(() => {
-    return {
-        '--controlHeight': token.value.controlHeight,
-        '--controlHeightLG': token.value.controlHeightLG,
-        '--margin': token.value.margin,
-        '--marginLG': token.value.marginLG,
-        '--padding': token.value.padding,
-        '--colorBgContainer': token.value.colorBgContainer,
-        '--borderRadius': token.value.borderRadius,
-        '--borderRadiusLG': token.value.borderRadiusLG,
-        '--colorText': token.value.colorText,
-        '--primaryColor': token.value.colorPrimary,
-        '--mainContentWidth': `${mainContentWidth.value}%`,
-        '--bgOpacity': bgOpacity.value,
-        '--colorPrimaryBorder': token.value.colorPrimaryBorder,
-        '--colorPrimaryBorderHover': token.value.colorPrimaryBorderHover,
-        '--fontSize': token.value.fontSize,
-        '--boxShadow': token.value.boxShadow,
-        '--sizeXL': token.value.sizeXL,
-        '--fontSizeHeading3': token.value.fontSizeHeading3
-    }
-})
 
 // Tour相关
 const tourOpen = ref<boolean>(false)
@@ -207,7 +181,7 @@ onMounted(() => {})
 </script>
 
 <template>
-    <div :style="themeVariables">
+    <div>
         <background-layer />
         <main-layer />
         <feedback-layer />

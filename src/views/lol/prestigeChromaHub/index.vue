@@ -2,6 +2,7 @@
 import { ref, onMounted } from 'vue'
 import type { CSSProperties } from 'vue'
 import Footer from '@/views/home/component/Footer.vue'
+import LogoSvg from '@/components/common/LogoSvg.vue'
 import Content from './components/Content.vue'
 import Sider from './components/Sider.vue'
 
@@ -32,19 +33,6 @@ onMounted(() => {
         </a-layout-sider>
 
         <a-layout class="main-layout">
-            <a-layout-header
-                :style="{
-                    background: '#7dbcea',
-                    padding: '0 20px',
-                    height: '64px',
-                    lineHeight: '64px',
-                    color: 'white',
-                    textAlign: 'center'
-                }"
-            >
-                <h2 style="color: white; margin: 0">LOL 臻彩皮肤中心</h2>
-            </a-layout-header>
-
             <a-layout-content class="main-content">
                 <Content />
             </a-layout-content>
@@ -57,17 +45,16 @@ onMounted(() => {
 </template>
 
 <style scoped lang="scss">
+:deep(.ant-layout-sider) {
+    background: var(--colorBgContainer);
+}
 .prestige-chroma-layout {
-    //overflow-y: auto;
-
     .main-layout {
         margin-left: 200px;
         //min-height: 100vh;
     }
 
     .main-content {
-        margin: 16px;
-        //min-height: fit-content;
         overflow: initial;
     }
 
