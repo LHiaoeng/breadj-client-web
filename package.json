@@ -28,7 +28,8 @@
         "vite-plugin-require-transform": "^1.0.21",
         "vue": "^3.4.21",
         "vue-demi": "^0.14.7",
-        "vue-router": "^4.3.0"
+        "vue-router": "^4.3.0",
+        "vue3-lazyload": "^0.3.8"
     },
     "devDependencies": {
         "@types/lodash": "^4.17.5",

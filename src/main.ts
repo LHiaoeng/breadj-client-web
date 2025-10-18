@@ -4,6 +4,7 @@ import router from '@/router/index'
 import { createFromIconfontCN } from '@ant-design/icons-vue'
 import { websiteLogoIconfontUrl } from '@/config'
 import { initSysDictAsync } from '@/utils/dictUtil'
+import VueLazyLoad from 'vue3-lazyload'
 import App from './App.vue'
 import store from './store'
 import 'ant-design-vue/dist/reset.css'
@@ -21,5 +22,6 @@ app.component('IconFont', IconFont)
 
 app.use(router)
     .use(store)
+    .use(VueLazyLoad)
     // .use(Antd)
     .mount('#app')

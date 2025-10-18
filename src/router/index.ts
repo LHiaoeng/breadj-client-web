@@ -17,11 +17,19 @@ const routes: Array<RouteRecordRaw> = [
     //     }
     // },
     {
-        path: '/lol/mythicShop',
+        path: '/lol/mythic-shop',
         name: 'LolMythicShop',
         component: () => import('@/views/lol/mythicShop/index.vue'),
         meta: {
             title: '英雄联盟神话商店'
+        }
+    },
+    {
+        path: '/lol/prestige-chroma-hub',
+        name: 'LolPrestigeChromaHub',
+        component: () => import('@/views/lol/prestigeChromaHub/index.vue'),
+        meta: {
+            title: '英雄联盟臻彩藏品'
         }
     }
     // 可以根据需要添加更多路由
