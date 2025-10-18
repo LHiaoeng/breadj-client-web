@@ -55,15 +55,15 @@ const previewImageUrl = computed(() => {
                 ></template
             ></a-card-meta
         >
-        <a-image
-            :style="{ display: 'none' }"
-            :src="previewImageUrl"
-            :preview="{
-                visible: visible,
-                onVisibleChange: handlePreviewChange
-            }"
-        />
     </a-card>
+    <a-image
+        :style="{ display: 'none' }"
+        :src="previewImageUrl"
+        :preview="{
+            visible: visible,
+            onVisibleChange: handlePreviewChange
+        }"
+    />
 </template>
 
 <style scoped lang="scss">

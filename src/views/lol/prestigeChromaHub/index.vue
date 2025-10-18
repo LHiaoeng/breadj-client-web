@@ -18,7 +18,6 @@ onMounted(() => {
 <template>
     <a-layout class="prestige-chroma-layout">
         <a-layout-sider
-            v-if="!isMobile"
             :style="{
                 overflow: 'auto',
                 height: '100vh',
