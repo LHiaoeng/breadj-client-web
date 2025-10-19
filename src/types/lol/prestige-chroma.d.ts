@@ -5,6 +5,7 @@
 // 神话商店物品信息
 export interface PrestigeChroma {
     heroId: number
+    heroName: string
     skinId: number
     itemMark: number
     disType: number

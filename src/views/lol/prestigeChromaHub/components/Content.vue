@@ -92,7 +92,7 @@ onMounted(() => {
                     v-for="[heroId, chromas] in prestigeChromaStore.sortedByHeroId"
                     :key="heroId"
                 >
-                    <a-card :title="`英雄ID: ${heroId} (${chromas.length}个臻彩)`">
+                    <a-card :title="`${heroName} (${chromas.length}个臻彩)`">
                         <a-row :gutter="[16, 16]">
                             <a-col
                                 :xs="24"
