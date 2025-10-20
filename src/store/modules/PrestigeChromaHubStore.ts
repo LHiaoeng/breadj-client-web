@@ -6,8 +6,8 @@ export interface PrestigeChromaHubState {
     prestigeChromas: PrestigeChroma[]
     // 加载状态
     loading: boolean
-    // 排序方式: 'new'(由新到旧), 'old'(由旧到新), 'heroDesc'(按英雄臻彩数量由多到少), 'heroAsc'(按英雄臻彩数量由少到多), 'heroIdAsc'(按英雄ID升序), 'heroIdDesc'(按英雄ID降序)
-    sortType: 'new' | 'old' | 'heroDesc' | 'heroAsc' | 'heroIdAsc' | 'heroIdDesc'
+    // 排序方式: 'new'(由新到旧), 'old'(由旧到新), 'heroDesc'(按英雄臻彩数量由多到少), 'heroAsc'(按英雄臻彩数量由少到多), 'heroIdAsc'(按英雄ID升序), 'heroIdDesc'(按英雄ID降序), 'skinLineDesc'(按皮肤系列臻彩数量由多到少), 'skinLineAsc'(按皮肤系列臻彩数量由少到多), 'universeDesc'(按皮肤宇宙臻彩数量由多到少), 'universeAsc'(按皮肤宇宙臻彩数量由少到多)
+    sortType: 'new' | 'old' | 'heroDesc' | 'heroAsc' | 'heroIdAsc' | 'heroIdDesc' | 'skinLineDesc' | 'skinLineAsc' | 'universeDesc' | 'universeAsc'
     // 选中的分类IDs
     selectedCids: string[]
     // 分组后的数据
@@ -206,6 +206,110 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
             }
 
             return groupArray
+        },
+
+        // 获取按皮肤系列分组的数据
+        groupedBySkinLine() {
+            const groups = new Map<number, PrestigeChroma[]>()
+            const chromas = this.filteredPrestigeChromas
+
+            chromas.forEach((chroma) => {
+                // 一个臻彩可能属于多个皮肤系列
+                chroma.skinLines.forEach((skinLine) => {
+                    const { id } = skinLine
+
+                    if (!groups.has(id)) {
+                        groups.set(id, [])
+                    }
+                    groups.get(id)?.push(chroma)
+                })
+            })
+
+            // 对每个分组内部按rank从大到小排序（由新到旧）
+            groups.forEach((groupChromas, skinLineId) => {
+                groups.set(
+                    skinLineId,
+                    groupChromas.sort((a, b) => b.rank - a.rank)
+                )
+            })
+
+            return groups
+        },
+
+        // 获取按皮肤宇宙分组的数据
+        groupedByUniverse() {
+            const groups = new Map<number, PrestigeChroma[]>()
+            const chromas = this.filteredPrestigeChromas
+
+            chromas.forEach((chroma) => {
+                // 一个臻彩可能属于多个皮肤宇宙
+                chroma.universes.forEach((universe) => {
+                    const { id } = universe
+
+                    if (!groups.has(id)) {
+                        groups.set(id, [])
+                    }
+                    groups.get(id)?.push(chroma)
+                })
+            })
+
+            // 对每个分组内部按rank从大到小排序（由新到旧）
+            groups.forEach((groupChromas, universeId) => {
+                groups.set(
+                    universeId,
+                    groupChromas.sort((a, b) => b.rank - a.rank)
+                )
+            })
+
+            return groups
+        },
+
+        // 获取按皮肤系列臻彩数量排序的列表
+        sortedBySkinLine(state) {
+            const groups = this.groupedBySkinLine
+
+            // 转换为数组
+            const groupArray = Array.from(groups.entries())
+
+            if (state.sortType === 'skinLineDesc') {
+                // 按皮肤系列臻彩数量排序（从多到少）
+                groupArray.sort((a, b) => {
+                    // 按数量排序，多到少
+                    return b[1].length - a[1].length;
+                })
+            } else if (state.sortType === 'skinLineAsc') {
+                // 按皮肤系列臻彩数量排序（从少到多）
+                groupArray.sort((a, b) => {
+                    // 按数量排序，少到多
+                    return a[1].length - b[1].length;
+                })
+            }
+
+            return groupArray
+        },
+
+        // 获取按皮肤宇宙臻彩数量排序的列表
+        sortedByUniverse(state) {
+            const groups = this.groupedByUniverse
+
+            // 转换为数组
+            const groupArray = Array.from(groups.entries())
+
+            if (state.sortType === 'universeDesc') {
+                // 按皮肤宇宙臻彩数量排序（从多到少）
+                groupArray.sort((a, b) => {
+                    // 按数量排序，多到少
+                    return b[1].length - a[1].length;
+                })
+            } else if (state.sortType === 'universeAsc') {
+                // 按皮肤宇宙臻彩数量排序（从少到多）
+                groupArray.sort((a, b) => {
+                    // 按数量排序，少到多
+                    return a[1].length - b[1].length;
+                })
+            }
+
+            return groupArray
         }
     },
     actions: {
@@ -220,7 +324,7 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
         },
 
         // 设置排序类型
-        setSortType(sortType: 'new' | 'old' | 'heroDesc' | 'heroAsc' | 'heroIdAsc' | 'heroIdDesc') {
+        setSortType(sortType: 'new' | 'old' | 'heroDesc' | 'heroAsc' | 'heroIdAsc' | 'heroIdDesc' | 'skinLineDesc' | 'skinLineAsc' | 'universeDesc' | 'universeAsc') {
             this.sortType = sortType
         },
 

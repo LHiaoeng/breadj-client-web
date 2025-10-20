@@ -1,8 +1,21 @@
 /**
- * 神话商店物品接口定义
+ * 臻彩藏馆接口定义
  */
 
-// 神话商店物品信息
+// 皮肤系列
+export interface SkinLine {
+    id: number
+    name: string
+}
+
+// 皮肤宇宙
+export interface SkinUniverse {
+    id: number
+    name: string
+    description: string
+}
+
+// 臻彩信息
 export interface PrestigeChroma {
     heroId: number
     heroName: string
@@ -24,4 +37,6 @@ export interface PrestigeChroma {
     timgUrl: string
     tid: string
     cname: string
+    skinLines: SkinLine[]
+    universes: SkinUniverse[]
 }

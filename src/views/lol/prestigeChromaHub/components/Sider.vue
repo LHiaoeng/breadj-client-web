@@ -31,6 +31,22 @@ const sortOptions = ref([
     {
         label: '按英雄ID↓',
         value: 'heroIdDesc'
+    },
+    {
+        label: '皮肤系列臻彩数量↓',
+        value: 'skinLineDesc'
+    },
+    {
+        label: '皮肤系列臻彩数量↑',
+        value: 'skinLineAsc'
+    },
+    {
+        label: '皮肤宇宙臻彩数量↓',
+        value: 'universeDesc'
+    },
+    {
+        label: '皮肤宇宙臻彩数量↑',
+        value: 'universeAsc'
     }
 ])
 
@@ -62,7 +78,7 @@ watch(
     currentSortType,
     (newVal) => {
         prestigeChromaStore.setSortType(
-            newVal as 'new' | 'old' | 'heroDesc' | 'heroAsc' | 'heroIdAsc' | 'heroIdDesc'
+            newVal as 'new' | 'old' | 'heroDesc' | 'heroAsc' | 'heroIdAsc' | 'heroIdDesc' | 'skinLineDesc' | 'skinLineAsc' | 'universeDesc' | 'universeAsc'
         )
 
         // 滚动到顶部
