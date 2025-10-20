@@ -114,7 +114,11 @@ onMounted(() => {
         </div>
 
         <a-empty
-            v-if="prestigeChromaStore.prestigeChromas.length === 0 && !prestigeChromaStore.loading"
+            v-if="
+                (prestigeChromaStore.prestigeChromas.length === 0 ||
+                    prestigeChromaStore.sortedPrestigeChromas.length === 0) &&
+                !prestigeChromaStore.loading
+            "
             description="暂无数据"
         />
     </div>
