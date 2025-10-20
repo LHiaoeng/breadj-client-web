@@ -12,6 +12,8 @@ export interface PrestigeChromaHubState {
     selectedCids: string[]
     // 分组后的数据
     groupedChromas: Map<number, PrestigeChroma[]>
+    // 搜索关键词
+    searchKeyword: string
 }
 
 const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
@@ -20,7 +22,8 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
         loading: false,
         sortType: 'new',
         selectedCids: [],
-        groupedChromas: new Map()
+        groupedChromas: new Map(),
+        searchKeyword: ''
     }),
     getters: {
         // 获取所有分类选项
@@ -46,13 +49,24 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
 
         // 获取筛选后的臻彩列表
         filteredPrestigeChromas: (state) => {
+            let result = state.prestigeChromas;
+            
             // 如果没有选中任何分类，则返回所有数据
-            if (state.selectedCids.length === 0) {
-                return state.prestigeChromas
+            if (state.selectedCids.length > 0) {
+                // 返回匹配任一选中分类的数据
+                result = result.filter((chroma) => state.selectedCids.includes(chroma.cid));
+            }
+            
+            // 根据搜索关键词过滤
+            if (state.searchKeyword) {
+                const keyword = state.searchKeyword.toLowerCase().trim();
+                result = result.filter((chroma) => 
+                    chroma.itemName.toLowerCase().includes(keyword) || 
+                    chroma.heroName.toLowerCase().includes(keyword)
+                );
             }
 
-            // 返回匹配任一选中分类的数据
-            return state.prestigeChromas.filter((chroma) => state.selectedCids.includes(chroma.cid))
+            return result;
         },
 
         // 获取排序后的臻彩列表
@@ -222,11 +236,16 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
                 // 如果未选中，则选中
                 this.selectedCids.push(cid)
             }
+        },
+
+        // 设置搜索关键词
+        setSearchKeyword(keyword: string) {
+            this.searchKeyword = keyword
         }
     },
     persist: {
         storage: localStorage,
-        paths: ['sortType', 'selectedCids']
+        paths: ['sortType', 'selectedCids', 'searchKeyword']
     }
 })
 

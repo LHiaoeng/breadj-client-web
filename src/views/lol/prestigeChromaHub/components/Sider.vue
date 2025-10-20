@@ -37,6 +37,7 @@ const sortOptions = ref([
 // 当前选中的排序方式
 const currentSortType = ref(prestigeChromaStore.sortType)
 const selectedCids = ref<string[]>([...prestigeChromaStore.selectedCids])
+const searchKeyword = ref(prestigeChromaStore.searchKeyword)
 
 // 计算每个分类的臻彩数量
 const categoryOptionsWithCount = computed(() => {
@@ -92,6 +93,19 @@ watch(
     { deep: true }
 )
 
+// 监听搜索关键词变化
+watch(searchKeyword, (newVal) => {
+    prestigeChromaStore.setSearchKeyword(newVal)
+
+    // 滚动到顶部
+    setTimeout(() => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth' // 平滑滚动到顶部
+        })
+    }, 0)
+})
+
 // 切换分类标签选中状态
 const toggleCategory = (cid: string) => {
     const index = selectedCids.value.indexOf(cid)
@@ -128,6 +142,10 @@ const toggleSelectAll = () => {
         <a-form layout="vertical">
             <a-form-item label="臻彩总数">
                 <span class="ant-form-text total-count"> {{ filteredPrestigeChromasCount }}</span>
+            </a-form-item>
+
+            <a-form-item label="名称搜索">
+                <a-input v-model:value="searchKeyword" placeholder="输入关键词" allow-clear />
             </a-form-item>
 
             <a-form-item label="臻彩分类">
