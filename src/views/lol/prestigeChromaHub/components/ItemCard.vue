@@ -18,7 +18,16 @@ const handlePreviewChange = (vis: boolean) => {
     visible.value = vis
 }
 
-const previewImageUrl = computed(() => {
+const getSmallImageUrl = computed(() => {
+    return `https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site4-${props.item.instanceId}.jpg`
+})
+
+// 中等图
+const getMediumImageUrl = computed(() => {
+    return `https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-${props.item.instanceId}.jpg`
+})
+
+const getBigImageUrl = computed(() => {
     return `https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-${props.item.instanceId}.jpg`
 })
 </script>
@@ -28,11 +37,10 @@ const previewImageUrl = computed(() => {
         <template #cover>
             <div class="image-container">
                 <img
-                    v-lazy="previewImageUrl"
+                    v-lazy="getBigImageUrl"
                     :alt="item.itemName"
                     class="cover-image"
                     @click="showImagePreview"
-                    @error="(e) => (e.target as HTMLImageElement).src = `https://game.gtimg.cn/images/lol/act/img/skinloading/${item.instanceId}.jpg`"
                 />
 
                 <img
@@ -41,6 +49,7 @@ const previewImageUrl = computed(() => {
                     :alt="item.cname"
                     :title="item.cname"
                     class="category-icon"
+                    @click="showImagePreview"
                 />
             </div>
         </template>
@@ -58,7 +67,7 @@ const previewImageUrl = computed(() => {
     </a-card>
     <a-image
         :style="{ display: 'none' }"
-        :src="previewImageUrl"
+        :src="getBigImageUrl"
         :preview="{
             visible: visible,
             onVisibleChange: handlePreviewChange
@@ -80,9 +89,11 @@ const previewImageUrl = computed(() => {
 }
 
 .cover-image {
-    width: 100%;
+    aspect-ratio: 16 / 9;
     height: auto;
+    width: 100%;
     display: block;
+    object-fit: cover;
     cursor: pointer;
 }
 
@@ -91,10 +102,9 @@ const previewImageUrl = computed(() => {
     bottom: 0;
     left: 50%;
     transform: translateX(-50%);
-    width: 60%; /* 占据卡片宽度的30% */
+    width: 50%; /* 占据卡片宽度的30% */
     height: auto; /* 高度自适应 */
     object-fit: contain;
-    max-width: 100px; /* 最大宽度限制为100px */
     cursor: pointer;
 }
 </style>
