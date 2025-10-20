@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted } from 'vue'
+import { onMounted, computed } from 'vue'
 import { getList } from '@/api/lol/prestigeChroma'
 import { message } from 'ant-design-vue'
 import usePrestigeChromaHubStore from '@/store/modules/PrestigeChromaHubStore'
@@ -24,6 +24,30 @@ const fetchData = async () => {
     }
 }
 
+// 判断当前是否为按英雄分组的排序模式
+const isGroupedByHero = computed(() => {
+    return (
+        prestigeChromaStore.sortType === 'heroDesc' ||
+        prestigeChromaStore.sortType === 'heroAsc' ||
+        prestigeChromaStore.sortType === 'heroIdAsc' ||
+        prestigeChromaStore.sortType === 'heroIdDesc'
+    )
+})
+
+// 获取当前分组数据
+const currentGroupedData = computed(() => {
+    if (prestigeChromaStore.sortType === 'heroDesc' || prestigeChromaStore.sortType === 'heroAsc') {
+        return prestigeChromaStore.sortedByHeroCount
+    }
+    if (
+        prestigeChromaStore.sortType === 'heroIdAsc' ||
+        prestigeChromaStore.sortType === 'heroIdDesc'
+    ) {
+        return prestigeChromaStore.sortedByHeroId
+    }
+    return []
+})
+
 onMounted(() => {
     fetchData()
 })
@@ -32,9 +56,7 @@ onMounted(() => {
 <template>
     <div class="prestige-chroma-content">
         <!-- 普通排序模式（由新到旧、由旧到新） -->
-        <template
-            v-if="prestigeChromaStore.sortType === 'new' || prestigeChromaStore.sortType === 'old'"
-        >
+        <template v-if="!isGroupedByHero">
             <a-row v-if="prestigeChromaStore.loading" :gutter="[16, 16]">
                 <a-col :xs="24" :sm="12" :md="8" :lg="6" :xl="4" v-for="i in 12" :key="i">
                     <ItemCardSkeleton />
@@ -55,13 +77,8 @@ onMounted(() => {
             </a-row>
         </template>
 
-        <!-- 按英雄臻彩数量排序模式 -->
-        <div
-            v-if="
-                prestigeChromaStore.sortType === 'heroDesc' ||
-                prestigeChromaStore.sortType === 'heroAsc'
-            "
-        >
+        <!-- 按英雄分组排序模式 -->
+        <div v-else>
             <a-card v-if="prestigeChromaStore.loading">
                 <template #title>
                     <a-skeleton-input style="width: 200px" active />
@@ -72,56 +89,7 @@ onMounted(() => {
                     </a-col>
                 </a-row>
             </a-card>
-            <template
-                v-else
-                v-for="[heroId, chromas] in prestigeChromaStore.sortedByHeroCount"
-                :key="heroId"
-            >
-                <a-card
-                    :title="`${chromas && chromas.length > 0 ? chromas[0].heroName : '未知英雄'} (${
-                        chromas.length
-                    }个臻彩)`"
-                >
-                    <a-row :gutter="[16, 8]">
-                        <a-col
-                            :xs="24"
-                            :sm="12"
-                            :md="8"
-                            :lg="6"
-                            :xl="4"
-                            v-for="item in chromas"
-                            :key="item.instanceId"
-                        >
-                            <ItemCard :item="item" />
-                        </a-col>
-                    </a-row>
-                </a-card>
-                <a-divider />
-            </template>
-        </div>
-
-        <!-- 按英雄ID排序模式 -->
-        <div
-            v-if="
-                prestigeChromaStore.sortType === 'heroIdAsc' ||
-                prestigeChromaStore.sortType === 'heroIdDesc'
-            "
-        >
-            <a-card v-if="prestigeChromaStore.loading">
-                <template #title>
-                    <a-skeleton-input style="width: 200px" active />
-                </template>
-                <a-row :gutter="[16, 8]">
-                    <a-col :xs="24" :sm="12" :md="8" :lg="6" :xl="4" v-for="i in 6" :key="i">
-                        <ItemCardSkeleton />
-                    </a-col>
-                </a-row>
-            </a-card>
-            <template
-                v-else
-                v-for="[heroId, chromas] in prestigeChromaStore.sortedByHeroId"
-                :key="heroId"
-            >
+            <template v-else v-for="[heroId, chromas] in currentGroupedData" :key="heroId">
                 <a-card
                     :title="`${chromas && chromas.length > 0 ? chromas[0].heroName : '未知英雄'} (${
                         chromas.length

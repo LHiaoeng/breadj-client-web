@@ -60,10 +60,8 @@ const getBigImageUrl = computed(() => {
                     :ellipsis="{
                         rows: 2
                     }"
-                    >{{ item.itemName }}</a-typography-paragraph
-                ></template
-            ></a-card-meta
-        >
+                    :content="item.itemName" /></template
+        ></a-card-meta>
     </a-card>
     <a-image
         :style="{ display: 'none' }"
