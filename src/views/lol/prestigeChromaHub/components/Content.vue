@@ -155,15 +155,39 @@ onMounted(() => {
                 </a-row>
             </a-card>
             <template v-else v-for="[skinLineId, chromas] in currentGroupedData" :key="skinLineId">
-                <a-card
-                    :title="`${
-                        chromas &&
-                        chromas.length > 0 &&
-                        chromas[0].skinLines.find((line) => line.id === skinLineId)
-                            ? chromas[0].skinLines.find((line) => line.id === skinLineId)?.name
-                            : '未知系列'
-                    } (${chromas.length}个臻彩)`"
-                >
+                <a-card>
+                    <template #title>
+                        <span>
+                            {{
+                                chromas &&
+                                chromas.length > 0 &&
+                                chromas[0].skinLines.find((line) => line.id === skinLineId)
+                                    ? chromas[0].skinLines.find((line) => line.id === skinLineId)
+                                          ?.name
+                                    : '未知系列'
+                            }}
+                            <a-popover
+                                v-if="
+                                    chromas &&
+                                    chromas.length > 0 &&
+                                    chromas[0].skinLines.find((line) => line.id === skinLineId)
+                                        ?.description
+                                "
+                                :title="`“${
+                                    chromas[0].skinLines.find((line) => line.id === skinLineId)
+                                        ?.name
+                                }”系列`"
+                                :content="
+                                    chromas[0].skinLines.find((line) => line.id === skinLineId)
+                                        ?.description
+                                "
+                                trigger="hover"
+                            >
+                                <InfoCircleOutlined style="color: #1890ff; margin-left: 2px" />
+                            </a-popover>
+                            ({{ chromas.length }}个臻彩)
+                        </span>
+                    </template>
                     <a-row :gutter="[16, 8]">
                         <a-col
                             :xs="24"

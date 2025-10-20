@@ -6,6 +6,7 @@
 export interface SkinLine {
     id: number
     name: string
+    description: string
 }
 
 // 皮肤宇宙
