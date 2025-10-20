@@ -14,6 +14,8 @@ export interface PrestigeChromaHubState {
     groupedChromas: Map<number, PrestigeChroma[]>
     // 搜索关键词
     searchKeyword: string
+    // 背景图片URL
+    backgroundUrl: string | null
 }
 
 const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
@@ -23,7 +25,8 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
         sortType: 'new',
         selectedCids: [],
         groupedChromas: new Map(),
-        searchKeyword: ''
+        searchKeyword: '',
+        backgroundUrl: null
     }),
     getters: {
         // 获取所有分类选项
@@ -241,11 +244,16 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
         // 设置搜索关键词
         setSearchKeyword(keyword: string) {
             this.searchKeyword = keyword
+        },
+        
+        // 设置背景图片URL
+        setBackgroundUrl(url: string | null) {
+            this.backgroundUrl = url
         }
     },
     persist: {
         storage: localStorage,
-        paths: ['sortType', 'selectedCids', 'searchKeyword']
+        paths: ['sortType', 'selectedCids', 'searchKeyword', 'backgroundUrl']
     }
 })
 

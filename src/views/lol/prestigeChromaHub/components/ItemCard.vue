@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { PrestigeChroma } from '@/types/lol/prestige-chroma.d'
+import usePrestigeChromaHubStore from '@/store/modules/PrestigeChromaHubStore'
+import { PictureOutlined } from '@ant-design/icons-vue'
 
 interface Props {
     item: PrestigeChroma
 }
 
 const props = defineProps<Props>()
+const prestigeChromaStore = usePrestigeChromaHubStore()
 
 const visible = ref(false)
 
@@ -18,18 +21,13 @@ const handlePreviewChange = (vis: boolean) => {
     visible.value = vis
 }
 
-const getSmallImageUrl = computed(() => {
-    return `https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site4-${props.item.instanceId}.jpg`
-})
-
-// 中等图
-const getMediumImageUrl = computed(() => {
-    return `https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site5-${props.item.instanceId}.jpg`
-})
-
 const getBigImageUrl = computed(() => {
     return `https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-${props.item.instanceId}.jpg`
 })
+
+const setBackground = () => {
+    prestigeChromaStore.setBackgroundUrl(getBigImageUrl.value)
+}
 </script>
 
 <template>
@@ -60,8 +58,15 @@ const getBigImageUrl = computed(() => {
                     :ellipsis="{
                         rows: 2
                     }"
-                    :content="item.itemName" /></template
-        ></a-card-meta>
+                    :content="item.itemName"
+                />
+            </template>
+        </a-card-meta>
+        <!--        <template #actions>-->
+        <!--            <a-tooltip title="设为背景图片">-->
+        <!--                <picture-outlined @click="setBackground" />-->
+        <!--            </a-tooltip>-->
+        <!--        </template>-->
     </a-card>
     <a-image
         :style="{ display: 'none' }"
@@ -78,6 +83,10 @@ const getBigImageUrl = computed(() => {
     :deep(.ant-card-cover) {
         position: relative;
         overflow: hidden;
+    }
+
+    :deep(.ant-card-actions) {
+        background: transparent;
     }
 }
 
