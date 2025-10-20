@@ -65,7 +65,13 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
                 const keyword = state.searchKeyword.toLowerCase().trim();
                 result = result.filter((chroma) => 
                     chroma.itemName.toLowerCase().includes(keyword) || 
-                    chroma.heroName.toLowerCase().includes(keyword)
+                    chroma.heroName.toLowerCase().includes(keyword) ||
+                    chroma.skinLines.some(skinLine => 
+                        skinLine.name.toLowerCase().includes(keyword)
+                    ) ||
+                    chroma.universes.some(universe => 
+                        universe.name.toLowerCase().includes(keyword)
+                    )
                 );
             }
 
