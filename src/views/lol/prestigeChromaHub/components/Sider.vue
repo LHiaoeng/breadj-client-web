@@ -1,9 +1,10 @@
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
+import { ref, watch, computed, onMounted } from 'vue'
 import usePrestigeChromaHubStore from '@/store/modules/PrestigeChromaHubStore'
 import LogoSvg from '@/components/common/LogoSvg.vue'
-import { CheckableTag } from 'ant-design-vue'
+import { useRoute } from 'vue-router'
 
+const route = useRoute()
 const prestigeChromaStore = usePrestigeChromaHubStore()
 
 // 排序选项
@@ -78,7 +79,17 @@ watch(
     currentSortType,
     (newVal) => {
         prestigeChromaStore.setSortType(
-            newVal as 'new' | 'old' | 'heroDesc' | 'heroAsc' | 'heroIdAsc' | 'heroIdDesc' | 'skinLineDesc' | 'skinLineAsc' | 'universeDesc' | 'universeAsc'
+            newVal as
+                | 'new'
+                | 'old'
+                | 'heroDesc'
+                | 'heroAsc'
+                | 'heroIdAsc'
+                | 'heroIdDesc'
+                | 'skinLineDesc'
+                | 'skinLineAsc'
+                | 'universeDesc'
+                | 'universeAsc'
         )
 
         // 滚动到顶部
@@ -122,18 +133,6 @@ watch(searchKeyword, (newVal) => {
     }, 0)
 })
 
-// 切换分类标签选中状态
-const toggleCategory = (cid: string) => {
-    const index = selectedCids.value.indexOf(cid)
-    if (index >= 0) {
-        // 如果已选中，则取消选中
-        selectedCids.value.splice(index, 1)
-    } else {
-        // 如果未选中，则选中
-        selectedCids.value.push(cid)
-    }
-}
-
 // 全选/取消全选
 const toggleSelectAll = () => {
     if (selectedCids.value.length === prestigeChromaStore.categoryOptions.length) {
@@ -144,6 +143,16 @@ const toggleSelectAll = () => {
         selectedCids.value = prestigeChromaStore.categoryOptions.map((option) => option.value)
     }
 }
+
+// 在组件挂载时检查URL参数
+onMounted(() => {
+    // 从URL参数中获取"k"的值并设置为搜索关键词
+    if (route.query.k) {
+        const keyword = Array.isArray(route.query.k) ? route.query.k[0] : route.query.k
+        searchKeyword.value = keyword
+        prestigeChromaStore.setSearchKeyword(keyword)
+    }
+})
 </script>
 
 <template>
