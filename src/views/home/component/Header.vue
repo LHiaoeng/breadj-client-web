@@ -38,8 +38,7 @@ const handleClick = ({ key }: { key: string }) => {
                         <a-menu @click="handleClick">
                             <a-menu-item key="LolMythicShop"><ShopOutlined /> 神话商店</a-menu-item>
                             <a-menu-item key="LolPrestigeChromaHub">
-                                <BgColorsOutlined /> 臻彩藏馆
-                                <a-tag color="purple">Beta</a-tag></a-menu-item
+                                <BgColorsOutlined /> 臻彩藏馆</a-menu-item
                             >
                         </a-menu>
                     </template>
