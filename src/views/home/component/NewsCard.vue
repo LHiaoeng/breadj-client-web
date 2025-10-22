@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { onMounted, reactive, ref, watchEffect } from 'vue'
 import { ArrowsAltOutlined, ReloadOutlined, VerticalAlignTopOutlined } from '@ant-design/icons-vue'
-import { getWeiboHot } from '@/api/news/weibo'
+import getWeiboHot from '@/api/news/weibo'
 import { getBilibiliHot } from '@/api/news/bilibili'
 import { getDouyinHot } from '@/api/news/douyin'
 import getZhihuHot from '@/api/news/zhihu'
@@ -16,6 +16,7 @@ import {
     goToMythicShop,
     getItemTagConfig
 } from '@/utils/mythicShopUtils'
+import getHupuLolNews from '@/api/news/hupu'
 
 const mainLayoutStore = useMainLayoutStore()
 const router = useRouter()
@@ -26,15 +27,21 @@ const { isShowNewsCard, scrollPosition } = storeToRefs(mainLayoutStore)
 const newsPlatforms = [
     {
         key: 'lol',
-        tab: '英雄联盟公告',
+        tab: 'LOL公告',
         icon: 'icon-lol1',
         fetchMethod: getLolAnnouncementNews
     },
     {
         key: 'lolMythicShop',
-        tab: '英雄联盟神话商店',
+        tab: 'LOL神话商店',
         icon: 'icon-lol1',
         fetchMethod: getMythicShopV2
+    },
+    {
+        key: 'hupuLolNews',
+        tab: '虎扑LOL热榜',
+        icon: 'icon-lol1',
+        fetchMethod: getHupuLolNews
     },
     {
         key: 'weibo',
@@ -330,7 +337,7 @@ onMounted(() => {
                     </a-list-item>
                     <a-list-item v-else>
                         <template #actions>
-                            <span>{{ item.num }}</span
+                            <span>{{ item.replies ? item.replies + ' / ' : '' }}{{ item.num }}</span
                             ><span v-if="item.timestamp">{{ formatTime(item.timestamp) }}</span>
                         </template>
                         <a-flex justify="center" class="item-content">

@@ -15,6 +15,7 @@ interface newsResponse {
     tagIds: string
     tag: string
     vid: string
+    replies: string // 评论数
 }
 
 export default newsResponse
