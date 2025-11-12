@@ -1,0 +1,175 @@
+import GBaseTTSService from './gbase'
+import { duiTtsService, DuiTtsConfig } from './dui'
+import {
+    GlobalTTSOptions,
+    TTSResult,
+    RetryOptions,
+    TTSServiceProvider,
+    DEFAULT_TTS_PROVIDER
+} from './types'
+
+/**
+ * 全局TTS服务类
+ */
+class GlobalTTSService {
+    private gbaseService = GBaseTTSService
+
+    private duiService = duiTtsService
+
+    /**
+     * 等待指定时间
+     * @param ms 等待时间（毫秒）
+     * @returns Promise
+     */
+    private static wait(ms: number): Promise<void> {
+        return new Promise((resolve) => {
+            setTimeout(resolve, ms)
+        })
+    }
+
+    /**
+     * 生成语音 - 不自动重试
+     * @param options TTS选项
+     * @param provider 指定TTS服务提供者，默认使用GBASE
+     * @returns TTS结果
+     */
+    async synthesize(
+        options: GlobalTTSOptions,
+        provider: TTSServiceProvider = DEFAULT_TTS_PROVIDER
+    ): Promise<TTSResult> {
+        // 根据指定的服务提供者选择对应的服务
+        switch (provider) {
+            case TTSServiceProvider.DUI: {
+                return this.synthesizeWithDui(options.text, {
+                    voiceId: options.voiceId,
+                    speed: options.speed,
+                    volume: options.volume,
+                    audioType: options.audioType
+                })
+            }
+
+            case TTSServiceProvider.GBASE:
+            default: {
+                // 使用GBase服务
+                const result = await this.gbaseService.generateSpeech({
+                    text: options.text,
+                    lang: options.lang || 'zh'
+                })
+
+                // 创建audio元素
+                const audioElement = new Audio(result.audioUrl)
+
+                return {
+                    audioBlob: result.audioBlob,
+                    audioUrl: result.audioUrl,
+                    audioElement
+                }
+            }
+        }
+    }
+
+    /**
+     * 使用DUI服务生成语音
+     * @param text 文本
+     * @param config DUI配置
+     * @returns TTS结果
+     */
+    async synthesizeWithDui(text: string, config?: Partial<DuiTtsConfig>): Promise<TTSResult> {
+        const audioElement = await this.duiService.synthesize(text, config)
+
+        // 由于DUI服务直接返回audio元素，我们需要创建一个blob URL
+        // 注意：这种方式无法获取实际的blob，仅用于统一接口
+        const audioUrl = audioElement.src
+
+        return {
+            audioBlob: new Blob(), // DUI服务不返回blob
+            audioUrl,
+            audioElement
+        }
+    }
+
+    /**
+     * 播放音频
+     * @param options TTS选项
+     * @param provider 指定TTS服务提供者
+     */
+    async play(
+        options: GlobalTTSOptions,
+        provider: TTSServiceProvider = DEFAULT_TTS_PROVIDER
+    ): Promise<void> {
+        try {
+            const result = await this.synthesize(options, provider)
+            await result.audioElement.play()
+        } catch (error) {
+            console.error('Failed to play audio:', error)
+            throw error
+        }
+    }
+
+    /**
+     * 下载音频文件
+     * @param options TTS选项
+     * @param filename 文件名
+     * @param provider 指定TTS服务提供者
+     */
+    async download(
+        options: GlobalTTSOptions,
+        filename: string = 'tts-audio.wav',
+        provider: TTSServiceProvider = DEFAULT_TTS_PROVIDER
+    ): Promise<void> {
+        try {
+            const result = await this.synthesize(options, provider)
+
+            // 创建下载链接
+            const link = document.createElement('a')
+            link.href = result.audioUrl
+            link.download = filename
+            document.body.appendChild(link)
+            link.click()
+            document.body.removeChild(link)
+
+            // 清理URL对象
+            setTimeout(() => URL.revokeObjectURL(result.audioUrl), 1000)
+        } catch (error) {
+            console.error('Failed to download audio:', error)
+            throw error
+        }
+    }
+
+    /**
+     * 手动重试方法 - 用于在调用失败时手动重试
+     * @param fn 要重试的函数
+     * @param retryOptions 重试选项
+     * @returns 函数执行结果
+     */
+    private static async retry<T>(
+        fn: () => Promise<T>,
+        retryOptions: RetryOptions = {}
+    ): Promise<T> {
+        const { maxRetries = 3, delay = 1000 } = retryOptions
+        let lastError: Error
+
+        for (let i = 0; i <= maxRetries; i += 1) {
+            try {
+                // eslint-disable-next-line no-await-in-loop
+                return await fn()
+            } catch (error) {
+                lastError = error as Error
+                console.warn(`Attempt ${i + 1} failed:`, error)
+
+                // 如果不是最后一次重试，等待后重试
+                if (i < maxRetries) {
+                    // eslint-disable-next-line no-await-in-loop
+                    await GlobalTTSService.wait(delay * 2 ** i) // 指数退避
+                }
+            }
+        }
+
+        throw new Error(`Operation failed after ${maxRetries + 1} attempts: ${lastError?.message}`)
+    }
+}
+
+// 创建并导出单例实例
+export const globalTtsService = new GlobalTTSService()
+
+export default GlobalTTSService

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, computed } from 'vue'
+import { ref, onMounted } from 'vue'
 import {
     PlayCircleOutlined,
     PauseCircleOutlined,
@@ -10,7 +10,6 @@ import {
     EyeOutlined,
     ReloadOutlined,
     InfoOutlined,
-    SoundOutlined,
     LeftOutlined,
     RightOutlined
 } from '@ant-design/icons-vue'
@@ -25,6 +24,7 @@ import {
 } from '@/api/background'
 import CopyrightUrl from '@/components/common/CopyrightUrl.vue'
 import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
+import TTSAudio from '@/components/TTSAudio/TTSAudio.vue'
 
 defineProps<{
     vertical?: {
@@ -128,15 +128,6 @@ const previousBackground = () => {
     })
 }
 
-const getDescriptionAudio = (description: string) => {
-    if (!description) return
-
-    const audio = new Audio(
-        `https://dds.dui.ai/runtime/v1/synthesize?voiceId=qiumum_0gushi&text=${description}&speed=1&volume=50&audioType=wav`
-    )
-    audio.play()
-}
-
 onMounted(() => {})
 </script>
 
@@ -183,10 +174,7 @@ onMounted(() => {})
                             />
                             <p class="museumCardCredits backgroundGallery">
                                 {{ background.description }}
-                                <SoundOutlined
-                                    v-if="background.description"
-                                    @click="getDescriptionAudio(background.description)"
-                                />
+                                <TTSAudio style="margin-left: 4px" :text="background.description" />
                             </p>
                         </div>
                         <CopyrightUrl
