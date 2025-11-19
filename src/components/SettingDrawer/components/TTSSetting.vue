@@ -1,13 +1,10 @@
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-import { SoundOutlined } from '@ant-design/icons-vue'
+import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { type CollapseProps } from 'ant-design-vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
-import { TTSServiceProviderEnum } from '@/services/tts/types'
-import { edgeTtsService } from '@/services/tts/edgeTTS'
+import { TTSServiceProviderEnum, getTTSProviderOptions } from '@/services/tts/types'
 import { edgeTTSOptions } from '@/services/tts'
-import { getTTSProviderOptions } from '@/services/tts/types'
 
 const systemStore = useSystemStore()
 
