@@ -25,7 +25,7 @@ export const initSysDict = async (): Promise<void> => {
         dictStore.setSysDictList(dictList)
     } catch (error) {
         console.error('Failed to initialize system dictionaries:', error)
-        throw error
+        // 不再抛出错误，避免影响应用启动
     }
 }
 

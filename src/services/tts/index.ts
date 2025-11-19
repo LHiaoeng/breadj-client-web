@@ -1,3 +1,4 @@
+import { useSystemStore } from '@/store/modules/SystemStore'
 import GBaseTTSService from './gbase'
 import { duiTtsService, DuiTtsConfig } from './dui'
 import { edgeTtsService, EdgeTtsConfig } from './edgeTTS'
@@ -17,7 +18,7 @@ class GlobalTTSService {
     private gbaseService = GBaseTTSService
 
     private duiService = duiTtsService
-    
+
     private edgeService = edgeTtsService
 
     /**
@@ -32,17 +33,34 @@ class GlobalTTSService {
     }
 
     /**
+     * 获取当前系统配置的TTS服务提供商
+     * @returns TTSServiceProvider
+     */
+    static getCurrentProvider(): TTSServiceProvider {
+        try {
+            const systemStore = useSystemStore()
+            return systemStore.ttsServiceProvider || DEFAULT_TTS_PROVIDER
+        } catch (error) {
+            console.warn('Failed to get TTS provider from store, using default:', error)
+            return DEFAULT_TTS_PROVIDER
+        }
+    }
+
+    /**
      * 生成语音 - 不自动重试
      * @param options TTS选项
-     * @param provider 指定TTS服务提供者，默认使用GBASE
+     * @param provider 指定TTS服务提供者，默认使用系统配置
      * @returns TTS结果
      */
     async synthesize(
         options: GlobalTTSOptions,
-        provider: TTSServiceProvider = DEFAULT_TTS_PROVIDER
+        provider: TTSServiceProvider | null = null
     ): Promise<TTSResult> {
+        // 如果没有指定provider，则使用系统配置的provider
+        const actualProvider = provider || GlobalTTSService.getCurrentProvider()
+
         // 根据指定的服务提供者选择对应的服务
-        switch (provider) {
+        switch (actualProvider) {
             case TTSServiceProvider.DUI: {
                 return this.synthesizeWithDui(options.text, {
                     voiceId: options.voiceId,
@@ -51,7 +69,7 @@ class GlobalTTSService {
                     audioType: options.audioType
                 })
             }
-            
+
             case TTSServiceProvider.EDGE: {
                 return this.synthesizeWithEdge(options.text, {
                     voice: options.voiceId,
@@ -101,7 +119,7 @@ class GlobalTTSService {
             audioElement
         }
     }
-    
+
     /**
      * 使用Edge服务生成语音
      * @param text 文本
@@ -109,16 +127,41 @@ class GlobalTTSService {
      * @returns TTS结果
      */
     async synthesizeWithEdge(text: string, config?: Partial<EdgeTtsConfig>): Promise<TTSResult> {
-        const audioElement = await this.edgeService.synthesize(text, config)
+        try {
+            // 应用系统配置的Edge TTS参数
+            let finalConfig = config || {}
 
-        // 由于Edge服务直接返回audio元素，我们需要创建一个blob URL
-        // 注意：这种方式无法获取实际的blob，仅用于统一接口
-        const audioUrl = audioElement.src
+            try {
+                const systemStore = useSystemStore()
 
-        return {
-            audioBlob: new Blob(), // Edge服务不返回blob
-            audioUrl,
-            audioElement
+                // 合并配置，优先使用传入的配置，其次使用系统存储中的配置
+                const storeConfig = systemStore.ttsEdgeConfig || {}
+
+                finalConfig = {
+                    voice: finalConfig.voice ?? storeConfig.voice,
+                    pitch: finalConfig.pitch ?? storeConfig.pitch,
+                    volume: finalConfig.volume ?? storeConfig.volume,
+                    style: finalConfig.style ?? storeConfig.style,
+                    speed: finalConfig.speed ?? storeConfig.speed
+                }
+            } catch (error) {
+                console.warn('Failed to get Edge TTS config from store:', error)
+            }
+
+            const audioElement = await this.edgeService.synthesize(text, finalConfig)
+
+            // 由于Edge服务直接返回audio元素，我们需要创建一个blob URL
+            // 注意：这种方式无法获取实际的blob，仅用于统一接口
+            const audioUrl = audioElement.src
+
+            return {
+                audioBlob: new Blob(), // Edge服务不返回blob
+                audioUrl,
+                audioElement
+            }
+        } catch (error) {
+            console.error('Failed to synthesize with Edge TTS:', error)
+            throw error
         }
     }
 
@@ -129,7 +172,7 @@ class GlobalTTSService {
      */
     async play(
         options: GlobalTTSOptions,
-        provider: TTSServiceProvider = DEFAULT_TTS_PROVIDER
+        provider: TTSServiceProvider | null = null
     ): Promise<void> {
         try {
             const result = await this.synthesize(options, provider)
@@ -149,7 +192,7 @@ class GlobalTTSService {
     async download(
         options: GlobalTTSOptions,
         filename: string = 'tts-audio.wav',
-        provider: TTSServiceProvider = DEFAULT_TTS_PROVIDER
+        provider: TTSServiceProvider | null = null
     ): Promise<void> {
         try {
             const result = await this.synthesize(options, provider)

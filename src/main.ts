@@ -13,15 +13,16 @@ const IconFont = createFromIconfontCN({
     scriptUrl: websiteLogoIconfontUrl
 })
 
-// 异步初始化系统字典
-initSysDictAsync()
-
 const app = createApp(App)
 
 app.component('IconFont', IconFont)
 
-app.use(router)
-    .use(store)
+app.use(store)
+    .use(router)
     .use(VueLazyLoad)
     // .use(Antd)
     .mount('#app')
+
+// 在应用挂载后再初始化系统字典
+// 异步初始化系统字典
+initSysDictAsync()

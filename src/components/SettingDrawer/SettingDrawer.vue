@@ -8,7 +8,8 @@ import {
     PictureOutlined,
     HomeOutlined,
     DeleteOutlined,
-    QuestionCircleOutlined
+    QuestionCircleOutlined,
+    SoundOutlined
 } from '@ant-design/icons-vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
@@ -23,6 +24,7 @@ import alipayRedEnvelopeCode from '@/assets/pic/payment/Alipay_Red_Envelope_Code
 import Coffee from '@/components/common/Coffee.vue'
 import SponsorList from '@/components/common/SponsorList.vue'
 import BackgroundSetting from '@/components/SettingDrawer/BackgroundSetting.vue'
+import TTSSetting from '@/components/SettingDrawer/TTSSetting.vue'
 import { searchEngines } from '@/views/home/homeSettingConfig'
 import { colorList, themeStyleList } from './settingConfig'
 
@@ -46,7 +48,7 @@ const { isShowNewsCard, isShowSearchComponent } = storeToRefs(mainLayoutStore)
 const { isShowCustomShortcuts } = storeToRefs(customShortcutStore)
 
 const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
-const activeKey = ref(['5', '6', '8', '12'])
+const activeKey = ref(['5', '6', '8', '12', '13'])
 const appearanceActiveKey = ref(['1', '2', '3', '4', '7'])
 const homeActiveKey = ref(['9', '10', '11'])
 
@@ -305,6 +307,9 @@ defineExpose({
                         </a-collapse-panel>
                     </a-collapse>
                 </a-collapse-panel>
+
+                <!-- TTS设置面板 -->
+                <TTSSetting />
             </a-collapse>
 
             <a-divider />

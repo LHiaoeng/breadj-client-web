@@ -1,6 +1,8 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
 import { globalTtsService } from '@/services/tts'
+import { useSystemStore } from '@/store/modules/SystemStore'
+import { storeToRefs } from 'pinia'
 import { LoadingOutlined, DownloadOutlined, SoundOutlined } from '@ant-design/icons-vue'
 import { theme } from 'ant-design-vue'
 
@@ -26,6 +28,10 @@ const isLoading = ref(false)
 const hasError = ref(false)
 const audioUrl = ref('')
 const audioElement = ref<HTMLAudioElement | null>(null)
+
+// 获取系统存储实例
+const systemStore = useSystemStore()
+const { ttsServiceProvider, ttsEdgeBaseUrl, ttsEdgeConfig } = storeToRefs(systemStore)
 
 // 清理函数
 const cleanup = () => {
@@ -132,6 +138,16 @@ watch(
         audioUrl.value = ''
     }
 )
+
+// 监听TTS配置变化，重置状态
+watch([ttsServiceProvider, ttsEdgeBaseUrl, ttsEdgeConfig], () => {
+    // TTS配置变化时，重置所有状态
+    cleanup()
+    isPlaying.value = false
+    isLoading.value = false
+    hasError.value = false
+    audioUrl.value = ''
+}, { deep: true })
 
 // 组件卸载前清理
 window.addEventListener('beforeunload', cleanup)

@@ -1,6 +1,8 @@
 import { defineStore } from 'pinia'
 import { theme } from 'ant-design-vue'
 import { defaultBgOpacity, defaultColorPrimary } from '@/config'
+import { TTSServiceProvider } from '@/services/tts/types'
+import { EdgeTtsConfig } from '@/services/tts/edgeTTS'
 
 export interface SystemStateType {
     themeStyle: string
@@ -14,6 +16,10 @@ export interface SystemStateType {
     showTour: boolean // 引导状态
     isFirstVisit: boolean // 是否首次访问
     defaultSearchEngine: string // 默认搜索引擎
+    // TTS 相关配置
+    ttsServiceProvider: TTSServiceProvider // TTS服务提供商
+    ttsEdgeBaseUrl: string // Edge TTS基础URL
+    ttsEdgeConfig: EdgeTtsConfig // Edge TTS配置
 }
 
 function computeAlgorithm(themeStyle: string, compactStyle: boolean) {
@@ -46,7 +52,17 @@ export const useSystemStore = defineStore('SystemStore', {
         mainContentWidth: 60,
         showTour: true, // 默认显示引导
         isFirstVisit: true,
-        defaultSearchEngine: 'baidu' // 默认搜索引擎
+        defaultSearchEngine: 'baidu', // 默认搜索引擎
+        // TTS 默认配置
+        ttsServiceProvider: TTSServiceProvider.GBASE,
+        ttsEdgeBaseUrl: '', // Edge TTS基础URL默认为空，必须由用户提供
+        ttsEdgeConfig: {
+            voice: 'zh-CN-YunxiNeural',
+            speed: 1.0,
+            pitch: 0,
+            volume: 100,
+            style: 'general'
+        }
     }),
     actions: {
         setThemeStyle(themeStyle: string) {
@@ -71,6 +87,16 @@ export const useSystemStore = defineStore('SystemStore', {
         // 设置默认搜索引擎
         setDefaultSearchEngine(engine: string) {
             this.defaultSearchEngine = engine
+        },
+        // TTS 设置相关方法
+        setTtsServiceProvider(provider: TTSServiceProvider) {
+            this.ttsServiceProvider = provider
+        },
+        setTtsEdgeBaseUrl(url: string) {
+            this.ttsEdgeBaseUrl = url
+        },
+        setTtsEdgeConfig(config: EdgeTtsConfig) {
+            this.ttsEdgeConfig = { ...this.ttsEdgeConfig, ...config }
         }
     },
     getters: {
@@ -90,7 +116,10 @@ export const useSystemStore = defineStore('SystemStore', {
             'mainContentWidth',
             'showTour',
             'isFirstVisit',
-            'defaultSearchEngine'
+            'defaultSearchEngine',
+            'ttsServiceProvider',
+            'ttsEdgeBaseUrl',
+            'ttsEdgeConfig'
         ]
     }
 })

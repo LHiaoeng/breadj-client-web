@@ -9,6 +9,7 @@ import {
     getPitchOptions,
     getStyleOptions
 } from './edgeTTSOptions'
+import { useSystemStore } from '@/store/modules/SystemStore'
 
 /**
  * Edge TTS 配置接口
@@ -25,13 +26,9 @@ export interface EdgeTtsConfig {
  * Edge TTS 服务类
  */
 class EdgeTtsService {
-    private baseUrl: string
-
     private defaultConfig: EdgeTtsConfig
 
     constructor() {
-        // 默认使用示例域名，实际可通过系统设置更改
-        this.baseUrl = 'https://tts-voice-magic.lh549902834.workers.dev'
         this.defaultConfig = {
             voice: 'zh-CN-YunxiNeural',
             speed: 1.0,
@@ -42,11 +39,30 @@ class EdgeTtsService {
     }
 
     /**
-     * 设置基础URL
+     * 获取基础URL
+     * @returns 基础URL
+     */
+    private getBaseUrl(): string {
+        try {
+            const systemStore = useSystemStore()
+            // BaseUrl 必须由用户提供，系统不提供默认值
+            if (!systemStore.ttsEdgeBaseUrl || systemStore.ttsEdgeBaseUrl.trim() === '') {
+                throw new Error('Edge TTS BaseUrl is not configured. Please provide a valid BaseUrl in settings.')
+            }
+            return systemStore.ttsEdgeBaseUrl.trim()
+        } catch (error) {
+            console.warn('Failed to get Edge TTS base URL from store:', error)
+            throw error
+        }
+    }
+
+    /**
+     * 设置基础URL（保留此方法以保持向后兼容性）
      * @param url 基础URL
      */
     setBaseUrl(url: string): void {
-        this.baseUrl = url
+        // 此方法现在只用于向后兼容，实际使用时会直接从store获取
+        console.warn('setBaseUrl is deprecated. Base URL is now managed via system store.')
     }
 
     /**
@@ -102,9 +118,11 @@ class EdgeTtsService {
             style: finalConfig.style || this.defaultConfig.style!
         }
 
-        const url = `${this.baseUrl}/v1/audio/speech`
-
         try {
+            // 直接从store获取baseUrl
+            const baseUrl = this.getBaseUrl()
+            const url = `${baseUrl}/v1/audio/speech`
+
             // 使用 axios 发送 POST 请求
             const response = await axios.post(url, requestBody, {
                 responseType: 'blob'
