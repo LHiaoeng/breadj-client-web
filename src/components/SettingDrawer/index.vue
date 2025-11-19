@@ -8,17 +8,18 @@ import {
     SoundOutlined
 } from '@ant-design/icons-vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
-import BackgroundSetting from '@/components/SettingDrawer/BackgroundSetting.vue'
-import AppearanceSetting from '@/components/SettingDrawer/AppearanceSetting.vue'
-import TTSSetting from '@/components/SettingDrawer/TTSSetting.vue'
-import HomeSetting from '@/components/SettingDrawer/HomeSetting.vue'
-import SponsorCard from '@/components/SettingDrawer/SponsorCard.vue'
+import BackgroundSetting from '@/components/SettingDrawer/components/BackgroundSetting.vue'
+import AppearanceSetting from '@/components/SettingDrawer/components/AppearanceSetting.vue'
+import TTSSetting from '@/components/SettingDrawer/components/TTSSetting.vue'
+import HomeSetting from '@/components/SettingDrawer/components/HomeSetting.vue'
+import SponsorCard from '@/components/SettingDrawer/components/SponsorCard.vue'
+import type { CollapseProps } from 'ant-design-vue'
 
 const systemStore = useSystemStore()
 
 const open = ref(false)
-
 const activeKey = ref(['5', '6', '8', '12', '13'])
+const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
 
 // 重新开启引导
 const restartTour = () => {
@@ -53,7 +54,7 @@ defineExpose({
                 <!-- 背景图设置面板 -->
                 <a-collapse-panel key="6">
                     <template #header> <PictureOutlined /> 背景图</template>
-                    <background-setting />
+                    <BackgroundSetting />
                 </a-collapse-panel>
 
                 <!-- 自定义主页面板 -->
