@@ -181,7 +181,7 @@ onMounted(() => {})
 </script>
 
 <template>
-    <div>
+    <div class="home-page">
         <background-layer />
         <main-layer />
         <feedback-layer />
@@ -211,4 +211,13 @@ onMounted(() => {})
     </div>
 </template>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.home-page {
+    margin: 0;
+    padding: 0;
+    background-color: var(--bg-color);
+    overflow: hidden;
+    width: 100%;
+    height: 100%;
+}
+</style>
