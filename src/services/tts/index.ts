@@ -8,7 +8,6 @@ import {
     RetryOptions,
     TTSServiceProviderEnum,
     DEFAULT_TTS_PROVIDER,
-    getTTSProviderOptions,
     registerTTSProvider
 } from './types'
 
@@ -20,10 +19,15 @@ export { getTTSProviderOptions, TTSServiceProviderEnum, registerTTSProvider } fr
 // 自动注册服务提供者
 registerTTSProvider(TTSServiceProviderEnum.GBASE, 'GBASE')
 registerTTSProvider(TTSServiceProviderEnum.DUI, 'DUI')
-registerTTSProvider(TTSServiceProviderEnum.EDGE, 'Edge')
+registerTTSProvider(TTSServiceProviderEnum.EDGE, 'EdgeTTS')
 
 /**
  * 全局TTS服务类
+ *
+ * 添加新的TTS服务：
+ * 1. 在types.ts中的TTSServiceProviderEnum枚举中添加新的服务
+ * 2. 在对应的实现文件中调用registerTTSProvider注册服务
+ * 3. 在GlobalTTSService类中添加对应的服务处理逻辑
  */
 class GlobalTTSService {
     private gbaseService = GBaseTTSService
