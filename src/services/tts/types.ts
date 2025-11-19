@@ -40,29 +40,50 @@ export interface EdgeTtsConfig {
 }
 
 /**
- * TTS服务提供者枚举
- *
- * 添加新的服务提供者：
- * 1. 在此枚举中添加新的值
- * 2. 在对应的服务实现文件中调用registerTTSProvider进行注册
+ * TTS服务提供者配置
  */
-export enum TTSServiceProviderEnum {
-    GBASE = 'gbase',
-    DUI = 'dui',
-    EDGE = 'edge'
+export const TTSServiceProviders = {
+    GBASE: {
+        value: 'gbase',
+        label: 'GBASE'
+    },
+    DUI: {
+        value: 'dui',
+        label: 'DUI'
+    },
+    EDGE: {
+        value: 'edge',
+        label: 'EdgeTTS'
+    }
+} as const
+
+/**
+ * TTS服务提供者值的集合
+ */
+export const TTSServiceProviderValues = Object.fromEntries(
+    Object.entries(TTSServiceProviders).map(([key, provider]) => [key, provider.value])
+) as { [K in keyof typeof TTSServiceProviders]: (typeof TTSServiceProviders)[K]['value'] }
+
+/**
+ * TTS服务提供者标签的集合
+ */
+export const TTSServiceProviderLabels = Object.fromEntries(
+    Object.entries(TTSServiceProviders).map(([key, provider]) => [provider.value, provider.label])
+) as {
+    [K in keyof typeof TTSServiceProviders as (typeof TTSServiceProviders)[K]['value']]: (typeof TTSServiceProviders)[K]['label']
 }
 
 /**
  * 默认TTS服务提供者
  */
-export const DEFAULT_TTS_PROVIDER = TTSServiceProviderEnum.EDGE
+export const DEFAULT_TTS_PROVIDER = TTSServiceProviderValues.EDGE
 
 /**
  * TTS服务提供者选项接口
  */
 export interface TTSProviderOption {
     label: string
-    value: TTSServiceProviderEnum
+    value: string
 }
 
 /**
@@ -70,7 +91,7 @@ export interface TTSProviderOption {
  * @param provider 服务提供者
  * @returns 默认标签
  */
-function getDefaultLabel(provider: TTSServiceProviderEnum): string {
+function getDefaultLabel(provider: string): string {
     // 将驼峰命名转换为合适的标签格式
     return provider.charAt(0).toUpperCase() + provider.slice(1)
 }
@@ -96,7 +117,7 @@ const providerRegistry: TTSProviderRegistry = {}
  * @param provider 服务提供者枚举值
  * @param label 显示标签
  */
-export function registerTTSProvider(provider: TTSServiceProviderEnum, label: string): void {
+export function registerTTSProvider(provider: string, label: string): void {
     providerRegistry[provider] = { label }
 }
 
@@ -110,14 +131,16 @@ export function getTTSProviderOptions(): TTSProviderOption[] {
     // 合并显式注册的服务和枚举中的服务
     const allProviders = new Set([
         ...Object.keys(providerRegistry),
-        ...Object.values(TTSServiceProviderEnum)
+        ...Object.values(TTSServiceProviderValues)
     ])
 
     return Array.from(allProviders).map((provider) => {
-        const providerKey = provider as TTSServiceProviderEnum
         return {
-            value: providerKey,
-            label: providerRegistry[providerKey]?.label || getDefaultLabel(providerKey)
+            value: provider,
+            label:
+                providerRegistry[provider]?.label ||
+                TTSServiceProviderLabels[provider] ||
+                getDefaultLabel(provider)
         }
     })
 }

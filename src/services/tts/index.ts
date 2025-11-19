@@ -6,27 +6,29 @@ import {
     GlobalTTSOptions,
     TTSResult,
     RetryOptions,
-    TTSServiceProviderEnum,
     DEFAULT_TTS_PROVIDER,
-    registerTTSProvider
+    registerTTSProvider,
+    TTSServiceProviderValues,
+    TTSServiceProviderLabels
 } from './types'
 
 // 导出Edge TTS选项数据和服务
 export { edgeTTSOptions } from './edgeTTSOptions'
 export { edgeTtsService } from './edgeTTS'
-export { getTTSProviderOptions, TTSServiceProviderEnum, registerTTSProvider } from './types'
+export { getTTSProviderOptions, registerTTSProvider } from './types'
 
 // 自动注册服务提供者
-registerTTSProvider(TTSServiceProviderEnum.GBASE, 'GBASE')
-registerTTSProvider(TTSServiceProviderEnum.DUI, 'DUI')
-registerTTSProvider(TTSServiceProviderEnum.EDGE, 'EdgeTTS')
+// 使用配置对象中定义的标签进行注册
+Object.entries(TTSServiceProviderLabels).forEach(([provider, label]) => {
+    registerTTSProvider(provider, label)
+})
 
 /**
  * 全局TTS服务类
  *
  * 添加新的TTS服务：
- * 1. 在types.ts中的TTSServiceProviderEnum枚举中添加新的服务
- * 2. 在对应的实现文件中调用registerTTSProvider注册服务
+ * 1. 在types.ts中的TTSServiceProviders对象中添加新的服务配置
+ * 2. 创建对应的服务实现文件
  * 3. 在GlobalTTSService类中添加对应的服务处理逻辑
  */
 class GlobalTTSService {
@@ -49,9 +51,9 @@ class GlobalTTSService {
 
     /**
      * 获取当前系统配置的TTS服务提供商
-     * @returns TTSServiceProviderEnum
+     * @returns string
      */
-    static getCurrentProvider(): TTSServiceProviderEnum {
+    static getCurrentProvider(): string {
         try {
             const systemStore = useSystemStore()
             return systemStore.ttsServiceProvider || DEFAULT_TTS_PROVIDER
@@ -69,14 +71,14 @@ class GlobalTTSService {
      */
     async synthesize(
         options: GlobalTTSOptions,
-        provider: TTSServiceProviderEnum | null = null
+        provider: string | null = null
     ): Promise<TTSResult> {
         // 如果没有指定provider，则使用系统配置的provider
         const actualProvider = provider || GlobalTTSService.getCurrentProvider()
 
         // 根据指定的服务提供者选择对应的服务
         switch (actualProvider) {
-            case TTSServiceProviderEnum.DUI: {
+            case TTSServiceProviderValues.DUI: {
                 return this.synthesizeWithDui(options.text, {
                     voiceId: options.voiceId,
                     speed: options.speed,
@@ -85,7 +87,7 @@ class GlobalTTSService {
                 })
             }
 
-            case TTSServiceProviderEnum.EDGE: {
+            case TTSServiceProviderValues.EDGE: {
                 return this.synthesizeWithEdge(options.text, {
                     voice: options.voiceId,
                     speed: options.speed,
@@ -95,7 +97,7 @@ class GlobalTTSService {
                 })
             }
 
-            case TTSServiceProviderEnum.GBASE:
+            case TTSServiceProviderValues.GBASE:
             default: {
                 // 使用GBase服务
                 const result = await this.gbaseService.generateSpeech({
@@ -187,7 +189,7 @@ class GlobalTTSService {
      */
     async play(
         options: GlobalTTSOptions,
-        provider: TTSServiceProviderEnum | null = null
+        provider: string | null = null
     ): Promise<void> {
         try {
             const result = await this.synthesize(options, provider)
@@ -207,7 +209,7 @@ class GlobalTTSService {
     async download(
         options: GlobalTTSOptions,
         filename: string = 'tts-audio.wav',
-        provider: TTSServiceProviderEnum | null = null
+        provider: string | null = null
     ): Promise<void> {
         try {
             const result = await this.synthesize(options, provider)

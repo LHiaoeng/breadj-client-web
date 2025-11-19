@@ -1,143 +1,110 @@
-# 全局TTS服务
+# TTS 服务模块
 
-该目录包含全局的TTS（文本转语音）服务，整合了多个TTS提供商，提供统一的接口和增强功能。
+## 简介
 
-## 功能特性
+TTS（Text-to-Speech）服务模块为项目提供统一的文本转语音功能接口。通过抽象不同服务提供商的实现细节，提供一致的API供业务层调用。
 
-1. **统一接口** - 通过一个API访问多个TTS服务
-2. **异常处理** - 内置统一的异常处理机制
-3. **音频播放** - 支持直接播放生成的音频
-4. **音频下载** - 支持将生成的音频保存到本地
-5. **手动重试机制** - 提供手动重试方法，支持指数退避
-6. **可配置默认服务** - 可以设置默认使用的TTS服务
-7. **选项数据接口** - 提供各种TTS选项的标准化数据接口
+## 特性
+
+- 多服务提供商支持
+- 统一接口调用
+- 可配置参数
+- 自动重试机制
+- 易于扩展新服务
+
+## 支持的服务提供商
+
+1. **GBASE** - 默认服务
+2. **DUI** - 百度DUI语音服务
+3. **Edge TTS** - 微软Edge TTS服务
 
 ## 使用方法
 
-### 基本使用
+### 基础用法
 
 ```typescript
-import { globalTtsService, TTSServiceProvider } from './index'
+import { globalTtsService } from '@/services/tts'
 
-// 生成语音（使用默认服务）
-const result = await globalTtsService.synthesize({
-  text: '你好，世界！',
-  lang: 'zh'
-})
+// 播放文本
+await globalTtsService.play({ text: '你好，世界！' })
 
-// 指定使用DUI服务生成语音
-const duiResult = await globalTtsService.synthesize({
-  text: '你好，世界！'
-}, TTSServiceProvider.DUI)
+// 下载音频
+await globalTtsService.download({ text: '你好，世界！' }, 'hello.wav')
+```
 
-// 指定使用Edge服务生成语音
-const edgeResult = await globalTtsService.synthesize({
-  text: '你好，世界！',
-  voiceId: 'zh-CN-XiaoxiaoNeural'
-}, TTSServiceProvider.EDGE)
+### 指定服务提供商
 
-// 播放音频（使用默认服务）
+```typescript
+import { globalTtsService, TTSServiceProviderValues } from '@/services/tts'
+
+// 使用Edge TTS服务
+await globalTtsService.play(
+    { text: '你好，世界！' },
+    TTSServiceProviderValues.EDGE
+)
+```
+
+### 高级配置
+
+```typescript
+import { globalTtsService } from '@/services/tts'
+
+// 使用配置参数
 await globalTtsService.play({
-  text: '你好，世界！',
-  lang: 'zh'
-})
-
-// 下载音频（使用默认服务）
-await globalTtsService.download({
-  text: '你好，世界！',
-  lang: 'zh'
-}, 'hello.wav')
-```
-
-### 使用手动重试机制
-
-``typescript
-// 使用手动重试播放音频
-try {
-  await globalTtsService.play({
     text: '你好，世界！',
-    lang: 'zh'
-  })
-} catch (error) {
-  // 手动重试播放
-  await globalTtsService.retry(async () => {
-    await globalTtsService.play({
-      text: '你好，世界！',
-      lang: 'zh'
-    })
-  }, {
-    maxRetries: 5,
-    delay: 1000
-  })
-}
-
-// 重试生成语音
-const result = await globalTtsService.retry(async () => {
-  return await globalTtsService.synthesize({
-    text: '你好，世界！',
-    lang: 'zh'
-  })
-}, {
-  maxRetries: 3,
-  delay: 1000
+    lang: 'zh',
+    voiceId: 'zh-CN-YunxiNeural',
+    speed: 1.2,
+    volume: 80
 })
 ```
 
-### 使用特定服务
+## 配置说明
 
-``typescript
-import { TTSServiceProvider } from './types'
+### 系统配置
 
-// 使用DUI服务
-const result = await globalTtsService.synthesizeWithDui('你好，世界！', {
-  voiceId: 'qiumum_0gushi',
-  speed: 1.2
-})
+TTS服务的相关配置存储在系统Store中，可以通过设置面板进行修改：
 
-// 使用Edge服务
-const edgeResult = await globalTtsService.synthesizeWithEdge('你好，世界！', {
-  voice: 'zh-CN-XiaoxiaoNeural',
-  speed: 1.0,
-  pitch: 0,
-  volume: 100
-})
+- `ttsServiceProvider`: 当前选择的服务提供商
+- `ttsEdgeBaseUrl`: Edge TTS服务的基础URL
+- `ttsEdgeConfig`: Edge TTS服务的具体配置
 
-// 或者通过synthesize方法指定服务提供者
-const result2 = await globalTtsService.synthesize({
-  text: '你好，世界！'
-}, TTSServiceProvider.DUI)
-```
+### Edge TTS配置
 
-### 获取Edge TTS选项数据
+Edge TTS服务支持以下配置项：
 
-``typescript
-import { edgeTTSOptions } from './index'
-
-// 获取所有选项数据
-const { voices, speeds, pitches, styles } = edgeTTSOptions
-
-// 或者通过服务实例获取
-import { edgeTtsService } from './edgeTTS'
-const voiceOptions = edgeTtsService.getVoiceOptions()
-const speedOptions = edgeTtsService.getSpeedOptions()
-const pitchOptions = edgeTtsService.getPitchOptions()
-const styleOptions = edgeTtsService.getStyleOptions()
-```
+- `voice`: 语音类型
+- `speed`: 语速 (0.5-2.0)
+- `pitch`: 音调 (-50-50)
+- `volume`: 音量 (0-100)
+- `style`: 语音风格
 
 ## 添加新的TTS服务
 
 要添加一个新的TTS服务，需要执行以下步骤：
 
-### 1. 在枚举中添加新的服务提供者
+### 1. 在配置对象中添加新的服务提供者
 
-在 [types.ts](file:///F:/webProject/breadj-client-web/src/services/tts/types.ts) 文件中，将新的服务添加到 [TTSServiceProviderEnum](file:///F:/webProject/breadj-client-web/src/services/tts/types.ts#L51-L55) 枚举中：
+在 [types.ts](file:///F:/webProject/breadj-client-web/src/services/tts/types.ts) 文件中，将新的服务添加到 [TTSServiceProviders](file:///F:/webProject/breadj-client-web/src/services/tts/types.ts#L52-L64) 对象中：
 
 ```typescript
-export enum TTSServiceProviderEnum {
-    GBASE = 'gbase',
-    DUI = 'dui',
-    EDGE = 'edge',
-    NEW_SERVICE = 'new-service'  // 添加新服务
+export const TTSServiceProviders = {
+    GBASE: {
+        value: 'gbase',
+        label: 'GBASE'
+    },
+    DUI: {
+        value: 'dui',
+        label: 'DUI'
+    },
+    EDGE: {
+        value: 'edge',
+        label: 'EdgeTTS'
+    },
+    NEW_SERVICE: {
+        value: 'new-service',
+        label: 'New Service'
+    }  // 添加新服务
 }
 ```
 
@@ -145,13 +112,13 @@ export enum TTSServiceProviderEnum {
 
 创建一个新的服务实现文件，例如 `newService.ts`，并实现相应的功能：
 
-```
+```typescript
 // newService.ts
 import axios from 'axios'
-import { registerTTSProvider, TTSServiceProviderEnum } from './types'
+import { registerTTSProvider, TTSServiceProviders } from './types'
 
 // 注册服务提供者
-registerTTSProvider(TTSServiceProviderEnum.NEW_SERVICE, 'New Service')
+registerTTSProvider(TTSServiceProviders.NEW_SERVICE.value, 'New Service')
 
 // 实现服务类
 class NewTtsService {
@@ -169,48 +136,51 @@ export const newTtsService = new NewTtsService()
 
 在 [index.ts](file:///F:/webProject/breadj-client-web/src/services/tts/index.ts) 文件中导入并导出新服务：
 
-```
+```typescript
 import { newTtsService } from './newService'
 
 export { newTtsService } from './newService'
 ```
 
-### 4. 在GlobalTTSService中添加处理逻辑
+### 4. 在GlobalTTSService类中添加处理逻辑
 
-在 [index.ts](file:///F:/webProject/breadj-client-web/src/services/tts/index.ts) 的 [GlobalTTSService](file:///F:/webProject/breadj-client-web/src/services/tts/index.ts#L23-L234) 类中添加新服务的处理逻辑：
+在 [index.ts](file:///F:/webProject/breadj-client-web/src/services/tts/index.ts) 文件的 `GlobalTTSService` 类中添加对应的服务处理逻辑：
 
-```
+```typescript
 class GlobalTTSService {
-    
+    // ... 其他代码
+
     private newService = newTtsService
-    
+
     async synthesize(
         options: GlobalTTSOptions,
-        provider: TTSServiceProviderEnum | null = null
+        provider: string | null = null
     ): Promise<TTSResult> {
-        // 如果没有指定provider，则使用系统配置的provider
-        const actualProvider = provider || GlobalTTSService.getCurrentProvider()
+        // ... 其他代码
 
-        // 根据指定的服务提供者选择对应的服务
         switch (actualProvider) {
-            // ... existing cases ...
-            
-            case TTSServiceProviderEnum.NEW_SERVICE: {
-                // 实现新服务的处理逻辑
-                const audioElement = await this.newService.synthesize(options.text, {
+            // ... 其他case
+
+            case TTSServiceProviderValues.NEW_SERVICE: {
+                // 处理新服务
+                return this.synthesizeWithNewService(options.text, {
                     // 传递配置参数
-                });
-                
-                const audioUrl = audioElement.src;
-                
-                return {
-                    audioBlob: new Blob(),
-                    audioUrl,
-                    audioElement
-                };
+                })
             }
-            
-            // ... existing cases ...
+
+            // ... 其他case
+        }
+    }
+
+    // 添加新服务的处理方法
+    async synthesizeWithNewService(text: string, config?: any): Promise<TTSResult> {
+        const audioElement = await this.newService.synthesize(text, config)
+        const audioUrl = audioElement.src
+
+        return {
+            audioBlob: new Blob(),
+            audioUrl,
+            audioElement
         }
     }
 }
@@ -222,16 +192,16 @@ class GlobalTTSService {
 
 可以通过修改 [types.ts](file:///F:/webProject/breadj-client-web/src/services/tts/types.ts) 文件中的 `DEFAULT_TTS_PROVIDER` 常量来更改默认服务：
 
-```
+```typescript
 // 将默认服务更改为新服务
-export const DEFAULT_TTS_PROVIDER = TTSServiceProviderEnum.NEW_SERVICE
+export const DEFAULT_TTS_PROVIDER = TTSServiceProviderValues.NEW_SERVICE
 ```
 
 ## 配置Edge TTS服务地址
 
 可以通过调用以下方法来配置Edge TTS服务的基础URL：
 
-```
+```typescript
 import { edgeTtsService } from './edgeTTS'
 
 // 设置自定义基础URL

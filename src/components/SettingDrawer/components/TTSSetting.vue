@@ -3,7 +3,7 @@ import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import { type CollapseProps } from 'ant-design-vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
-import { TTSServiceProviderEnum, getTTSProviderOptions } from '@/services/tts/types'
+import { TTSServiceProviderValues, getTTSProviderOptions } from '@/services/tts/types'
 import { edgeTTSOptions } from '@/services/tts'
 
 const systemStore = useSystemStore()
@@ -31,7 +31,7 @@ const ttsServiceProviders = getTTSProviderOptions()
         </a-collapse-panel>
 
         <a-collapse-panel
-            v-if="ttsServiceProvider === TTSServiceProviderEnum.EDGE"
+            v-if="ttsServiceProvider === TTSServiceProviderValues.EDGE"
             key="15"
             header="Edge TTS配置"
         >
