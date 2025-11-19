@@ -10,6 +10,7 @@
 4. **音频下载** - 支持将生成的音频保存到本地
 5. **手动重试机制** - 提供手动重试方法，支持指数退避
 6. **可配置默认服务** - 可以设置默认使用的TTS服务
+7. **选项数据接口** - 提供各种TTS选项的标准化数据接口
 
 ## 使用方法
 
@@ -28,6 +29,12 @@ const result = await globalTtsService.synthesize({
 const duiResult = await globalTtsService.synthesize({
   text: '你好，世界！'
 }, TTSServiceProvider.DUI)
+
+// 指定使用Edge服务生成语音
+const edgeResult = await globalTtsService.synthesize({
+  text: '你好，世界！',
+  voiceId: 'zh-CN-XiaoxiaoNeural'
+}, TTSServiceProvider.EDGE)
 
 // 播放音频（使用默认服务）
 await globalTtsService.play({
@@ -87,10 +94,34 @@ const result = await globalTtsService.synthesizeWithDui('你好，世界！', {
   speed: 1.2
 })
 
+// 使用Edge服务
+const edgeResult = await globalTtsService.synthesizeWithEdge('你好，世界！', {
+  voice: 'zh-CN-XiaoxiaoNeural',
+  speed: 1.0,
+  pitch: 0,
+  volume: 100
+})
+
 // 或者通过synthesize方法指定服务提供者
 const result2 = await globalTtsService.synthesize({
   text: '你好，世界！'
 }, TTSServiceProvider.DUI)
+```
+
+### 获取Edge TTS选项数据
+
+```typescript
+import { edgeTTSOptions } from './index'
+
+// 获取所有选项数据
+const { voices, speeds, pitches, styles } = edgeTTSOptions
+
+// 或者通过服务实例获取
+import { edgeTtsService } from './edgeTTS'
+const voiceOptions = edgeTtsService.getVoiceOptions()
+const speedOptions = edgeTtsService.getSpeedOptions()
+const pitchOptions = edgeTtsService.getPitchOptions()
+const styleOptions = edgeTtsService.getStyleOptions()
 ```
 
 ## 配置默认服务
@@ -100,6 +131,17 @@ const result2 = await globalTtsService.synthesize({
 ```typescript
 // 将默认服务更改为DUI
 export const DEFAULT_TTS_PROVIDER = TTSServiceProvider.DUI
+```
+
+## 配置Edge TTS服务地址
+
+可以通过调用以下方法来配置Edge TTS服务的基础URL：
+
+```typescript
+import { edgeTtsService } from './edgeTTS'
+
+// 设置自定义基础URL
+edgeTtsService.setBaseUrl('https://your-custom-domain.workers.dev')
 ```
 
 ## API参考
@@ -144,6 +186,42 @@ Promise<TTSResult> 对象包含:
 **参数:**
 - `text`: 要转换的文本
 - `config`: DUI配置选项
+
+### globalTtsService.synthesizeWithEdge(text, config)
+
+使用Edge服务生成语音
+
+**参数:**
+- `text`: 要转换的文本
+- `config`: Edge配置选项
+
+### edgeTtsService.getVoiceOptions()
+
+获取Edge TTS语音选项列表
+
+**返回:**
+VoiceOption[] 数组
+
+### edgeTtsService.getSpeedOptions()
+
+获取Edge TTS语速选项列表
+
+**返回:**
+SpeedOption[] 数组
+
+### edgeTtsService.getPitchOptions()
+
+获取Edge TTS音调选项列表
+
+**返回:**
+PitchOption[] 数组
+
+### edgeTtsService.getStyleOptions()
+
+获取Edge TTS风格选项列表
+
+**返回:**
+StyleOption[] 数组
 
 ### globalTtsService.retry(fn, retryOptions)
 

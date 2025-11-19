@@ -1,5 +1,7 @@
 import GBaseTTSService from './gbase'
 import { duiTtsService, DuiTtsConfig } from './dui'
+import { edgeTtsService, EdgeTtsConfig } from './edgeTTS'
+import edgeTTSOptions from './edgeTTSOptions'
 import {
     GlobalTTSOptions,
     TTSResult,
@@ -15,6 +17,8 @@ class GlobalTTSService {
     private gbaseService = GBaseTTSService
 
     private duiService = duiTtsService
+    
+    private edgeService = edgeTtsService
 
     /**
      * 等待指定时间
@@ -45,6 +49,16 @@ class GlobalTTSService {
                     speed: options.speed,
                     volume: options.volume,
                     audioType: options.audioType
+                })
+            }
+            
+            case TTSServiceProvider.EDGE: {
+                return this.synthesizeWithEdge(options.text, {
+                    voice: options.voiceId,
+                    speed: options.speed,
+                    pitch: options.pitch,
+                    volume: options.volume,
+                    style: options.style
                 })
             }
 
@@ -83,6 +97,26 @@ class GlobalTTSService {
 
         return {
             audioBlob: new Blob(), // DUI服务不返回blob
+            audioUrl,
+            audioElement
+        }
+    }
+    
+    /**
+     * 使用Edge服务生成语音
+     * @param text 文本
+     * @param config Edge配置
+     * @returns TTS结果
+     */
+    async synthesizeWithEdge(text: string, config?: Partial<EdgeTtsConfig>): Promise<TTSResult> {
+        const audioElement = await this.edgeService.synthesize(text, config)
+
+        // 由于Edge服务直接返回audio元素，我们需要创建一个blob URL
+        // 注意：这种方式无法获取实际的blob，仅用于统一接口
+        const audioUrl = audioElement.src
+
+        return {
+            audioBlob: new Blob(), // Edge服务不返回blob
             audioUrl,
             audioElement
         }
@@ -171,5 +205,8 @@ class GlobalTTSService {
 
 // 创建并导出单例实例
 export const globalTtsService = new GlobalTTSService()
+
+// 导出Edge TTS选项
+export { edgeTTSOptions }
 
 export default GlobalTTSService

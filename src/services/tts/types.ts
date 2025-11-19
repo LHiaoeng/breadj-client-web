@@ -9,6 +9,8 @@ export interface GlobalTTSOptions {
     speed?: number
     volume?: number
     audioType?: string
+    pitch?: number
+    style?: string
 }
 
 export interface TTSResult {
@@ -29,15 +31,24 @@ export interface DuiTtsConfig {
     audioType: string
 }
 
+export interface EdgeTtsConfig {
+    voice?: string
+    rate?: number
+    pitch?: number
+    volume?: number
+    style?: string
+}
+
 /**
  * TTS服务提供者枚举
  */
 export enum TTSServiceProvider {
     GBASE = 'gbase',
-    DUI = 'dui'
+    DUI = 'dui',
+    EDGE = 'edge'
 }
 
 /**
  * 默认TTS服务提供者
  */
-export const DEFAULT_TTS_PROVIDER = TTSServiceProvider.GBASE
+export const DEFAULT_TTS_PROVIDER = TTSServiceProvider.EDGE
