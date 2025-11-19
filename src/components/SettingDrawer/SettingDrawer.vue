@@ -309,7 +309,10 @@ defineExpose({
                 </a-collapse-panel>
 
                 <!-- TTS设置面板 -->
-                <TTSSetting />
+                <a-collapse-panel key="13">
+                    <template #header> <SoundOutlined /> TTS语音服务</template>
+                    <TTSSetting />
+                </a-collapse-panel>
             </a-collapse>
 
             <a-divider />
