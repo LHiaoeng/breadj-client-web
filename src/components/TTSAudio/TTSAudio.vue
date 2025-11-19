@@ -120,7 +120,7 @@ const downloadAudio = () => {
 
     const link = document.createElement('a')
     link.href = audioUrl.value
-    link.download = 'tts-audio.wav'
+    link.download = 'tts-audio.mp3'
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
