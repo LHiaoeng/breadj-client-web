@@ -1,7 +1,7 @@
 import { defineStore } from 'pinia'
 import { theme } from 'ant-design-vue'
 import { defaultBgOpacity, defaultColorPrimary } from '@/config'
-import { TTSServiceProvider } from '@/services/tts/types'
+import { TTSServiceProviderEnum } from '@/services/tts/types'
 import { EdgeTtsConfig } from '@/services/tts/edgeTTS'
 
 export interface SystemStateType {
@@ -17,7 +17,7 @@ export interface SystemStateType {
     isFirstVisit: boolean // 是否首次访问
     defaultSearchEngine: string // 默认搜索引擎
     // TTS 相关配置
-    ttsServiceProvider: TTSServiceProvider // TTS服务提供商
+    ttsServiceProvider: TTSServiceProviderEnum // TTS服务提供商
     ttsEdgeBaseUrl: string // Edge TTS基础URL
     ttsEdgeConfig: EdgeTtsConfig // Edge TTS配置
 }
@@ -54,7 +54,7 @@ export const useSystemStore = defineStore('SystemStore', {
         isFirstVisit: true,
         defaultSearchEngine: 'baidu', // 默认搜索引擎
         // TTS 默认配置
-        ttsServiceProvider: TTSServiceProvider.GBASE,
+        ttsServiceProvider: TTSServiceProviderEnum.GBASE,
         ttsEdgeBaseUrl: '', // Edge TTS基础URL默认为空，必须由用户提供
         ttsEdgeConfig: {
             voice: 'zh-CN-YunxiNeural',
@@ -89,7 +89,7 @@ export const useSystemStore = defineStore('SystemStore', {
             this.defaultSearchEngine = engine
         },
         // TTS 设置相关方法
-        setTtsServiceProvider(provider: TTSServiceProvider) {
+        setTtsServiceProvider(provider: TTSServiceProviderEnum) {
             this.ttsServiceProvider = provider
         },
         setTtsEdgeBaseUrl(url: string) {

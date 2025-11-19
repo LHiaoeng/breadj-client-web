@@ -7,7 +7,17 @@ export interface PrestigeChromaHubState {
     // 加载状态
     loading: boolean
     // 排序方式: 'new'(由新到旧), 'old'(由旧到新), 'heroDesc'(按英雄臻彩数量由多到少), 'heroAsc'(按英雄臻彩数量由少到多), 'heroIdAsc'(按英雄ID升序), 'heroIdDesc'(按英雄ID降序), 'skinLineDesc'(按皮肤系列臻彩数量由多到少), 'skinLineAsc'(按皮肤系列臻彩数量由少到多), 'universeDesc'(按皮肤宇宙臻彩数量由多到少), 'universeAsc'(按皮肤宇宙臻彩数量由少到多)
-    sortType: 'new' | 'old' | 'heroDesc' | 'heroAsc' | 'heroIdAsc' | 'heroIdDesc' | 'skinLineDesc' | 'skinLineAsc' | 'universeDesc' | 'universeAsc'
+    sortType:
+        | 'new'
+        | 'old'
+        | 'heroDesc'
+        | 'heroAsc'
+        | 'heroIdAsc'
+        | 'heroIdDesc'
+        | 'skinLineDesc'
+        | 'skinLineAsc'
+        | 'universeDesc'
+        | 'universeAsc'
     // 选中的分类IDs
     selectedCids: string[]
     // 分组后的数据
@@ -52,30 +62,31 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
 
         // 获取筛选后的臻彩列表
         filteredPrestigeChromas: (state) => {
-            let result = state.prestigeChromas;
-            
+            let result = state.prestigeChromas
+
             // 如果没有选中任何分类，则返回所有数据
             if (state.selectedCids.length > 0) {
                 // 返回匹配任一选中分类的数据
-                result = result.filter((chroma) => state.selectedCids.includes(chroma.cid));
-            }
-            
-            // 根据搜索关键词过滤
-            if (state.searchKeyword) {
-                const keyword = state.searchKeyword.toLowerCase().trim();
-                result = result.filter((chroma) => 
-                    chroma.itemName.toLowerCase().includes(keyword) || 
-                    chroma.heroName.toLowerCase().includes(keyword) ||
-                    chroma.skinLines.some(skinLine => 
-                        skinLine.name.toLowerCase().includes(keyword)
-                    ) ||
-                    chroma.universes.some(universe => 
-                        universe.name.toLowerCase().includes(keyword)
-                    )
-                );
+                result = result.filter((chroma) => state.selectedCids.includes(chroma.cid))
             }
 
-            return result;
+            // 根据搜索关键词过滤
+            if (state.searchKeyword) {
+                const keyword = state.searchKeyword.toLowerCase().trim()
+                result = result.filter(
+                    (chroma) =>
+                        chroma.itemName.toLowerCase().includes(keyword) ||
+                        chroma.heroName.toLowerCase().includes(keyword) ||
+                        chroma.skinLines.some((skinLine) =>
+                            skinLine.name.toLowerCase().includes(keyword)
+                        ) ||
+                        chroma.universes.some((universe) =>
+                            universe.name.toLowerCase().includes(keyword)
+                        )
+                )
+            }
+
+            return result
         },
 
         // 获取排序后的臻彩列表
@@ -281,13 +292,13 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
                 // 按皮肤系列臻彩数量排序（从多到少）
                 groupArray.sort((a, b) => {
                     // 按数量排序，多到少
-                    return b[1].length - a[1].length;
+                    return b[1].length - a[1].length
                 })
             } else if (state.sortType === 'skinLineAsc') {
                 // 按皮肤系列臻彩数量排序（从少到多）
                 groupArray.sort((a, b) => {
                     // 按数量排序，少到多
-                    return a[1].length - b[1].length;
+                    return a[1].length - b[1].length
                 })
             }
 
@@ -305,13 +316,13 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
                 // 按皮肤宇宙臻彩数量排序（从多到少）
                 groupArray.sort((a, b) => {
                     // 按数量排序，多到少
-                    return b[1].length - a[1].length;
+                    return b[1].length - a[1].length
                 })
             } else if (state.sortType === 'universeAsc') {
                 // 按皮肤宇宙臻彩数量排序（从少到多）
                 groupArray.sort((a, b) => {
                     // 按数量排序，少到多
-                    return a[1].length - b[1].length;
+                    return a[1].length - b[1].length
                 })
             }
 
@@ -330,7 +341,19 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
         },
 
         // 设置排序类型
-        setSortType(sortType: 'new' | 'old' | 'heroDesc' | 'heroAsc' | 'heroIdAsc' | 'heroIdDesc' | 'skinLineDesc' | 'skinLineAsc' | 'universeDesc' | 'universeAsc') {
+        setSortType(
+            sortType:
+                | 'new'
+                | 'old'
+                | 'heroDesc'
+                | 'heroAsc'
+                | 'heroIdAsc'
+                | 'heroIdDesc'
+                | 'skinLineDesc'
+                | 'skinLineAsc'
+                | 'universeDesc'
+                | 'universeAsc'
+        ) {
             this.sortType = sortType
         },
 
@@ -355,7 +378,7 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
         setSearchKeyword(keyword: string) {
             this.searchKeyword = keyword
         },
-        
+
         // 设置背景图片URL
         setBackgroundUrl(url: string | null) {
             this.backgroundUrl = url

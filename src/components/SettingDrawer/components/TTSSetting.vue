@@ -4,9 +4,10 @@ import { SoundOutlined } from '@ant-design/icons-vue'
 import { storeToRefs } from 'pinia'
 import { type CollapseProps } from 'ant-design-vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
-import { TTSServiceProvider } from '@/services/tts/types'
+import { TTSServiceProviderEnum } from '@/services/tts/types'
 import { edgeTtsService } from '@/services/tts/edgeTTS'
 import { edgeTTSOptions } from '@/services/tts'
+import { getTTSProviderOptions } from '@/services/tts/types'
 
 const systemStore = useSystemStore()
 
@@ -18,12 +19,8 @@ const ttsActiveKey = ref(['14', '15'])
 // Edge TTS 选项
 const { voices, speeds, pitches, styles } = edgeTTSOptions
 
-// TTS服务提供商选项
-const ttsServiceProviders = [
-    { label: 'GBASE', value: TTSServiceProvider.GBASE },
-    { label: 'DUI', value: TTSServiceProvider.DUI },
-    { label: 'Edge', value: TTSServiceProvider.EDGE }
-]
+// TTS服务提供商选项 - 通过函数获取
+const ttsServiceProviders = getTTSProviderOptions()
 </script>
 
 <template>
@@ -37,7 +34,7 @@ const ttsServiceProviders = [
         </a-collapse-panel>
 
         <a-collapse-panel
-            v-if="ttsServiceProvider === TTSServiceProvider.EDGE"
+            v-if="ttsServiceProvider === TTSServiceProviderEnum.EDGE"
             key="15"
             header="Edge TTS配置"
         >

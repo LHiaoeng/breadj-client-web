@@ -140,14 +140,18 @@ watch(
 )
 
 // 监听TTS配置变化，重置状态
-watch([ttsServiceProvider, ttsEdgeBaseUrl, ttsEdgeConfig], () => {
-    // TTS配置变化时，重置所有状态
-    cleanup()
-    isPlaying.value = false
-    isLoading.value = false
-    hasError.value = false
-    audioUrl.value = ''
-}, { deep: true })
+watch(
+    [ttsServiceProvider, ttsEdgeBaseUrl, ttsEdgeConfig],
+    () => {
+        // TTS配置变化时，重置所有状态
+        cleanup()
+        isPlaying.value = false
+        isLoading.value = false
+        hasError.value = false
+        audioUrl.value = ''
+    },
+    { deep: true }
+)
 
 // 组件卸载前清理
 window.addEventListener('beforeunload', cleanup)

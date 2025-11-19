@@ -37,12 +37,7 @@ const showSponsorModal = () => {
         >
             <Coffee />
         </a-modal>
-        <a-modal
-            v-model:open="openSponsorModal"
-            :width="800"
-            :footer="null"
-            title="赞助列表"
-        >
+        <a-modal v-model:open="openSponsorModal" :width="800" :footer="null" title="赞助列表">
             <SponsorList />
         </a-modal>
         <a-space class="gift_header" direction="vertical">

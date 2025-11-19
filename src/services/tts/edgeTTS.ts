@@ -1,4 +1,5 @@
 import axios from 'axios'
+import { useSystemStore } from '@/store/modules/SystemStore'
 import {
     VoiceOption,
     SpeedOption,
@@ -9,7 +10,6 @@ import {
     getPitchOptions,
     getStyleOptions
 } from './edgeTTSOptions'
-import { useSystemStore } from '@/store/modules/SystemStore'
 
 /**
  * Edge TTS 配置接口
@@ -47,7 +47,9 @@ class EdgeTtsService {
             const systemStore = useSystemStore()
             // BaseUrl 必须由用户提供，系统不提供默认值
             if (!systemStore.ttsEdgeBaseUrl || systemStore.ttsEdgeBaseUrl.trim() === '') {
-                throw new Error('Edge TTS BaseUrl is not configured. Please provide a valid BaseUrl in settings.')
+                throw new Error(
+                    'Edge TTS BaseUrl is not configured. Please provide a valid BaseUrl in settings.'
+                )
             }
             return systemStore.ttsEdgeBaseUrl.trim()
         } catch (error) {
