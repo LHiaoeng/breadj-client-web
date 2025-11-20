@@ -1,8 +1,7 @@
 import { useSystemStore } from '@/store/modules/SystemStore'
 import gbaseTtsService from './gbase'
-import { DuiTtsService } from './dui'
+import duiTtsService from './dui'
 import edgeTtsService from './edge'
-import type { DuiVoiceOption } from './dui/types'
 import {
     GlobalTTSOptions,
     TTSResult,
@@ -15,22 +14,6 @@ import {
 // 导出Edge TTS选项数据和服务
 export { edgeTTSOptions } from './edge/options'
 export { getTTSProviderOptions, registerTTSProvider } from './types'
-
-/**
- * 获取DUI平台的语音选项列表
- * @returns Promise<DuiVoiceOption[]>
- */
-export async function fetchDuiVoiceOptions(): Promise<DuiVoiceOption[]> {
-    return DuiTtsService.fetchVoiceOptions()
-}
-
-/**
- * 获取所有可用的语音选项列表
- * @returns Promise<DuiVoiceOption[]>
- */
-export async function fetchAllVoiceOptions(): Promise<DuiVoiceOption[]> {
-    return fetchDuiVoiceOptions()
-}
 
 // 自动注册服务提供者
 // 使用配置对象中定义的标签进行注册
@@ -47,8 +30,6 @@ Object.entries(TTSServiceProviderLabels).forEach(([provider, label]) => {
  * 3. 在GlobalTTSService类中添加对应的服务处理逻辑
  */
 class GlobalTTSService {
-    private duiService = new DuiTtsService()
-
     /**
      * 获取当前系统配置的TTS服务提供商
      * @returns string
@@ -69,42 +50,47 @@ class GlobalTTSService {
      * @param provider 指定TTS服务提供者，默认使用系统配置
      * @returns TTS结果
      */
-    async synthesize(
+    static async synthesize(
         options: GlobalTTSOptions,
         provider: string | null = null
     ): Promise<TTSResult> {
         // 如果没有指定provider，则使用系统配置的provider
         const actualProvider = provider || GlobalTTSService.getCurrentProvider()
 
-        // 根据指定的服务提供者选择对应的服务
-        switch (actualProvider) {
-            case TTSServiceProviderValues.DUI: {
-                return this.duiService.synthesize(options.text, {
-                    voiceId: options.voiceId,
-                    speed: options.speed,
-                    volume: options.volume,
-                    audioType: options.audioType
-                })
-            }
+        try {
+            // 根据指定的服务提供者选择对应的服务
+            switch (actualProvider) {
+                case TTSServiceProviderValues.DUI: {
+                    return await duiTtsService.synthesize(options.text, {
+                        voiceId: options.voiceId,
+                        speed: options.speed,
+                        volume: options.volume,
+                        audioType: options.audioType
+                    })
+                }
 
-            case TTSServiceProviderValues.EDGE: {
-                return edgeTtsService.synthesize(options.text, {
-                    voice: options.voiceId,
-                    speed: options.speed,
-                    pitch: options.pitch,
-                    volume: options.volume,
-                    style: options.style
-                })
-            }
+                case TTSServiceProviderValues.EDGE: {
+                    return await edgeTtsService.synthesize(options.text, {
+                        voice: options.voiceId,
+                        speed: options.speed,
+                        pitch: options.pitch,
+                        volume: options.volume,
+                        style: options.style
+                    })
+                }
 
-            case TTSServiceProviderValues.GBASE:
-            default: {
-                // 使用GBase服务
-                return gbaseTtsService.synthesize({
-                    text: options.text,
-                    lang: options.lang || 'zh'
-                })
+                case TTSServiceProviderValues.GBASE:
+                default: {
+                    // 使用GBase服务
+                    return await gbaseTtsService.synthesize({
+                        text: options.text,
+                        lang: options.lang || 'zh'
+                    })
+                }
             }
+        } catch (error) {
+            console.error(`TTS synthesis failed for provider ${actualProvider}:`, error)
+            throw error
         }
     }
 
@@ -113,9 +99,14 @@ class GlobalTTSService {
      * @param options TTS选项
      * @param provider 指定TTS服务提供者
      */
-    async play(options: GlobalTTSOptions, provider: string | null = null): Promise<void> {
-        const result = await this.synthesize(options, provider)
-        await result.audioElement.play()
+    static async play(options: GlobalTTSOptions, provider: string | null = null): Promise<void> {
+        try {
+            const result = await GlobalTTSService.synthesize(options, provider)
+            await result.audioElement.play()
+        } catch (error) {
+            console.error('TTS play failed:', error)
+            throw error
+        }
     }
 
     /**
@@ -124,23 +115,28 @@ class GlobalTTSService {
      * @param filename 文件名
      * @param provider 指定TTS服务提供者
      */
-    async download(
+    static async download(
         options: GlobalTTSOptions,
         filename: string = 'tts-audio.wav',
         provider: string | null = null
     ): Promise<void> {
-        const result = await this.synthesize(options, provider)
+        try {
+            const result = await GlobalTTSService.synthesize(options, provider)
 
-        // 创建下载链接
-        const link = document.createElement('a')
-        link.href = result.audioUrl
-        link.download = filename
-        document.body.appendChild(link)
-        link.click()
-        document.body.removeChild(link)
+            // 创建下载链接
+            const link = document.createElement('a')
+            link.href = result.audioUrl
+            link.download = filename
+            document.body.appendChild(link)
+            link.click()
+            document.body.removeChild(link)
 
-        // 清理URL对象
-        setTimeout(() => URL.revokeObjectURL(result.audioUrl), 1000)
+            // 清理URL对象
+            setTimeout(() => URL.revokeObjectURL(result.audioUrl), 1000)
+        } catch (error) {
+            console.error('TTS download failed:', error)
+            throw error
+        }
     }
 }
 

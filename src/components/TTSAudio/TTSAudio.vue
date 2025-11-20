@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
-import { globalTtsService } from '@/services/tts'
+import GlobalTTSService, { globalTtsService } from '@/services/tts'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { storeToRefs } from 'pinia'
 import { LoadingOutlined, DownloadOutlined, SoundOutlined } from '@ant-design/icons-vue'
@@ -55,7 +55,7 @@ const playAudio = async () => {
         hasError.value = false
 
         // 获取TTS结果
-        const result = await globalTtsService.synthesize({
+        const result = await GlobalTTSService.synthesize({
             text: props.text
         })
 
