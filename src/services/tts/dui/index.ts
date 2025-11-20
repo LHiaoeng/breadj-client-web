@@ -1,42 +1,11 @@
 import axios from 'axios'
-
-/**
- * DUI TTS 配置接口
- */
-export interface DuiTtsConfig {
-    voiceId: string
-    /**
-     * 语速，范围：0-100
-     */
-    speed: number
-    /**
-     * 音量，范围：0.7-2
-     */
-    volume: number
-    audioType: string
-}
-
-/**
- * DUI 语音选项接口
- */
-export interface DuiVoiceOption {
-    id: number
-    voiceName: string
-    voiceId: string
-    displayName: string
-    description: string
-    defaultText: string
-    publish: boolean
-    useCount: number
-    sequence: number
-    labelIdList: number[]
-}
+import type { DuiTtsConfig, DuiVoiceOption } from './types'
 
 /**
  * DUI TTS 服务类
  * <p><a href="https://www.talkinggenie.com/tts">官方网站</a></p>
  */
-class DuiTtsService {
+export class DuiTtsService {
     private readonly baseUrl: string = 'https://dds.dui.ai/runtime/v1/synthesize'
 
     private defaultConfig: DuiTtsConfig = {
@@ -52,7 +21,7 @@ class DuiTtsService {
      * @param config 配置选项
      * @returns 返回音频对象的 Promise
      */
-    async synthesize(text: string, config?: Partial<DuiTtsConfig>): Promise<HTMLAudioElement> {
+    async synthesize(text: string, config?: Partial<DuiTtsConfig>) {
         // 如果没有提供文本，则返回 reject
         if (!text) {
             return Promise.reject(new Error('Text is required'))
@@ -61,17 +30,12 @@ class DuiTtsService {
         // 合并配置
         const finalConfig: DuiTtsConfig = { ...this.defaultConfig, ...config }
 
-        // 处理参数，确保在有效范围内
-        // 当speed或volume未传入时，使用默认值
-        const speed = finalConfig.speed || this.defaultConfig.speed
-        const volume = finalConfig.volume || this.defaultConfig.volume
-
         // 构建 URL
         const params = new URLSearchParams({
             text,
             voiceId: finalConfig.voiceId || this.defaultConfig.voiceId,
-            speed: speed.toString(),
-            volume: volume.toString(),
+            speed: (finalConfig.speed || this.defaultConfig.speed).toString(),
+            volume: (finalConfig.volume || this.defaultConfig.volume).toString(),
             audioType: finalConfig.audioType || this.defaultConfig.audioType
         })
 
@@ -81,11 +45,22 @@ class DuiTtsService {
         const audio = new Audio(url)
 
         // 添加错误处理
-        return new Promise((resolve, reject) => {
-            audio.onloadeddata = () => resolve(audio)
-            audio.onerror = (e) => reject(new Error(`Failed to load audio: ${e}`))
-            audio.load()
-        })
+        return new Promise<{ audioBlob: Blob; audioUrl: string; audioElement: HTMLAudioElement }>(
+            (resolve, reject) => {
+                audio.onloadeddata = () => {
+                    // Since DUI service directly returns audio element, we need to create a blob URL
+                    // Note: This approach cannot get the actual blob, only for unified interface
+                    const audioUrl = audio.src
+                    resolve({
+                        audioBlob: new Blob(), // DUI service doesn't return blob
+                        audioUrl,
+                        audioElement: audio
+                    })
+                }
+                audio.onerror = (e) => reject(new Error(`Failed to load audio: ${e}`))
+                audio.load()
+            }
+        )
     }
 
     /**
@@ -95,13 +70,8 @@ class DuiTtsService {
      * @returns 返回音频播放完成的 Promise
      */
     async play(text: string, config?: Partial<DuiTtsConfig>): Promise<void> {
-        try {
-            const audio = await this.synthesize(text, config)
-            await audio.play()
-        } catch (error) {
-            console.error('Failed to play audio:', error)
-            throw error
-        }
+        const result = await this.synthesize(text, config)
+        await result.audioElement.play()
     }
 
     /**
@@ -129,16 +99,7 @@ class DuiTtsService {
     }
 }
 
-// 创建并导出单例实例
+// Create and export a singleton instance
 export const duiTtsService = new DuiTtsService()
 
-// 兼容旧版本的直接调用方式
-export const getDescriptionAudio = (description: string): void => {
-    if (!description) return
-
-    duiTtsService.play(description).catch((error) => {
-        console.error('TTS play error:', error)
-    })
-}
-
-export default DuiTtsService
+export default duiTtsService

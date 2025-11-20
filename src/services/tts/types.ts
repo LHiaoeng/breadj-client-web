@@ -24,31 +24,6 @@ export interface RetryOptions {
     delay?: number
 }
 
-export interface DuiTtsConfig {
-    voiceId: string
-    speed: number
-    volume: number
-    audioType: string
-}
-
-export interface EdgeTtsConfig {
-    voice?: string
-    rate?: number
-    pitch?: number
-    volume?: number
-    style?: string
-}
-
-export interface VoiceOption {
-    id: string
-    name: string
-    displayName: string
-    description: string
-    locale: string
-    gender: string
-    provider: string
-}
-
 /**
  * TTS服务提供者配置
  */
@@ -144,13 +119,11 @@ export function getTTSProviderOptions(): TTSProviderOption[] {
         ...Object.values(TTSServiceProviderValues)
     ])
 
-    return Array.from(allProviders).map((provider) => {
-        return {
-            value: provider,
-            label:
-                providerRegistry[provider]?.label ||
-                TTSServiceProviderLabels[provider] ||
-                getDefaultLabel(provider)
-        }
-    })
+    return Array.from(allProviders).map((provider) => ({
+        value: provider,
+        label:
+            providerRegistry[provider]?.label ||
+            TTSServiceProviderLabels[provider] ||
+            getDefaultLabel(provider)
+    }))
 }
