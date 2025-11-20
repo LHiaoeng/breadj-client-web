@@ -39,6 +39,16 @@ export interface EdgeTtsConfig {
     style?: string
 }
 
+export interface VoiceOption {
+    id: string
+    name: string
+    displayName: string
+    description: string
+    locale: string
+    gender: string
+    provider: string
+}
+
 /**
  * TTS服务提供者配置
  */

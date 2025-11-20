@@ -5,27 +5,45 @@ import axios from 'axios'
  */
 export interface DuiTtsConfig {
     voiceId: string
+    /**
+     * 语速，范围：0-100
+     */
     speed: number
+    /**
+     * 音量，范围：0.7-2
+     */
     volume: number
     audioType: string
 }
 
 /**
+ * DUI 语音选项接口
+ */
+export interface DuiVoiceOption {
+    id: number
+    voiceName: string
+    voiceId: string
+    displayName: string
+    description: string
+    defaultText: string
+    publish: boolean
+    useCount: number
+    sequence: number
+    labelIdList: number[]
+}
+
+/**
  * DUI TTS 服务类
+ * <p><a href="https://www.talkinggenie.com/tts">官方网站</a></p>
  */
 class DuiTtsService {
-    private readonly baseUrl: string
+    private readonly baseUrl: string = 'https://dds.dui.ai/runtime/v1/synthesize'
 
-    private defaultConfig: DuiTtsConfig
-
-    constructor() {
-        this.baseUrl = 'https://dds.dui.ai/runtime/v1/synthesize'
-        this.defaultConfig = {
-            voiceId: 'qiumum_0gushi',
-            speed: 1,
-            volume: 50,
-            audioType: 'wav'
-        }
+    private defaultConfig: DuiTtsConfig = {
+        voiceId: 'qiumum_0gushi',
+        speed: 1,
+        volume: 100,
+        audioType: 'wav'
     }
 
     /**
@@ -43,13 +61,18 @@ class DuiTtsService {
         // 合并配置
         const finalConfig: DuiTtsConfig = { ...this.defaultConfig, ...config }
 
+        // 处理参数，确保在有效范围内
+        // 当speed或volume未传入时，使用默认值
+        const speed = finalConfig.speed || this.defaultConfig.speed
+        const volume = finalConfig.volume || this.defaultConfig.volume
+
         // 构建 URL
         const params = new URLSearchParams({
-            voiceId: finalConfig.voiceId,
             text,
-            speed: finalConfig.speed.toString(),
-            volume: finalConfig.volume.toString(),
-            audioType: finalConfig.audioType
+            voiceId: finalConfig.voiceId || this.defaultConfig.voiceId,
+            speed: speed.toString(),
+            volume: volume.toString(),
+            audioType: finalConfig.audioType || this.defaultConfig.audioType
         })
 
         const url = `${this.baseUrl}?${params.toString()}`
@@ -61,8 +84,6 @@ class DuiTtsService {
         return new Promise((resolve, reject) => {
             audio.onloadeddata = () => resolve(audio)
             audio.onerror = (e) => reject(new Error(`Failed to load audio: ${e}`))
-
-            // 开始加载音频
             audio.load()
         })
     }
@@ -80,6 +101,30 @@ class DuiTtsService {
         } catch (error) {
             console.error('Failed to play audio:', error)
             throw error
+        }
+    }
+
+    /**
+     * 获取DUI平台的语音选项列表
+     * @returns Promise<DuiVoiceOption[]>
+     */
+    static async fetchVoiceOptions(): Promise<DuiVoiceOption[]> {
+        try {
+            const response = await axios.get(
+                'https://www.talkinggenie.com/api/v2/website/ttsVoice/page',
+                {
+                    params: {
+                        page: 1,
+                        pageSize: 1000,
+                        publish: true
+                    }
+                }
+            )
+
+            return response.data.result?.content || []
+        } catch (error) {
+            console.error('获取DUI语音选项失败:', error)
+            return []
         }
     }
 }

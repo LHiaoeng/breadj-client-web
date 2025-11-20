@@ -1,6 +1,6 @@
 import { useSystemStore } from '@/store/modules/SystemStore'
 import GBaseTTSService from './gbase'
-import { duiTtsService, DuiTtsConfig } from './dui'
+import DuiTtsService, { duiTtsService, DuiTtsConfig, DuiVoiceOption } from './dui'
 import { edgeTtsService, EdgeTtsConfig } from './edgeTTS'
 import {
     GlobalTTSOptions,
@@ -16,6 +16,22 @@ import {
 export { edgeTTSOptions } from './edgeTTSOptions'
 export { edgeTtsService } from './edgeTTS'
 export { getTTSProviderOptions, registerTTSProvider } from './types'
+
+/**
+ * 获取DUI平台的语音选项列表
+ * @returns Promise<DuiVoiceOption[]>
+ */
+export async function fetchDuiVoiceOptions(): Promise<DuiVoiceOption[]> {
+    return DuiTtsService.fetchVoiceOptions()
+}
+
+/**
+ * 获取所有可用的语音选项列表
+ * @returns Promise<DuiVoiceOption[]>
+ */
+export async function fetchAllVoiceOptions(): Promise<DuiVoiceOption[]> {
+    return fetchDuiVoiceOptions()
+}
 
 // 自动注册服务提供者
 // 使用配置对象中定义的标签进行注册
@@ -187,10 +203,7 @@ class GlobalTTSService {
      * @param options TTS选项
      * @param provider 指定TTS服务提供者
      */
-    async play(
-        options: GlobalTTSOptions,
-        provider: string | null = null
-    ): Promise<void> {
+    async play(options: GlobalTTSOptions, provider: string | null = null): Promise<void> {
         try {
             const result = await this.synthesize(options, provider)
             await result.audioElement.play()
