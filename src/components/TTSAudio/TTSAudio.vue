@@ -1,6 +1,6 @@
 <script setup lang="ts">
 import { ref, watch, computed } from 'vue'
-import GlobalTTSService, { globalTtsService } from '@/services/tts'
+import GlobalTTSService from '@/services/tts'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { storeToRefs } from 'pinia'
 import { LoadingOutlined, DownloadOutlined, SoundOutlined } from '@ant-design/icons-vue'
