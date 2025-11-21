@@ -126,7 +126,11 @@ watchEffect(() => {
 
 <template>
     <div v-if="isShowCustomShortcuts" class="custom-shortcut-container">
-        <a-card v-show="isScrollShow">
+        <a-card
+            v-show="isScrollShow"
+            class="shortcut-card"
+            :body-style="{ height: '100%', 'overflow-y': 'auto' }"
+        >
             <div class="shortcut-grid">
                 <ShortcutItem
                     v-for="shortcut in shortcuts"
@@ -159,29 +163,22 @@ watchEffect(() => {
 
 <style scoped lang="scss">
 .custom-shortcut-container {
-    .shortcut-header {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        margin-bottom: 16px;
+    .shortcut-card {
+        height: 100%;
 
-        h3 {
-            margin: 0;
+        .shortcut-grid {
+            display: grid;
+            gap: 16px;
+            width: 100%;
+            // 确保即使不满一行也居中显示
+            grid-template-columns: repeat(auto-fit, minmax($shortcutItemWidth, max-content));
+            justify-content: center;
         }
-    }
 
-    .shortcut-grid {
-        display: grid;
-        gap: 16px;
-        width: 100%;
-        // 确保即使不满一行也居中显示
-        grid-template-columns: repeat(auto-fit, minmax($shortcutItemWidth, max-content));
-        justify-content: center;
-    }
-
-    .empty-shortcuts {
-        padding: 24px 0;
-        text-align: center;
+        .empty-shortcuts {
+            padding: 24px 0;
+            text-align: center;
+        }
     }
 }
 </style>
