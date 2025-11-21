@@ -2,7 +2,8 @@ import { defineStore } from 'pinia'
 import { theme } from 'ant-design-vue'
 import { defaultBgOpacity, defaultColorPrimary } from '@/config'
 import { TTSServiceProviderValues } from '@/services/tts/types'
-import { EdgeTtsConfig } from '@/services/tts/edgeTTS'
+import { EdgeTtsConfig } from '@/services/tts/edge/types'
+import { DuiTtsConfig } from '@/services/tts/dui/types'
 
 export interface SystemStateType {
     themeStyle: string
@@ -20,6 +21,7 @@ export interface SystemStateType {
     ttsServiceProvider: string // TTS服务提供商
     ttsEdgeBaseUrl: string // Edge TTS基础URL
     ttsEdgeConfig: EdgeTtsConfig // Edge TTS配置
+    ttsDuiConfig: DuiTtsConfig // DUI TTS配置
 }
 
 function computeAlgorithm(themeStyle: string, compactStyle: boolean) {
@@ -62,6 +64,12 @@ export const useSystemStore = defineStore('SystemStore', {
             pitch: 0,
             volume: 100,
             style: 'general'
+        },
+        ttsDuiConfig: {
+            voiceId: 'qiumum_0gushi',
+            speed: 1,
+            volume: 100,
+            audioType: 'wav'
         }
     }),
     actions: {
@@ -97,6 +105,10 @@ export const useSystemStore = defineStore('SystemStore', {
         },
         setTtsEdgeConfig(config: EdgeTtsConfig) {
             this.ttsEdgeConfig = { ...this.ttsEdgeConfig, ...config }
+        },
+        // 添加DUI TTS配置设置方法
+        setTtsDuiConfig(config: DuiTtsConfig) {
+            this.ttsDuiConfig = { ...this.ttsDuiConfig, ...config }
         }
     },
     getters: {
@@ -119,7 +131,8 @@ export const useSystemStore = defineStore('SystemStore', {
             'defaultSearchEngine',
             'ttsServiceProvider',
             'ttsEdgeBaseUrl',
-            'ttsEdgeConfig'
+            'ttsEdgeConfig',
+            'ttsDuiConfig' // 添加DUI配置到持久化存储
         ]
     }
 })

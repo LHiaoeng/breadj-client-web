@@ -4,11 +4,11 @@
 export interface DuiTtsConfig {
     voiceId: string
     /**
-     * 语速，范围：0-100
+     * 语速，范围：0.7-2.0，步长：0.1
      */
     speed: number
     /**
-     * 音量，范围：0.7-2
+     * 音量，范围：0-100，步长：1
      */
     volume: number
     audioType: string
