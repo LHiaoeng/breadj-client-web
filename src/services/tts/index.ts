@@ -56,26 +56,30 @@ class GlobalTTSService {
     ): Promise<TTSResult> {
         // 如果没有指定provider，则使用系统配置的provider
         const actualProvider = provider || GlobalTTSService.getCurrentProvider()
-
+        const systemStore = useSystemStore()
         try {
             // 根据指定的服务提供者选择对应的服务
             switch (actualProvider) {
                 case TTSServiceProviderValues.DUI: {
+                    const { voiceId, speed, volume, audioType } = systemStore.ttsDuiConfig
+
                     return await duiTtsService.synthesize(options.text, {
-                        voiceId: options.voiceId,
-                        speed: options.speed,
-                        volume: options.volume,
-                        audioType: options.audioType
+                        voiceId: options.voiceId || voiceId,
+                        speed: options.speed || speed,
+                        volume: options.volume || volume,
+                        audioType: options.audioType || audioType
                     })
                 }
 
                 case TTSServiceProviderValues.EDGE: {
+                    const { voice, speed, pitch, volume, style } = systemStore.ttsEdgeConfig
+
                     return await edgeTtsService.synthesize(options.text, {
-                        voice: options.voiceId,
-                        speed: options.speed,
-                        pitch: options.pitch,
-                        volume: options.volume,
-                        style: options.style
+                        voice: options.voiceId || voice,
+                        speed: options.speed || speed,
+                        pitch: options.pitch || pitch,
+                        volume: options.volume || volume,
+                        style: options.style || style
                     })
                 }
 

@@ -44,15 +44,6 @@ const loadDuiVoiceOptions = async () => {
 // 初始化时加载DUI语音选项
 loadDuiVoiceOptions()
 
-// 监听DUI配置变化并保存到store
-watch(
-    ttsDuiConfig,
-    (newConfig) => {
-        systemStore.setTtsDuiConfig(newConfig)
-    },
-    { deep: true }
-)
-
 // TTS服务提供商选项 - 通过函数获取
 const ttsServiceProviders = getTTSProviderOptions()
 </script>
@@ -83,7 +74,7 @@ const ttsServiceProviders = getTTSProviderOptions()
                     />
                 </a-form-item>
 
-                <a-form-item label="语速 (0.7-2.0)">
+                <a-form-item label="语速">
                     <a-slider
                         v-model:value="ttsDuiConfig.speed"
                         :marks="{ 0.7: '0.7', 1: '1', 1.5: '1.5', 2: '2' }"
@@ -93,7 +84,7 @@ const ttsServiceProviders = getTTSProviderOptions()
                     />
                 </a-form-item>
 
-                <a-form-item label="音量 (0-100)">
+                <a-form-item label="音量">
                     <a-slider
                         v-model:value="ttsDuiConfig.volume"
                         :marks="{ 0: '0', 25: '25', 50: '50', 75: '75', 100: '100' }"
@@ -103,13 +94,13 @@ const ttsServiceProviders = getTTSProviderOptions()
                     />
                 </a-form-item>
 
-                <!--                <a-form-item label="音频格式">-->
-                <!--                    <a-select-->
-                <!--                        v-model:value="ttsDuiConfig.audioType"-->
-                <!--                        :options="duiAudioTypes"-->
-                <!--                        placeholder="请选择音频格式"-->
-                <!--                    />-->
-                <!--                </a-form-item>-->
+                <a-form-item label="音频格式">
+                    <a-select
+                        v-model:value="ttsDuiConfig.audioType"
+                        :options="duiAudioTypes"
+                        placeholder="请选择音频格式"
+                    />
+                </a-form-item>
             </a-form>
         </a-collapse-panel>
 
@@ -190,7 +181,6 @@ const ttsServiceProviders = getTTSProviderOptions()
                         :max="100"
                         :step="1"
                     />
-                    <div class="slider-value">当前值: {{ ttsEdgeConfig.volume }}</div>
                 </a-form-item>
             </a-form>
         </a-collapse-panel>

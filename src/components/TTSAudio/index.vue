@@ -39,7 +39,7 @@ const audioElement = ref<HTMLAudioElement | null>(null)
 
 // 获取系统存储实例
 const systemStore = useSystemStore()
-const { ttsServiceProvider, ttsEdgeBaseUrl, ttsEdgeConfig } = storeToRefs(systemStore)
+const { ttsServiceProvider, ttsEdgeBaseUrl, ttsEdgeConfig, ttsDuiConfig } = storeToRefs(systemStore)
 
 // 清理函数
 const cleanup = () => {
@@ -75,6 +75,26 @@ const formatFilename = (filename: string): string => {
 
     // 如果处理后为空，则返回默认名称
     return formatted || 'tts-audio'
+}
+
+/**
+ * 获取音频文件扩展名
+ * @returns 文件扩展名，例如 'mp3' 或 'wav'
+ */
+const getAudioExtension = (): string => {
+    // 根据当前TTS服务提供商获取对应的音频格式
+    switch (ttsServiceProvider.value) {
+        case 'dui':
+            // DUI服务可以从配置中获取audioType
+            return ttsDuiConfig.value.audioType || 'wav'
+        case 'edge':
+            // Edge TTS默认使用mp3格式
+            return 'mp3'
+        case 'gbase':
+        default:
+            // GBase服务默认使用mp3格式
+            return 'mp3'
+    }
 }
 
 // 播放音频
@@ -151,10 +171,11 @@ const downloadAudio = () => {
     if (!audioUrl.value) return
 
     const filename = formatFilename(props.title || 'tts-audio')
+    const extension = getAudioExtension()
 
     const link = document.createElement('a')
     link.href = audioUrl.value
-    link.download = `${filename}.mp3`
+    link.download = `${filename}.${extension}`
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -175,7 +196,7 @@ watch(
 
 // 监听TTS配置变化，重置状态
 watch(
-    [ttsServiceProvider, ttsEdgeBaseUrl, ttsEdgeConfig],
+    [ttsServiceProvider, ttsEdgeBaseUrl, ttsEdgeConfig, ttsDuiConfig],
     () => {
         // TTS配置变化时，重置所有状态
         cleanup()

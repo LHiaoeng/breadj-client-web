@@ -41,18 +41,21 @@ export class DuiTtsService {
 
         const url = `${this.baseUrl}?${params.toString()}`
 
+        const response = await axios.get(url, {
+            responseType: 'blob'
+        })
+
+        const audioUrl = URL.createObjectURL(response.data)
+
         // 创建并返回音频对象
-        const audio = new Audio(url)
+        const audio = new Audio(audioUrl)
 
         // 添加错误处理
         return new Promise<{ audioBlob: Blob; audioUrl: string; audioElement: HTMLAudioElement }>(
             (resolve, reject) => {
                 audio.onloadeddata = () => {
-                    // Since DUI service directly returns audio element, we need to create a blob URL
-                    // Note: This approach cannot get the actual blob, only for unified interface
-                    const audioUrl = audio.src
                     resolve({
-                        audioBlob: new Blob(), // DUI service doesn't return blob
+                        audioBlob: response.data,
                         audioUrl,
                         audioElement: audio
                     })
