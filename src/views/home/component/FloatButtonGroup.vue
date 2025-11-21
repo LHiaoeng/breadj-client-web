@@ -24,7 +24,7 @@ import {
 } from '@/api/background'
 import CopyrightUrl from '@/components/common/CopyrightUrl.vue'
 import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
-import TTSAudio from '@/components/TTSAudio/TTSAudio.vue'
+import TTSAudio from '@/components/TTSAudio'
 
 defineProps<{
     vertical?: {
@@ -174,7 +174,11 @@ onMounted(() => {})
                             />
                             <p class="museumCardCredits backgroundGallery">
                                 {{ background.description }}
-                                <TTSAudio style="margin-left: 4px" :text="background.description" />
+                                <TTSAudio
+                                    style="margin-left: 4px"
+                                    :text="background.description"
+                                    :title="background.title"
+                                />
                             </p>
                         </div>
                         <CopyrightUrl

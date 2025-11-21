@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, watch, computed } from 'vue'
+import { ref, watch, computed, onUnmounted } from 'vue'
 import GlobalTTSService from '@/services/tts'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { storeToRefs } from 'pinia'
@@ -7,11 +7,19 @@ import { LoadingOutlined, DownloadOutlined, SoundOutlined } from '@ant-design/ic
 import { theme } from 'ant-design-vue'
 
 interface Props {
+    /**
+     * 要转换为语音的文本内容
+     */
     text?: string
+    /**
+     * 下载音频文件时使用的文件名
+     */
+    title?: string
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    text: ''
+    text: '',
+    title: 'tts-audio'
 })
 
 const { useToken } = theme
@@ -44,6 +52,27 @@ const cleanup = () => {
         URL.revokeObjectURL(audioUrl.value)
         audioUrl.value = ''
     }
+}
+
+/**
+ * 格式化文件名，移除不合法字符
+ * @param filename 原始文件名
+ * @returns 格式化后的文件名
+ */
+const formatFilename = (filename: string): string => {
+    // 替换不适用于文件系统的字符为下划线
+    let formatted = filename.replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
+    
+    // 去除首尾空格
+    formatted = formatted.trim()
+    
+    // 限制文件名长度（Windows系统限制为255个字符）
+    if (formatted.length > 250) {
+        formatted = formatted.substring(0, 250)
+    }
+    
+    // 如果处理后为空，则返回默认名称
+    return formatted || 'tts-audio'
 }
 
 // 播放音频
@@ -118,9 +147,11 @@ const togglePlay = async () => {
 const downloadAudio = () => {
     if (!audioUrl.value) return
 
+    const filename = formatFilename(props.title || 'tts-audio')
+    
     const link = document.createElement('a')
     link.href = audioUrl.value
-    link.download = 'tts-audio.mp3'
+    link.download = `${filename}.mp3`
     document.body.appendChild(link)
     link.click()
     document.body.removeChild(link)
@@ -154,6 +185,12 @@ watch(
 )
 
 // 组件卸载前清理
+onUnmounted(() => {
+    cleanup()
+    window.removeEventListener('beforeunload', cleanup)
+})
+
+// 页面卸载前清理
 window.addEventListener('beforeunload', cleanup)
 </script>
 
