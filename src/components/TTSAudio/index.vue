@@ -61,22 +61,25 @@ const cleanup = () => {
  */
 const formatFilename = (filename: string): string => {
     // 替换不适用于文件系统的字符为下划线
+    // 包括Windows保留字符和控制字符(0-31)
+    // eslint-disable-next-line no-control-regex
     let formatted = filename.replace(/[<>:"/\\|?*\x00-\x1F]/g, '_')
-    
+
     // 去除首尾空格
     formatted = formatted.trim()
-    
+
     // 限制文件名长度（Windows系统限制为255个字符）
     if (formatted.length > 250) {
         formatted = formatted.substring(0, 250)
     }
-    
+
     // 如果处理后为空，则返回默认名称
     return formatted || 'tts-audio'
 }
 
 // 播放音频
 const playAudio = async () => {
+    // 如果没有文本内容，直接返回
     if (!props.text) return
 
     try {
@@ -148,7 +151,7 @@ const downloadAudio = () => {
     if (!audioUrl.value) return
 
     const filename = formatFilename(props.title || 'tts-audio')
-    
+
     const link = document.createElement('a')
     link.href = audioUrl.value
     link.download = `${filename}.mp3`
