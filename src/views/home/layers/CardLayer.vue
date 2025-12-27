@@ -1,10 +1,16 @@
 <script setup lang="ts">
 import NewsCard from '@/views/home/component/NewsCard.vue'
 import { CustomShortcut } from '@/components/CustomShortcut'
+import { storeToRefs } from 'pinia'
+import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
+
+const mainLayoutStore = useMainLayoutStore()
+
+const { scrollPosition } = storeToRefs(mainLayoutStore)
 </script>
 
 <template>
-    <div class="cardLayer">
+    <div class="cardLayer" v-if="scrollPosition === 0">
         <a-flex class="cardLayer-container" gap="large" vertical>
             <NewsCard />
             <CustomShortcut class="cardLayer-shortcut" />
