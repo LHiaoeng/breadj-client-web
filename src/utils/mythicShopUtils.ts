@@ -416,7 +416,10 @@ export const useMythicShopData = () => {
                     bakAssetsUrl = `${bigImgBaseUrl + item.instanceId}.jpg`
 
                     if (!item.assetsUrl || !item.assetsUrl.includes(baseUrl)) {
-                        assetsUrl = `${baseUrl + item.heroInfo.alias}_${item.instanceId}.jpg`
+                        // 745c2445-c6da-4335-aefd-16cc5e792058 灰烬骑士 莫德凯撒 官方原画不存在
+                        if (item.instanceId !== '745c2445-c6da-4335-aefd-16cc5e792058') {
+                            assetsUrl = `${baseUrl + item.heroInfo.alias}_${item.instanceId}.jpg`
+                        }
                     }
                 }
 

@@ -856,6 +856,19 @@ const onImageLoad = (item: Item, groupName: string, itemIndex: number) => {
     }
 }
 
+// 新增：处理图片加载错误的方法
+const handleImageError = (e: Event, item: Item) => {
+    const target = e.target as HTMLImageElement
+
+    // 使用dataset属性记录是否已经尝试过备用链接，防止死循环
+    if (!target.dataset.errorHandled) {
+        if (item.bakAssetsUrl && target.src !== item.bakAssetsUrl) {
+            target.dataset.errorHandled = 'true'
+            target.src = item.bakAssetsUrl
+        }
+    }
+}
+
 // 新增：检查是否有动态视频壁纸
 const hasVideoWallpaper = (item: Item): boolean => {
     return !!(
@@ -1093,17 +1106,7 @@ const getVideoImgUrl = (item: Item): string | undefined => {
                                                     :src="item.assetsUrl || item.bakAssetsUrl"
                                                     :alt="item.shopItemName"
                                                     loading="lazy"
-                                                    @error="
-                                                        (e) => {
-                                                            const target = e.target
-                                                            if (
-                                                                item.bakAssetsUrl &&
-                                                                target.src !== item.bakAssetsUrl
-                                                            ) {
-                                                                target.src = item.bakAssetsUrl
-                                                            }
-                                                        }
-                                                    "
+                                                    @error="(e) => handleImageError(e, item)"
                                                 />
                                             </template>
                                             <!-- 显示截止时间和下次刷新时间（时间不一致时在商品右上角显示） -->
