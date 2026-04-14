@@ -1,6 +1,6 @@
 import { defineConfig, loadEnv, PluginOption } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import { resolve } from 'path'
+import { resolve } from 'node:path'
 import viteCompression from 'vite-plugin-compression'
 import Components from 'unplugin-vue-components/vite'
 import { AntDesignVueResolver } from 'unplugin-vue-components/resolvers'
@@ -94,23 +94,28 @@ export default defineConfig(({ mode, command }) => {
             }
         },
         build: {
+            assetsInlineLimit: 4096, // 小于此阈值的导入或引用资源将内联为 base64 编码，以避免额外的 http 请求
+            emptyOutDir: true, // Vite 会在构建时清空该目录
             // 禁用 gzip 压缩大小报告，以提升构建性能
             brotliSize: false,
-            /** 配置打包问js,css,img分别在不同文件夹start */
+            // 更新默认浏览器目标到 Vite 8 的标准
+            target: 'baseline-widely-available',
+            /** 配置打包问 js,css,img 分别在不同文件夹 start */
             assetsDir: 'static/img/',
             rollupOptions: {
                 output: {
                     chunkFileNames: 'static/js/[name]-[hash].js',
                     entryFileNames: 'static/js/[name]-[hash].js',
                     assetFileNames: 'static/[ext]/[name]-[hash].[ext]',
-                    manualChunks(id) {
+                    manualChunks: (id: string) => {
                         if (id.includes('node_modules')) {
-                            return 'vendor'
+                            return id.toString().split('node_modules/')[1].split('/')[0].toString() // 拆分多个 vendors
                         }
+                        return 'vendor'
                     }
                 }
             }
-            /** 配置打包问js,css,img分别在不同文件夹end */
+            /** 配置打包问 js,css,img 分别在不同文件夹 end */
         }
     }
 })
