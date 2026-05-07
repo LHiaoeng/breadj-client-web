@@ -54,6 +54,7 @@ const sortOptions = ref([
 // 当前选中的排序方式
 const currentSortType = ref(prestigeChromaStore.sortType)
 const selectedCids = ref<string[]>([...prestigeChromaStore.selectedCids])
+const newChromaOnly = ref(prestigeChromaStore.newChromaOnly)
 const searchKeyword = ref(prestigeChromaStore.searchKeyword)
 
 // 计算每个分类的臻彩数量
@@ -72,6 +73,11 @@ const categoryOptionsWithCount = computed(() => {
 // 计算筛选后的臻彩数量
 const filteredPrestigeChromasCount = computed(() => {
     return prestigeChromaStore.filteredPrestigeChromas.length
+})
+
+// 计算新增臻彩数量
+const newPrestigeChromasCount = computed(() => {
+    return prestigeChromaStore.prestigeChromas.filter((chroma) => chroma.isNew === 1).length
 })
 
 // 监听排序方式变化
@@ -119,6 +125,19 @@ watch(
     },
     { deep: true }
 )
+
+// 监听新增臻彩筛选变化
+watch(newChromaOnly, (newVal) => {
+    prestigeChromaStore.setNewChromaOnly(newVal)
+
+    // 滚动到顶部
+    setTimeout(() => {
+        window.scrollTo({
+            top: 0,
+            behavior: 'smooth' // 平滑滚动到顶部
+        })
+    }, 0)
+})
 
 // 监听搜索关键词变化
 watch(searchKeyword, (newVal) => {
@@ -175,6 +194,13 @@ onMounted(() => {
 
             <a-form-item label="臻彩分类">
                 <a-space :size="[0, 8]" wrap>
+                    <a-checkable-tag
+                        :checked="newChromaOnly"
+                        @change="(checked: boolean) => (newChromaOnly = checked)"
+                        class="category-tag new-chroma-tag"
+                    >
+                        新增臻彩 ({{ newPrestigeChromasCount }})
+                    </a-checkable-tag>
                     <a-checkable-tag
                         :checked="
                             selectedCids.length === prestigeChromaStore.categoryOptions.length &&
@@ -260,6 +286,10 @@ onMounted(() => {
 }
 
 .select-all-tag {
+    font-weight: bold;
+}
+
+.new-chroma-tag {
     font-weight: bold;
 }
 </style>

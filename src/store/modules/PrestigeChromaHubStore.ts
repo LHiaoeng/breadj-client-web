@@ -20,6 +20,8 @@ export interface PrestigeChromaHubState {
         | 'universeAsc'
     // 选中的分类IDs
     selectedCids: string[]
+    // 是否只看新增臻彩
+    newChromaOnly: boolean
     // 分组后的数据
     groupedChromas: Map<number, PrestigeChroma[]>
     // 搜索关键词
@@ -34,6 +36,7 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
         loading: false,
         sortType: 'new',
         selectedCids: [],
+        newChromaOnly: false,
         groupedChromas: new Map(),
         searchKeyword: '',
         backgroundUrl: null
@@ -68,6 +71,10 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
             if (state.selectedCids.length > 0) {
                 // 返回匹配任一选中分类的数据
                 result = result.filter((chroma) => state.selectedCids.includes(chroma.cid))
+            }
+
+            if (state.newChromaOnly) {
+                result = result.filter((chroma) => chroma.isNew === 1)
             }
 
             // 根据搜索关键词过滤
@@ -115,7 +122,7 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
         },
 
         // 获取按英雄分组的数据
-        groupedByHero(state) {
+        groupedByHero() {
             const groups = new Map<number, PrestigeChroma[]>()
             const chromas = this.filteredPrestigeChromas
 
@@ -362,6 +369,11 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
             this.selectedCids = cids
         },
 
+        // 设置是否只看新增臻彩
+        setNewChromaOnly(newChromaOnly: boolean) {
+            this.newChromaOnly = newChromaOnly
+        },
+
         // 切换分类选中状态
         toggleCategory(cid: string) {
             const index = this.selectedCids.indexOf(cid)
@@ -386,7 +398,7 @@ const usePrestigeChromaHubStore = defineStore('PrestigeChromaStore', {
     },
     persist: {
         storage: localStorage,
-        paths: ['sortType', 'selectedCids', 'searchKeyword', 'backgroundUrl']
+        paths: ['sortType', 'selectedCids', 'newChromaOnly', 'searchKeyword', 'backgroundUrl']
     }
 })
 
