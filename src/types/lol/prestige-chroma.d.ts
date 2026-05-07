@@ -38,6 +38,7 @@ export interface PrestigeChroma {
     timgUrl: string
     tid: string
     cname: string
+    isNew: number
     skinLines: SkinLine[]
     universes: SkinUniverse[]
 }

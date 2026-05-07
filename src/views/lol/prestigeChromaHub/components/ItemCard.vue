@@ -34,6 +34,14 @@ const setBackground = () => {
     <a-card hoverable class="prestige-chroma-card">
         <template #cover>
             <div class="image-container">
+                <div
+                    v-if="item.isNew === 1"
+                    class="new-chroma-badge"
+                    aria-label="new"
+                >
+                    <span>new</span>
+                </div>
+
                 <img
                     v-lazy="getBigImageUrl"
                     :alt="item.itemName"
@@ -93,6 +101,7 @@ const setBackground = () => {
 .image-container {
     position: relative;
     width: 100%;
+    overflow: hidden;
 }
 
 .cover-image {
@@ -113,5 +122,63 @@ const setBackground = () => {
     height: auto; /* 高度自适应 */
     object-fit: contain;
     cursor: pointer;
+}
+
+.new-chroma-badge {
+    position: absolute;
+    top: 6px;
+    left: -40px;
+    z-index: 2;
+    width: 108px;
+    height: 21px;
+    overflow: visible;
+    pointer-events: none;
+    background:
+        linear-gradient(
+            90deg,
+            color-mix(in srgb, var(--primaryColor, #1890ff) 82%, #000000) 0%,
+            var(--primaryColor, #1890ff) 52%,
+            color-mix(in srgb, var(--primaryColor, #1890ff) 88%, #ffffff) 100%
+        );
+    border-radius: 0 0 7px 7px;
+    box-shadow: 0 1px 3px rgb(0 0 0 / 22%);
+    transform: rotate(-45deg);
+}
+
+.new-chroma-badge span {
+    display: block;
+    color: #fff;
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 21px;
+    font-family: 'Microsoft YaHei', sans-serif;
+    letter-spacing: 0;
+    text-align: center;
+    text-shadow:
+        0 1px 1px rgb(0 0 0 / 90%),
+        0 0 3px rgb(0 0 0 / 72%),
+        0 0 2px rgb(255 255 255 / 42%);
+    text-transform: uppercase;
+    animation: new-text-breath 2.2s ease-in-out infinite;
+    -webkit-text-stroke: 0.35px rgb(255 255 255 / 48%);
+}
+
+@keyframes new-text-breath {
+    0%,
+    100% {
+        text-shadow:
+            0 1px 1px rgb(0 0 0 / 90%),
+            0 0 3px rgb(0 0 0 / 72%),
+            0 0 2px rgb(255 255 255 / 42%);
+        -webkit-text-stroke-color: rgb(255 255 255 / 42%);
+    }
+
+    50% {
+        text-shadow:
+            0 1px 1px rgb(0 0 0 / 90%),
+            0 0 3px rgb(0 0 0 / 76%),
+            0 0 7px rgb(255 255 255 / 82%);
+        -webkit-text-stroke-color: rgb(255 255 255 / 82%);
+    }
 }
 </style>
