@@ -15,7 +15,7 @@ import {
     formatMythicShopDataForNewsCard,
     goToMythicShop,
     getItemTagConfig
-} from '@/utils/mythicShopUtils'
+} from '@/views/lol/mythicShop/helpers'
 import getHupuLolNews from '@/api/news/hupu'
 
 const mainLayoutStore = useMainLayoutStore()
