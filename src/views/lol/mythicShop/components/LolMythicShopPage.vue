@@ -73,7 +73,7 @@ const {
 const { getFilteredActions, handleAction } = useExternalLinks()
 const { setupTimeUpdateTimer } = useAutoRefresh(forceTimeUpdate)
 const imagePreview = useImagePreview()
-const { scrollContainer, targetOffset, anchorItems, handleAnchorFromUrl } =
+const { targetOffset, anchorItems, handleAnchorFromUrl } =
     useAnchorNavigation(filteredGroupedProducts)
 
 // ==================== 图片/视频相关 ====================
@@ -148,7 +148,6 @@ onMounted(async () => {
                     <a-anchor
                         :items="anchorItems"
                         :targetOffset="targetOffset"
-                        :get-container="() => scrollContainer"
                     />
                 </a-card>
             </aside>
@@ -476,7 +475,7 @@ onMounted(async () => {
     />
 
     <!-- 回到顶部 -->
-    <a-back-top :visibilityHeight="200" :target="() => scrollContainer" />
+    <a-back-top :visibilityHeight="200" />
 </template>
 
 <style lang="scss" scoped>
@@ -484,7 +483,7 @@ onMounted(async () => {
     padding: 20px;
     max-width: 1200px;
     margin: 0 auto;
-    min-height: 100%;
+    min-height: 100vh;
 
     :deep(.ant-spin) {
         display: flex;

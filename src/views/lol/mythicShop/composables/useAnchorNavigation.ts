@@ -1,4 +1,4 @@
-import { computed, onMounted, ref } from 'vue'
+import { computed, ref } from 'vue'
 import type { AnchorProps } from 'ant-design-vue'
 import { getCategoryAnchorId, getCategoryName } from '../helpers'
 import { MYTHIC_SHOP_GROUP_ORDER } from '../constants'
@@ -10,7 +10,6 @@ import type { Item } from '../types'
  */
 // eslint-disable-next-line import/prefer-default-export
 export function useAnchorNavigation(filteredGroupedProducts: { value: Record<string, Item[]> }) {
-    const scrollContainer = ref<HTMLElement | null>(null)
     const targetOffset = ref<number>(20)
 
     // 锚点数据
@@ -43,16 +42,8 @@ export function useAnchorNavigation(filteredGroupedProducts: { value: Record<str
         const target = document.querySelector(hash)
         if (!target) return
 
-        const container = scrollContainer.value
-        if (container) {
-            const containerRect = container.getBoundingClientRect()
-            const targetRect = target.getBoundingClientRect()
-            const offsetTop = targetRect.top - containerRect.top + container.scrollTop
-            container.scrollTo({ top: offsetTop - 20, behavior: 'smooth' })
-        } else {
-            const targetTop = target.getBoundingClientRect().top + window.pageYOffset
-            window.scrollTo({ top: targetTop - 20, behavior: 'smooth' })
-        }
+        const targetTop = target.getBoundingClientRect().top + window.pageYOffset
+        window.scrollTo({ top: targetTop - 20, behavior: 'smooth' })
     }
 
     // 处理 URL 中的锚点
@@ -63,12 +54,7 @@ export function useAnchorNavigation(filteredGroupedProducts: { value: Record<str
         }
     }
 
-    onMounted(() => {
-        scrollContainer.value = document.querySelector('.lol-mythic-shop-page-v2') || null
-    })
-
     return {
-        scrollContainer,
         targetOffset,
         anchorItems,
         scrollToAnchor,

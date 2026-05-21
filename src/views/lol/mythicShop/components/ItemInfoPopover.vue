@@ -3,8 +3,9 @@
         v-model:open="popoverVisible"
         @openChange="handlePopoverChange"
         trigger="click"
+        placement="top"
         :overlayInnerStyle="overlayInnerStyle"
-        :overlayStyle="{ zIndex: 900 }"
+        :overlayStyle="{ zIndex: 900, maxWidth: 'calc(100vw - 24px)' }"
         :overlayClassName="'item-info-overlay'"
     >
         <template #title>
@@ -169,40 +170,24 @@ const emit = defineEmits<{
     (e: 'popoverChange', visible: boolean): void
 }>()
 
-// 响应式弹出框尺寸
+// 弹窗样式：内容超过4项时给更大宽度，让每列显示更大
 const overlayInnerStyle = computed(() => {
     const baseStyle: Record<string, string> = {
         '--colorText': token.value.colorText,
         '--colorBgContainer': token.value.colorBgContainer,
         '--colorBorderSecondary': token.value.colorBorderSecondary,
         '--colorTextSecondary': token.value.colorTextSecondary,
-        '--colorPrimary': token.value.colorPrimary
-    }
-
-    if (window.innerWidth < 576) {
-        return {
-            ...baseStyle,
-            width: '92vw',
-            maxHeight: '75vh',
-            overflowY: 'auto',
-            padding: '12px'
-        }
-    }
-    if (window.innerWidth < 992) {
-        return {
-            ...baseStyle,
-            width: '80vw',
-            maxWidth: '560px',
-            maxHeight: '70vh',
-            overflowY: 'auto'
-        }
-    }
-    return {
-        ...baseStyle,
-        width: '620px',
-        maxHeight: '400px',
+        '--colorPrimary': token.value.colorPrimary,
+        maxHeight: '70vh',
         overflowY: 'auto'
     }
+
+    // 炫彩项总数（包含当前项）
+    const totalChromas = orderedChromasList.value.length + 1
+    if (totalChromas > 4) {
+        return { ...baseStyle, width: '560px', maxWidth: 'calc(100vw - 24px)' }
+    }
+    return { ...baseStyle, maxWidth: '560px' }
 })
 
 const pbeBaseInfo = computed(() => {
@@ -318,7 +303,7 @@ const handlePopoverChange = (visible: boolean) => {
 }
 
 .item-info-popover {
-    width: 100%;
+    min-width: 200px;
 }
 
 // ==================== 炫彩区域 ====================
@@ -344,10 +329,11 @@ const handlePopoverChange = (visible: boolean) => {
     }
 }
 
+// 网格自适应：最多4列，每列最小110px保证内容清晰
 .chromas-grid {
     display: grid;
-    grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
-    gap: 12px;
+    grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+    gap: 10px;
 }
 
 .chroma-item {
@@ -451,47 +437,6 @@ const handlePopoverChange = (visible: boolean) => {
                 font-weight: 600;
             }
         }
-    }
-}
-
-// ==================== 响应式适配 ====================
-@media (max-width: 576px) {
-    .chromas-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
-    }
-
-    .chroma-thumb {
-        aspect-ratio: 2 / 3;
-    }
-
-    .section-header {
-        margin-bottom: 8px;
-    }
-
-    .info-section .info-row {
-        padding: 8px 0;
-
-        .info-label {
-            flex: 0 0 64px;
-            font-size: 12px;
-        }
-
-        .info-value {
-            font-size: 13px;
-        }
-    }
-}
-
-@media (min-width: 577px) and (max-width: 768px) {
-    .chromas-grid {
-        grid-template-columns: repeat(4, 1fr);
-    }
-}
-
-@media (min-width: 769px) {
-    .chromas-grid {
-        grid-template-columns: repeat(5, 1fr);
     }
 }
 </style>
