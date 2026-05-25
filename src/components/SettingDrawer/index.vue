@@ -5,20 +5,22 @@ import {
     PictureOutlined,
     HomeOutlined,
     QuestionCircleOutlined,
-    SoundOutlined
+    SoundOutlined,
+    DatabaseOutlined
 } from '@ant-design/icons-vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import BackgroundSetting from '@/components/SettingDrawer/components/BackgroundSetting.vue'
 import AppearanceSetting from '@/components/SettingDrawer/components/AppearanceSetting.vue'
 import TTSSetting from '@/components/SettingDrawer/components/TTSSetting.vue'
 import HomeSetting from '@/components/SettingDrawer/components/HomeSetting.vue'
+import PreferenceManagement from '@/components/SettingDrawer/components/PreferenceManagement.vue'
 import SponsorCard from '@/components/SettingDrawer/components/SponsorCard.vue'
 import type { CollapseProps } from 'ant-design-vue'
 
 const systemStore = useSystemStore()
 
 const open = ref(false)
-const activeKey = ref(['5', '6', '8', '12', '13'])
+const activeKey = ref(['5', '6', '8', '12', '13', '14'])
 const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
 
 // 重新开启引导
@@ -67,6 +69,12 @@ defineExpose({
                 <a-collapse-panel key="13">
                     <template #header> <SoundOutlined /> TTS语音服务</template>
                     <TTSSetting />
+                </a-collapse-panel>
+
+                <!-- 配置管理面板 -->
+                <a-collapse-panel key="14">
+                    <template #header> <DatabaseOutlined /> 配置管理</template>
+                    <PreferenceManagement />
                 </a-collapse-panel>
             </a-collapse>
 

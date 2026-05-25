@@ -1,0 +1,339 @@
+<script setup lang="ts">
+import { computed, h, ref } from 'vue'
+import {
+    DownloadOutlined,
+    UploadOutlined,
+    ReloadOutlined,
+    LockOutlined
+} from '@ant-design/icons-vue'
+import { message, Modal } from 'ant-design-vue'
+import type { CollapseProps, UploadProps } from 'ant-design-vue'
+import {
+    PREFERENCE_MODULES,
+    PreferenceModule,
+    buildExportFile,
+    downloadExportFile,
+    importPreferences,
+    isEncryptedFile,
+    parseImportFile,
+    summarize,
+    MAX_IMPORT_FILE_SIZE
+} from '@/utils/preferenceIO'
+
+const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
+const activeKey = ref(['export', 'import'])
+
+// ==================== 模块选项 ====================
+
+const moduleOptions = [
+    { label: '系统设置（主题、布局、TTS）', value: 'system' },
+    { label: '背景图设置', value: 'background' },
+    { label: '自定义快捷方式', value: 'customShortcut' },
+    { label: '主页布局开关', value: 'mainLayout' }
+]
+
+// ==================== 导出 ====================
+
+const exportLoading = ref(false)
+const exportSelectedModules = ref<PreferenceModule[]>([...PREFERENCE_MODULES])
+const exportIncludeSensitive = ref(false)
+const exportEnableEncryption = ref(false)
+const exportPassword = ref('')
+const exportPasswordConfirm = ref('')
+
+const canExport = computed(() => {
+    if (exportSelectedModules.value.length === 0) return false
+    if (exportEnableEncryption.value) {
+        if (!exportPassword.value || exportPassword.value.length < 6) return false
+        if (exportPassword.value !== exportPasswordConfirm.value) return false
+    }
+    return true
+})
+
+const handleExport = () => {
+    if (!canExport.value) return
+    exportLoading.value = true
+    try {
+        const file = buildExportFile({
+            modules: exportSelectedModules.value,
+            includeSensitive: exportIncludeSensitive.value,
+            password: exportEnableEncryption.value ? exportPassword.value : undefined
+        })
+        downloadExportFile(file)
+        message.success('偏好设置已导出')
+        // 清空密码输入
+        exportPassword.value = ''
+        exportPasswordConfirm.value = ''
+    } catch (err: any) {
+        message.error(`导出失败：${err.message || '未知错误'}`)
+    } finally {
+        exportLoading.value = false
+    }
+}
+
+// ==================== 导入 ====================
+
+const importLoading = ref(false)
+const importPasswordModalOpen = ref(false)
+const importPassword = ref('')
+const importFileContent = ref('')
+const importPreviewData = ref<ReturnType<typeof summarize> | null>(null)
+const importIsEncrypted = ref(false)
+
+/** 处理用户选择的文件 */
+const beforeUpload: UploadProps['beforeUpload'] = (file) => {
+    if (file.size > MAX_IMPORT_FILE_SIZE) {
+        message.error(`文件过大，超出 ${MAX_IMPORT_FILE_SIZE / 1024 / 1024}MB 限制`)
+        return false
+    }
+
+    const reader = new FileReader()
+    reader.onload = (e) => {
+        const content = e.target?.result as string
+        importFileContent.value = content
+        importIsEncrypted.value = isEncryptedFile(content)
+
+        if (importIsEncrypted.value) {
+            // 加密文件需要先输入密码
+            importPassword.value = ''
+            importPasswordModalOpen.value = true
+        } else {
+            // 明文文件直接预览
+            previewAndConfirm()
+        }
+    }
+    reader.onerror = () => {
+        message.error('文件读取失败')
+    }
+    reader.readAsText(file)
+
+    // 阻止 antd Upload 自动上传
+    return false
+}
+
+/** 预览导入数据并二次确认 */
+const previewAndConfirm = () => {
+    try {
+        const { data } = parseImportFile(
+            importFileContent.value,
+            importIsEncrypted.value ? importPassword.value : undefined
+        )
+        importPreviewData.value = summarize(data)
+
+        const summary = importPreviewData.value
+        Modal.confirm({
+            title: '确认导入偏好设置？',
+            content: h('div', {}, [
+                h('p', { style: 'margin: 0 0 8px' }, '将导入以下内容（覆盖当前配置）：'),
+                summary.themeStyle
+                    ? h('p', { style: 'margin: 0' }, `· 主题风格：${summary.themeStyle}`)
+                    : null,
+                summary.colorPrimary
+                    ? h('p', { style: 'margin: 0' }, `· 主色：${summary.colorPrimary}`)
+                    : null,
+                h(
+                    'p',
+                    { style: 'margin: 0' },
+                    `· 自定义快捷方式：${summary.shortcutCount} 个`
+                ),
+                summary.hasBackground
+                    ? h('p', { style: 'margin: 0' }, `· 壁纸：${summary.backgroundTitle || '已包含'}`)
+                    : null,
+                h(
+                    'p',
+                    { style: 'margin: 8px 0 0; color: #faad14' },
+                    '提示：当前配置会自动备份，可在控制台查看备份键。'
+                )
+            ]),
+            okText: '确认导入',
+            cancelText: '取消',
+            onOk: () => doImport()
+        })
+    } catch (err: any) {
+        message.error(`文件校验失败：${err.message || '未知错误'}`)
+    }
+}
+
+/** 加密文件密码确认 */
+const handlePasswordConfirm = () => {
+    if (!importPassword.value) {
+        message.warning('请输入密码')
+        return
+    }
+    importPasswordModalOpen.value = false
+    previewAndConfirm()
+}
+
+/** 执行实际导入 */
+const doImport = () => {
+    importLoading.value = true
+    try {
+        const result = importPreferences(importFileContent.value, {
+            password: importIsEncrypted.value ? importPassword.value : undefined
+        })
+        message.success(
+            `导入成功，已恢复 ${result.importedModules.length} 个模块的配置`
+        )
+        if (result.backupKey) {
+            // eslint-disable-next-line no-console
+            console.info(`[偏好导入] 旧配置已备份到 localStorage: ${result.backupKey}`)
+        }
+        // 清理状态
+        importFileContent.value = ''
+        importPassword.value = ''
+        importPreviewData.value = null
+    } catch (err: any) {
+        message.error(`导入失败：${err.message || '未知错误'}`)
+    } finally {
+        importLoading.value = false
+    }
+}
+
+// ==================== 重置 ====================
+
+const handleReset = () => {
+    Modal.confirm({
+        title: '重置为默认设置？',
+        content: '此操作将清空所有偏好配置（主题、快捷方式、壁纸等），不可恢复。',
+        okText: '确认重置',
+        okButtonProps: { danger: true },
+        cancelText: '取消',
+        onOk: () => {
+            // 清空 BreadJ 相关的 localStorage 数据
+            const keys: string[] = []
+            for (let i = 0; i < localStorage.length; i += 1) {
+                const key = localStorage.key(i)
+                if (key && !key.startsWith('breadj/preferences-backup-')) {
+                    keys.push(key)
+                }
+            }
+            keys.forEach((key) => localStorage.removeItem(key))
+            message.success('已重置为默认设置，即将刷新页面')
+            setTimeout(() => window.location.reload(), 800)
+        }
+    })
+}
+</script>
+
+<template>
+    <a-collapse v-model:activeKey="activeKey" :expand-icon-position="expandIconPosition">
+        <!-- 导出面板 -->
+        <a-collapse-panel key="export" header="导出偏好设置">
+            <a-form layout="vertical">
+                <a-form-item label="选择要导出的模块">
+                    <a-checkbox-group
+                        v-model:value="exportSelectedModules"
+                        :options="moduleOptions"
+                    />
+                </a-form-item>
+
+                <a-form-item>
+                    <a-checkbox v-model:checked="exportIncludeSensitive">
+                        包含敏感配置
+                        <a-tooltip title="如自定义 TTS 服务地址，可能含内网信息，导出后请谨慎保管文件">
+                            <span style="color: #faad14; margin-left: 4px">(?)</span>
+                        </a-tooltip>
+                    </a-checkbox>
+                </a-form-item>
+
+                <a-form-item>
+                    <a-checkbox v-model:checked="exportEnableEncryption">
+                        <LockOutlined /> 加密导出（推荐）
+                    </a-checkbox>
+                </a-form-item>
+
+                <template v-if="exportEnableEncryption">
+                    <a-form-item label="设置密码">
+                        <a-input-password
+                            v-model:value="exportPassword"
+                            placeholder="至少 6 位"
+                            autocomplete="new-password"
+                        />
+                    </a-form-item>
+                    <a-form-item label="确认密码">
+                        <a-input-password
+                            v-model:value="exportPasswordConfirm"
+                            placeholder="再次输入密码"
+                            autocomplete="new-password"
+                        />
+                        <div
+                            v-if="
+                                exportPasswordConfirm &&
+                                exportPassword !== exportPasswordConfirm
+                            "
+                            style="color: #ff4d4f; font-size: 12px; margin-top: 4px"
+                        >
+                            两次密码不一致
+                        </div>
+                    </a-form-item>
+                </template>
+
+                <a-form-item>
+                    <a-button
+                        type="primary"
+                        :icon="h(DownloadOutlined)"
+                        :loading="exportLoading"
+                        :disabled="!canExport"
+                        @click="handleExport"
+                    >
+                        导出
+                    </a-button>
+                </a-form-item>
+            </a-form>
+        </a-collapse-panel>
+
+        <!-- 导入面板 -->
+        <a-collapse-panel key="import" header="导入偏好设置">
+            <a-form layout="vertical">
+                <a-form-item label="选择配置文件">
+                    <a-upload
+                        accept=".json"
+                        :show-upload-list="false"
+                        :before-upload="beforeUpload"
+                        :disabled="importLoading"
+                    >
+                        <a-button :icon="h(UploadOutlined)" :loading="importLoading">
+                            选择 JSON 文件
+                        </a-button>
+                    </a-upload>
+                    <div style="color: rgba(0, 0, 0, 0.45); font-size: 12px; margin-top: 4px">
+                        支持加密和非加密配置文件，导入前会自动备份当前配置
+                    </div>
+                </a-form-item>
+            </a-form>
+        </a-collapse-panel>
+
+        <!-- 重置面板 -->
+        <a-collapse-panel key="reset" header="重置">
+            <a-form layout="vertical">
+                <a-form-item label="恢复所有偏好为默认值">
+                    <a-button danger :icon="h(ReloadOutlined)" @click="handleReset">
+                        重置为默认
+                    </a-button>
+                </a-form-item>
+            </a-form>
+        </a-collapse-panel>
+    </a-collapse>
+
+    <!-- 加密文件密码输入弹窗 -->
+    <a-modal
+        v-model:open="importPasswordModalOpen"
+        title="该文件已加密"
+        ok-text="确认"
+        cancel-text="取消"
+        @ok="handlePasswordConfirm"
+    >
+        <a-form layout="vertical">
+            <a-form-item label="请输入解密密码">
+                <a-input-password
+                    v-model:value="importPassword"
+                    placeholder="导出时设置的密码"
+                    autocomplete="off"
+                    @keyup.enter="handlePasswordConfirm"
+                />
+            </a-form-item>
+        </a-form>
+    </a-modal>
+</template>
+
+<style scoped lang="scss"></style>
