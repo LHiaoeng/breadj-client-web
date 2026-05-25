@@ -110,10 +110,10 @@ const EXPORT_WHITELIST: Record<PreferenceModule, string[]> = {
         'showTour',
         'defaultSearchEngine',
         'ttsServiceProvider',
+        'ttsEdgeBaseUrl',
         'ttsEdgeConfig',
         'ttsDuiConfig'
         // 'isFirstVisit' 不导出：导入后不应在新设备触发引导
-        // 'ttsEdgeBaseUrl' 单独通过 includeSensitive 控制
     ],
     background: [
         'isDailyBackground',
@@ -128,7 +128,7 @@ const EXPORT_WHITELIST: Record<PreferenceModule, string[]> = {
 
 /** 敏感字段（需用户明确选择是否导出） */
 const SENSITIVE_FIELDS: Record<PreferenceModule, string[]> = {
-    system: ['ttsEdgeBaseUrl'],
+    system: [],
     background: [],
     customShortcut: [],
     mainLayout: []
