@@ -163,11 +163,9 @@ const previewState = reactive({
 
 watchEffect(() => {
     if (isPreviewVisible.value !== undefined) {
-        if (background.value.type === 1) {
-            previewState.visible = isPreviewVisible.value
-        } else if (isPreviewVisible.value) {
-            // backgroundVideoRef.value?.requestFullscreen()
-        }
+        // 只要触发预览，就显示预览弹窗
+        // 预览的是 previewPicUrl 指定的图片，与当前壁纸类型无关
+        previewState.visible = isPreviewVisible.value
     }
 
     if (backgroundVideoRef.value && isVideoPlay.value !== undefined) {
