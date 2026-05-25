@@ -42,12 +42,14 @@ const handleScroll = (event) => {
 
 onMounted(() => {
     scrollElement.value = document.querySelector('.scrollCont')
+    // 让滚动容器获取焦点，使键盘滚动快捷键（End/Home/PageDown等）生效
+    scrollElement.value?.focus()
 })
 </script>
 
 <template>
     <div class="content">
-        <div class="scrollCont" @scroll="handleScroll" ref="scrollElement">
+        <div class="scrollCont" @scroll="handleScroll" ref="scrollElement" tabindex="-1">
             <div class="vs_cont">
                 <div class="mc_caro">
                     <div class="musCard">

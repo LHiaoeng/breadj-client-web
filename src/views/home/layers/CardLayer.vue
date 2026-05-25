@@ -34,8 +34,10 @@ $cardLayerHeight: calc((100vh - $top - $bottomHeight));
     opacity: var(--bgOpacity);
     display: flex;
     justify-content: center;
+    pointer-events: none;
 
     .cardLayer-container {
+        pointer-events: auto;
         width: var(--mainContentWidth);
 
         .cardLayer-shortcut {
