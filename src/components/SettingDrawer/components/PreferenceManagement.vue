@@ -4,7 +4,9 @@ import {
     DownloadOutlined,
     UploadOutlined,
     ReloadOutlined,
-    LockOutlined
+    LockOutlined,
+    RollbackOutlined,
+    DeleteOutlined
 } from '@ant-design/icons-vue'
 import { message, Modal } from 'ant-design-vue'
 import type { CollapseProps, UploadProps } from 'ant-design-vue'
@@ -17,7 +19,12 @@ import {
     isEncryptedFile,
     parseImportFile,
     summarize,
-    MAX_IMPORT_FILE_SIZE
+    MAX_IMPORT_FILE_SIZE,
+    getBackupList,
+    restoreBackup,
+    deleteBackup,
+    clearAllBackups,
+    BackupRecord
 } from '@/utils/preferenceIO'
 
 const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
@@ -182,6 +189,8 @@ const doImport = () => {
         importFileContent.value = ''
         importPassword.value = ''
         importPreviewData.value = null
+        // 刷新备份列表
+        refreshBackupList()
     } catch (err: any) {
         message.error(`导入失败：${err.message || '未知错误'}`)
     } finally {
@@ -210,6 +219,56 @@ const handleReset = () => {
             keys.forEach((key) => localStorage.removeItem(key))
             message.success('已重置为默认设置，即将刷新页面')
             setTimeout(() => window.location.reload(), 800)
+        }
+    })
+}
+
+// ==================== 备份管理 ====================
+
+const backupList = ref<BackupRecord[]>(getBackupList())
+
+/** 刷新备份列表 */
+const refreshBackupList = () => {
+    backupList.value = getBackupList()
+}
+
+/** 恢复指定备份 */
+const handleRestore = (record: BackupRecord) => {
+    Modal.confirm({
+        title: '恢复到此备份？',
+        content: `将恢复到 ${record.date} 的配置，当前配置会被覆盖。`,
+        okText: '确认恢复',
+        cancelText: '取消',
+        onOk: () => {
+            try {
+                const modules = restoreBackup(record.key)
+                message.success(`已恢复 ${modules.length} 个模块的配置`)
+            } catch (err: any) {
+                message.error(`恢复失败：${err.message || '未知错误'}`)
+            }
+        }
+    })
+}
+
+/** 删除指定备份 */
+const handleDeleteBackup = (record: BackupRecord) => {
+    deleteBackup(record.key)
+    refreshBackupList()
+    message.success('备份已删除')
+}
+
+/** 清除所有备份 */
+const handleClearAllBackups = () => {
+    Modal.confirm({
+        title: '清除所有备份？',
+        content: '此操作不可恢复，确定要删除所有备份记录吗？',
+        okText: '确认清除',
+        okButtonProps: { danger: true },
+        cancelText: '取消',
+        onOk: () => {
+            clearAllBackups()
+            refreshBackupList()
+            message.success('所有备份已清除')
         }
     })
 }
@@ -300,6 +359,58 @@ const handleReset = () => {
                         支持加密和非加密配置文件，导入前会自动备份当前配置
                     </div>
                 </a-form-item>
+            </a-form>
+        </a-collapse-panel>
+
+        <!-- 备份管理面板 -->
+        <a-collapse-panel key="backup" header="备份管理">
+            <a-form layout="vertical">
+                <a-form-item>
+                    <a-button size="small" @click="refreshBackupList">刷新列表</a-button>
+                    <a-button
+                        v-if="backupList.length > 0"
+                        size="small"
+                        danger
+                        style="margin-left: 8px"
+                        @click="handleClearAllBackups"
+                    >
+                        清除所有备份
+                    </a-button>
+                </a-form-item>
+                <a-form-item v-if="backupList.length === 0">
+                    <a-empty description="暂无备份记录" :image-style="{ height: '40px' }" />
+                </a-form-item>
+                <a-list
+                    v-else
+                    size="small"
+                    :data-source="backupList"
+                    :style="{ maxHeight: '200px', overflowY: 'auto' }"
+                >
+                    <template #renderItem="{ item }">
+                        <a-list-item>
+                            <span>{{ item.date }}</span>
+                            <template #actions>
+                                <a-tooltip title="恢复此备份">
+                                    <a-button
+                                        type="link"
+                                        size="small"
+                                        :icon="h(RollbackOutlined)"
+                                        @click="handleRestore(item)"
+                                    />
+                                </a-tooltip>
+                                <a-tooltip title="删除此备份">
+                                    <a-button
+                                        type="link"
+                                        size="small"
+                                        danger
+                                        :icon="h(DeleteOutlined)"
+                                        @click="handleDeleteBackup(item)"
+                                    />
+                                </a-tooltip>
+                            </template>
+                        </a-list-item>
+                    </template>
+                </a-list>
             </a-form>
         </a-collapse-panel>
 

@@ -461,3 +461,71 @@ export function isEncryptedFile(content: string): boolean {
         return false
     }
 }
+
+// ==================== 备份管理 ====================
+
+/** 备份键前缀 */
+const BACKUP_KEY_PREFIX = 'breadj/preferences-backup-'
+
+/** 备份记录 */
+export interface BackupRecord {
+    key: string
+    timestamp: number
+    date: string
+}
+
+/** 获取所有备份记录（按时间倒序） */
+export function getBackupList(): BackupRecord[] {
+    const records: BackupRecord[] = []
+    for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i)
+        if (key && key.startsWith(BACKUP_KEY_PREFIX)) {
+            const timestampStr = key.slice(BACKUP_KEY_PREFIX.length)
+            const timestamp = parseInt(timestampStr, 10)
+            if (!isNaN(timestamp)) {
+                records.push({
+                    key,
+                    timestamp,
+                    date: new Date(timestamp).toLocaleString('zh-CN')
+                })
+            }
+        }
+    }
+    // 按时间倒序（最新的在前）
+    return records.sort((a, b) => b.timestamp - a.timestamp)
+}
+
+/** 恢复指定备份 */
+export function restoreBackup(backupKey: string): PreferenceModule[] {
+    const raw = localStorage.getItem(backupKey)
+    if (!raw) {
+        throw new Error('备份数据不存在或已被清除')
+    }
+
+    let data: PreferenceData
+    try {
+        data = JSON.parse(raw) as PreferenceData
+    } catch {
+        throw new Error('备份数据格式损坏')
+    }
+
+    return applyPreferences(data)
+}
+
+/** 删除指定备份 */
+export function deleteBackup(backupKey: string): void {
+    localStorage.removeItem(backupKey)
+}
+
+/** 清除所有备份 */
+export function clearAllBackups(): void {
+    const keys: string[] = []
+    for (let i = 0; i < localStorage.length; i += 1) {
+        const key = localStorage.key(i)
+        if (key && key.startsWith(BACKUP_KEY_PREFIX)) {
+            keys.push(key)
+        }
+    }
+    keys.forEach((key) => localStorage.removeItem(key))
+}
+
