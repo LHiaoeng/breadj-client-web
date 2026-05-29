@@ -9,6 +9,7 @@ import {
 import { message } from 'ant-design-vue'
 import ColorThemeSelector from '@/utils/ColorThemeSelector'
 import { useSystemStore } from './SystemStore'
+import { resolveResourceUrl } from '@/utils/resource-url-utils'
 
 export interface Wallpaper {
     id?: number
@@ -59,8 +60,9 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
             this.setBgColorPalette(background)
         },
         setBgColorPalette(background: Wallpaper) {
-            const imgPath =
+            const imgPath = resolveResourceUrl(
                 background.poster || (background.type === 1 ? background.url : undefined)
+            )
 
             if (imgPath) {
                 this.paletteSpinning = true

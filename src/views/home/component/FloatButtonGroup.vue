@@ -25,6 +25,7 @@ import {
 import CopyrightUrl from '@/components/common/CopyrightUrl.vue'
 import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
 import TTSAudio from '@/components/TTSAudio'
+import { resolveResourceUrl } from '@/utils/resource-url-utils'
 
 defineProps<{
     vertical?: {
@@ -69,12 +70,12 @@ const showModal = () => {
 
 const setPreviewVisible = (value: boolean) => {
     store.setIsPreviewVisible(value)
-    store.setPreviewPicUrl(background.value.url)
+    store.setPreviewPicUrl(resolveResourceUrl(background.value.url))
 }
 
 // 解析文件名和格式的函数
 function parseFileNameAndExtension(url: string) {
-    const parts = url.split('/')
+    const parts = resolveResourceUrl(url).split('/')
     const fileNameWithExtension = parts[parts.length - 1]
     const fileNameParts = fileNameWithExtension.split('.')
     const fileName = fileNameParts.slice(0, -1).join('.')
@@ -85,17 +86,18 @@ function parseFileNameAndExtension(url: string) {
 // 下载文件的函数
 function downloadFile() {
     const { url, title } = background.value
-    const { fileName, extension } = parseFileNameAndExtension(url)
+    const downloadUrl = resolveResourceUrl(url)
+    const { fileName, extension } = parseFileNameAndExtension(downloadUrl)
     const link = document.createElement('a')
-    link.href = url
+    link.href = downloadUrl
     link.download = `${title || fileName}.${extension}`
 
     // 判断是否同源，不同源则在新标签页中打开资源
     if (
-        /^(http|https):\/\/.*/.test(url as string) &&
-        window.location.origin !== new URL(url).origin
+        /^(http|https):\/\/.*/.test(downloadUrl as string) &&
+        window.location.origin !== new URL(downloadUrl).origin
     ) {
-        window.open(url, '_blank')
+        window.open(downloadUrl, '_blank')
     } else {
         link.click()
     }

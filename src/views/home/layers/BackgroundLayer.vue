@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ref, onMounted, watch, reactive, watchEffect, onUnmounted } from 'vue'
+import { computed, ref, onMounted, watch, reactive, watchEffect, onUnmounted } from 'vue'
 import { BingRequest, getBingWallpapers } from '@/api/background/bingService'
 import { useBackgroundStore, Wallpaper } from '@/store/modules/BackgroundStore'
 import { storeToRefs } from 'pinia'
@@ -7,6 +7,7 @@ import dayjs from 'dayjs'
 import { ApiResponse } from '@/utils/request'
 import { getRandomWallpaper } from '@/api/background'
 import { message } from 'ant-design-vue'
+import { resolveResourceUrl } from '@/utils/resource-url-utils'
 
 const defaultBackground: Wallpaper = {
     type: 2,
@@ -35,6 +36,9 @@ const {
 
 // 背景视频元素
 const backgroundVideoRef = ref<HTMLVideoElement | null>(null)
+const backgroundUrl = computed(() => resolveResourceUrl(background.value?.url))
+const backgroundPosterUrl = computed(() => resolveResourceUrl(background.value?.poster))
+const previewResourceUrl = computed(() => resolveResourceUrl(previewPicUrl.value))
 
 const handleMediaLoad = () => {
     spinning.value = false
@@ -203,7 +207,7 @@ onUnmounted(() => {
             <div class="media-wrapper backgroundMask">
                 <img
                     v-if="background.type === 1"
-                    :src="background.url"
+                    :src="backgroundUrl"
                     :alt="background.title"
                     @load="handleMediaLoad"
                     @error="handleError(1)"
@@ -213,8 +217,8 @@ onUnmounted(() => {
                 <video
                     v-if="background.type === 2"
                     ref="backgroundVideoRef"
-                    :src="background.url"
-                    :poster="background.poster"
+                    :src="backgroundUrl"
+                    :poster="backgroundPosterUrl"
                     @loadedmetadata="handleMediaLoad"
                     @error="handleError(2)"
                     muted
@@ -226,7 +230,7 @@ onUnmounted(() => {
                 ></video>
             </div>
         </a-spin>
-        <a-image class="previewContainer" :preview="previewState" :src="previewPicUrl" />
+        <a-image class="previewContainer" :preview="previewState" :src="previewResourceUrl" />
     </div>
 </template>
 

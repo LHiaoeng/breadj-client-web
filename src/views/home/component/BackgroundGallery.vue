@@ -15,6 +15,7 @@ import {
 import { DictItem } from '@/api/dict'
 import { debounce } from '@/utils/util'
 import { getDictItemsByCode, dictConfig } from '@/config'
+import { resolveResourceUrl } from '@/utils/resource-url-utils'
 
 const props = defineProps<{
     modalOpen: boolean
@@ -57,7 +58,7 @@ const previewWallpaper = () => {
         videoRef.value.requestFullscreen()
     } else {
         backgroundStore.setIsPreviewVisible(true)
-        backgroundStore.setPreviewPicUrl(selectedBackground.value.url)
+        backgroundStore.setPreviewPicUrl(resolveResourceUrl(selectedBackground.value.url))
     }
 }
 
@@ -169,10 +170,12 @@ const getImageSrc = (wallpaper: Wallpaper) => {
     if (!wallpaper) return ''
 
     if (wallpaper.source === 15) {
-        return `//wsrv.nl/?url=${wallpaper.url}&w=320&h=180`
+        return `//wsrv.nl/?url=${encodeURIComponent(resolveResourceUrl(wallpaper.url))}&w=320&h=180`
     }
 
-    return wallpaper.poster && wallpaper.poster.trim() !== '' ? wallpaper.poster : wallpaper.url
+    return resolveResourceUrl(
+        wallpaper.poster && wallpaper.poster.trim() !== '' ? wallpaper.poster : wallpaper.url
+    )
 }
 
 onMounted(() => {
@@ -217,8 +220,8 @@ watchEffect(() => {
                     autoplay
                     loop
                     muted
-                    :src="selectedBackground.url"
-                    :poster="selectedBackground.poster"
+                    :src="resolveResourceUrl(selectedBackground.url)"
+                    :poster="resolveResourceUrl(selectedBackground.poster)"
                 ></video>
                 <div class="playbackButtonSection"></div>
             </div>
