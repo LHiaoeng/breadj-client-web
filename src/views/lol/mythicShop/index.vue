@@ -30,17 +30,14 @@ const themeVariables = computed(() => {
 </script>
 
 <template>
-    <div :style="themeVariables" class="lol-mythic-shop-page-v2">
+    <div :style="themeVariables" class="mythic-shop-root">
         <LolMythicShopPage />
         <Footer />
     </div>
 </template>
 
 <style lang="scss" scoped>
-.lol-mythic-shop-page-v2 {
-    min-height: 100vh;
-    height: 100vh;
-    overflow-y: auto;
+.mythic-shop-root {
     background-color: var(--colorBgContainer);
 }
 </style>

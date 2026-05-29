@@ -1,5 +1,5 @@
 import request, { ApiResponse } from '@/utils/request'
-import { Item, MythicShopData } from '@/utils/mythicShopUtils'
+import { Item, MythicShopData } from '@/views/lol/mythicShop/types'
 import { ChromasVO } from '@/types/lol/chromas_vo.d'
 import { PageResult } from '@/api/types'
 

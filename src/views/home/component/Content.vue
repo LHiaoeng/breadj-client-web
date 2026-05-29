@@ -4,7 +4,8 @@ import Footer from '@/views/home/component/Footer.vue'
 
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
-import { onMounted, ref } from 'vue'
+import { computed, onMounted, ref } from 'vue'
+import { DownOutlined, UpOutlined } from '@ant-design/icons-vue'
 import FloatButtonGroup from '@/views/home/component/FloatButtonGroup.vue'
 
 const backgroundStore = useBackgroundStore()
@@ -12,16 +13,15 @@ const mainLayoutStore = useMainLayoutStore()
 
 const scrollElement = ref<HTMLElement | null>(null)
 
+// 滚动切换的预览距离（露出多少下方内容）
+const PREVIEW_SCROLL_DISTANCE = 200
+
 // 滚动处理函数
 const handleScroll = (event) => {
     // 获取滚动位置
     const { scrollTop } = event.target
     const { scrollHeight } = event.target
     const { clientHeight } = event.target
-
-    // console.log('当前滚动位置:', scrollTop)
-    // console.log('内容总高度:', scrollHeight)
-    // console.log('可视区域高度:', clientHeight)
 
     mainLayoutStore.setScrollPosition(scrollTop)
 
@@ -38,18 +38,48 @@ const handleScroll = (event) => {
     }
 }
 
-// 相册
+// 是否已经向下滚动了（露出了下方内容）
+const isContentRevealed = computed(() => mainLayoutStore.scrollPosition > 0)
+
+// 切换滚动状态：未滚动则向下露出内容，已滚动则收起回顶部
+const toggleScrollPreview = () => {
+    if (!scrollElement.value) return
+
+    if (isContentRevealed.value) {
+        // 收起：滚动回顶部
+        scrollElement.value.scrollTo({ top: 0, behavior: 'smooth' })
+    } else {
+        // 展开：向下滚动一段距离
+        scrollElement.value.scrollTo({
+            top: PREVIEW_SCROLL_DISTANCE,
+            behavior: 'smooth'
+        })
+    }
+}
 
 onMounted(() => {
     scrollElement.value = document.querySelector('.scrollCont')
+    // 让滚动容器获取焦点，使键盘滚动快捷键（End/Home/PageDown等）生效
+    scrollElement.value?.focus()
 })
 </script>
 
 <template>
     <div class="content">
-        <div class="scrollCont" @scroll="handleScroll" ref="scrollElement">
+        <div class="scrollCont" @scroll="handleScroll" ref="scrollElement" tabindex="-1">
             <div class="vs_cont">
                 <div class="mc_caro">
+                    <div class="scrollToggleWrap">
+                        <a-button
+                            type="text"
+                            class="scrollToggleBtn"
+                            :title="isContentRevealed ? '收起内容' : '查看更多内容'"
+                            @click="toggleScrollPreview"
+                        >
+                            <UpOutlined v-if="isContentRevealed" />
+                            <DownOutlined v-else />
+                        </a-button>
+                    </div>
                     <div class="musCard">
                         <FloatButtonGroup class="floatButtonGroup" />
                     </div>
@@ -109,9 +139,24 @@ onMounted(() => {
 
             .mc_caro {
                 margin: auto;
-                text-align: right;
+                display: flex;
+                justify-content: space-between;
+                align-items: center;
                 bottom: 0;
                 position: relative;
+
+                .scrollToggleWrap {
+                    background: var(--colorBgContainer);
+                    border-radius: calc(var(--borderRadiusLG) * 1px);
+                    margin-bottom: calc(var(--margin) * 1px);
+                    user-select: none;
+
+                    .scrollToggleBtn {
+                        display: flex;
+                        align-items: center;
+                        justify-content: center;
+                    }
+                }
 
                 .musCard {
                     text-align: left;
