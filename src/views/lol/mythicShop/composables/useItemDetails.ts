@@ -81,6 +81,7 @@ export function useItemDetails(groupedProducts: { value: Record<string, Item[]> 
         const key = `${groupName}-${itemIndex}`
 
         await lazyFetch(key, chromaColors.value, chromaLoading.value, async () => {
+            if (!item.heroInfo?.heroId) return null
             const championId = parseInt(item.heroInfo.heroId, 10)
             if (Number.isNaN(championId)) return null
 
@@ -145,7 +146,7 @@ export function useItemDetails(groupedProducts: { value: Record<string, Item[]> 
             name: item.shopItemName,
             category: getCategoryTypeName(item.categoryType),
             price: item.finalDelta,
-            currency: item.currency.name
+            currency: item.currency?.name || '未知货币'
         }))
     }
 

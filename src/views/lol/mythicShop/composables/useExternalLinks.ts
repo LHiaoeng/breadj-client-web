@@ -64,7 +64,7 @@ export function useExternalLinks() {
                 const base = 'https://3d.buguoguo.cn/model-viewer'
                 const url =
                     item.isChromas === '1'
-                        ? `${base}?id=${item.cuSkinInfo.source}&chroma=${item.itemId}`
+                        ? `${base}?id=${item.cuSkinInfo?.source || ''}&chroma=${item.itemId}`
                         : `${base}?id=${item.itemId}`
                 window.open(url, '_blank')
             },
@@ -78,7 +78,7 @@ export function useExternalLinks() {
                 const base = 'https://modelviewer.lol/model-viewer'
                 const url =
                     item.isChromas === '1'
-                        ? `${base}?id=${item.cuSkinInfo.source}&chroma=${item.itemId}`
+                        ? `${base}?id=${item.cuSkinInfo?.source || ''}&chroma=${item.itemId}`
                         : `${base}?id=${item.itemId}`
                 window.open(url, '_blank')
             },

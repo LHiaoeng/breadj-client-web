@@ -421,6 +421,7 @@ onMounted(async () => {
 
                                     <!-- 价格 -->
                                     <div
+                                        v-if="item.currency"
                                         class="price-row"
                                         :title="item.finalDelta + item.currency.name"
                                     >

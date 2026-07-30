@@ -31,7 +31,7 @@ export function useMythicShopData() {
 
                     bakAssetsUrl = `${bigImgBaseUrl}${item.instanceId}.jpg`
 
-                    if (!item.assetsUrl || !item.assetsUrl.includes(baseUrl)) {
+                    if (item.heroInfo?.alias && (!item.assetsUrl || !item.assetsUrl.includes(baseUrl))) {
                         // 灰烬骑士 莫德凯撒 官方原画不存在
                         if (item.instanceId !== '745c2445-c6da-4335-aefd-16cc5e792058') {
                             assetsUrl = `${baseUrl}${item.heroInfo.alias}_${item.instanceId}.jpg`
@@ -40,7 +40,7 @@ export function useMythicShopData() {
                 }
 
                 // 炫彩：补全备用图片地址
-                if (item.isChromas === '1') {
+                if (item.isChromas === '1' && item.heroInfo?.heroId) {
                     bakAssetsUrl = `//game.gtimg.cn/images/lol/act/img/chromas/${item.heroInfo.heroId}/${item.itemId}.png`
                 }
 
