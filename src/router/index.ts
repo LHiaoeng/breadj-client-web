@@ -1,12 +1,15 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
-import Home from '@/views/home/index.vue'
+import HomeEntry from '@/views/home/HomeEntry.vue'
+
+const reviewMode = import.meta.env.VITE_REVIEW_MODE === 'true'
 
 // 定义路由
 const routes: Array<RouteRecordRaw> = [
     {
         path: '/',
         name: 'Home',
-        component: Home
+        component: HomeEntry,
+        props: (route) => ({ showNavigation: !reviewMode || route.query.mode === 'nav' })
     },
     // {
     //     path: '/login',

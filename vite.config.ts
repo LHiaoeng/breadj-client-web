@@ -11,10 +11,28 @@ export default defineConfig(({ mode, command }) => {
     // 等同 import.meta.env
     // eslint-disable-next-line no-unused-vars
     const env = loadEnv(mode, process.cwd())
+    const envDir = resolve(__dirname, 'env')
+    const appEnv = loadEnv(mode, envDir)
+    const reviewMode = appEnv.VITE_REVIEW_MODE === 'true'
+    const blogTitle = '光影背景网'
+    const homeTitle = reviewMode ? blogTitle : `${appEnv.VITE_APP_TITLE} - ${appEnv.VITE_APP_SLOGAN}`
+    const homeDescription = reviewMode
+        ? '光影背景网，记录桌面壁纸、屏幕背景和日常搭配心得。'
+        : '光影导航，英雄联盟玩家自己的导航站。收集了英雄联盟所有的皮肤高清原画和动态壁纸。背景图也可设置英雄联盟手游，金铲铲之战、必应、Windows聚焦、王者荣耀,原神、阴阳师、哆啦A梦等壁纸'
+    const homeLoadingText = reviewMode ? blogTitle : appEnv.VITE_APP_SLOGAN
     const serverAddress = 'http://127.0.0.1:8080'
 
     let plugins: (PluginOption | PluginOption[])[] = [
         vue(),
+        {
+            name: 'home-mode-metadata',
+            transformIndexHtml(html) {
+                return html
+                    .replace('%HOME_TITLE%', () => homeTitle)
+                    .replace('%HOME_DESCRIPTION%', () => homeDescription)
+                    .replace('%HOME_LOADING_TEXT%', () => homeLoadingText)
+            }
+        },
         visualizer({ open: true }),
         Components({
             resolvers: [
@@ -40,7 +58,7 @@ export default defineConfig(({ mode, command }) => {
     }
     return {
         base: env.VITE_PUBLIC_PATH,
-        envDir: resolve(__dirname, 'env'),
+        envDir,
         plugins,
         resolve: {
             alias: {
