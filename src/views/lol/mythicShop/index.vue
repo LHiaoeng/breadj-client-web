@@ -2,10 +2,19 @@
 import { theme } from 'ant-design-vue'
 import { computed } from 'vue'
 import Footer from '@/views/home/component/Footer.vue'
+import useMythicShopStore from '@/store/modules/MythicShopStore'
+import type { MythicShopViewMode } from '@/store/modules/MythicShopStore'
 import LolMythicShopPage from './components/LolMythicShopPage.vue'
+import LolMythicShopLcuPage from './lcuView/LolMythicShopLcuPage.vue'
 
 const { useToken } = theme
 const { token } = useToken()
+const mythicShopStore = useMythicShopStore()
+
+const viewMode = computed<MythicShopViewMode>({
+    get: () => mythicShopStore.viewMode,
+    set: (val) => mythicShopStore.setViewMode(val)
+})
 
 const themeVariables = computed(() => {
     return {
@@ -30,8 +39,25 @@ const themeVariables = computed(() => {
 </script>
 
 <template>
-    <div :style="themeVariables" class="mythic-shop-root">
-        <LolMythicShopPage />
+    <div
+        :style="themeVariables"
+        class="mythic-shop-root"
+        :class="{ 'is-lcu-mode': viewMode === 'lcu' }"
+    >
+        <div class="view-switcher-bar" :class="{ 'is-lcu-bar': viewMode === 'lcu' }">
+            <div class="view-switcher-inner">
+                <a-segmented
+                    v-model:value="viewMode"
+                    :options="[
+                        { label: '默认视图', value: 'default' },
+                        { label: 'LOL 客户端视图', value: 'lcu' }
+                    ]"
+                />
+            </div>
+        </div>
+
+        <LolMythicShopLcuPage v-if="viewMode === 'lcu'" />
+        <LolMythicShopPage v-else />
         <Footer />
     </div>
 </template>
@@ -39,5 +65,38 @@ const themeVariables = computed(() => {
 <style lang="scss" scoped>
 .mythic-shop-root {
     background-color: var(--colorBgContainer);
+
+    &.is-lcu-mode {
+        background-color: #02060c;
+    }
+}
+
+.view-switcher-bar {
+    display: flex;
+    justify-content: flex-end;
+    padding: 12px 20px 0;
+
+    &.is-lcu-bar {
+        background-color: #02060c;
+
+        :deep(.ant-segmented) {
+            color: #a09b8c;
+            background: #09121e;
+            border: 1px solid rgb(200 170 110 / 32%);
+        }
+
+        :deep(.ant-segmented-item-selected) {
+            color: #f0e6d2;
+            background: #1e2328;
+        }
+    }
+}
+
+.view-switcher-inner {
+    display: flex;
+    justify-content: flex-end;
+    width: 100%;
+    max-width: 1200px;
+    margin: 0 auto;
 }
 </style>

@@ -1,0 +1,82 @@
+/* Riot 客户端 zh_cn 官方字体栈（全小写路径，优先 buguoguo 国内镜像 + CommunityDragon 兜底） */
+@font-face {
+    font-family: 'LoL Body CN';
+    src: local('Microsoft YaHei'), local('SimHei');
+}
+
+@font-face {
+    font-family: 'LoL Display CN';
+    src: local('Microsoft YaHei'), local('SimHei');
+}
+
+@font-face {
+    font-weight: 400;
+    font-family: 'LoL Body';
+    font-style: normal;
+    src: url('https://communitydragon.buguoguo.cn/latest/plugins/rcp-fe-lol-typekit/global/default/fonts/spiegel/spiegel-regular.otf')
+            format('opentype'),
+        url('https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-typekit/global/default/fonts/spiegel/spiegel-regular.otf')
+            format('opentype');
+    font-display: swap;
+    unicode-range: U+0000-024F;
+}
+
+@font-face {
+    font-weight: 600;
+    font-family: 'LoL Body';
+    font-style: normal;
+    src: url('https://communitydragon.buguoguo.cn/latest/plugins/rcp-fe-lol-typekit/global/default/fonts/spiegel/spiegel-semibold.otf')
+            format('opentype'),
+        url('https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-typekit/global/default/fonts/spiegel/spiegel-semibold.otf')
+            format('opentype');
+    font-display: swap;
+    unicode-range: U+0000-024F;
+}
+
+@font-face {
+    font-weight: 700;
+    font-family: 'LoL Body';
+    font-style: normal;
+    src: url('https://communitydragon.buguoguo.cn/latest/plugins/rcp-fe-lol-typekit/global/default/fonts/spiegel/spiegel-bold.otf')
+            format('opentype'),
+        url('https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-typekit/global/default/fonts/spiegel/spiegel-bold.otf')
+            format('opentype');
+    font-display: swap;
+    unicode-range: U+0000-024F;
+}
+
+@font-face {
+    font-weight: 400;
+    font-family: 'LoL Display';
+    font-style: normal;
+    src: url('https://communitydragon.buguoguo.cn/latest/plugins/rcp-fe-lol-typekit/global/default/fonts/beaufort/beaufortforlol-regular.otf')
+            format('opentype'),
+        url('https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-typekit/global/default/fonts/beaufort/beaufortforlol-regular.otf')
+            format('opentype');
+    font-display: swap;
+    unicode-range: U+0000-024F;
+}
+
+@font-face {
+    font-weight: 500;
+    font-family: 'LoL Display';
+    font-style: normal;
+    src: url('https://communitydragon.buguoguo.cn/latest/plugins/rcp-fe-lol-typekit/global/default/fonts/beaufort/beaufortforlol-medium.otf')
+            format('opentype'),
+        url('https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-typekit/global/default/fonts/beaufort/beaufortforlol-medium.otf')
+            format('opentype');
+    font-display: swap;
+    unicode-range: U+0000-024F;
+}
+
+@font-face {
+    font-weight: 700;
+    font-family: 'LoL Display';
+    font-style: normal;
+    src: url('https://communitydragon.buguoguo.cn/latest/plugins/rcp-fe-lol-typekit/global/default/fonts/beaufort/beaufortforlol-bold.otf')
+            format('opentype'),
+        url('https://raw.communitydragon.org/latest/plugins/rcp-fe-lol-typekit/global/default/fonts/beaufort/beaufortforlol-bold.otf')
+            format('opentype');
+    font-display: swap;
+    unicode-range: U+0000-024F;
+}
