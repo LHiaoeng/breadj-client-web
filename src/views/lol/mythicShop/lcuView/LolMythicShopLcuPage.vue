@@ -1,6 +1,21 @@
 <script setup lang="ts">
-import { computed, nextTick, onActivated, onBeforeUnmount, onMounted, ref, watch } from 'vue'
-import { CopyOutlined, DownloadOutlined } from '@ant-design/icons-vue'
+import {
+    computed,
+    nextTick,
+    onActivated,
+    onBeforeUnmount,
+    onDeactivated,
+    onMounted,
+    ref,
+    watch
+} from 'vue'
+import {
+    CloseOutlined,
+    CopyOutlined,
+    DownloadOutlined,
+    LoadingOutlined
+} from '@ant-design/icons-vue'
+import useMythicShopStore from '@/store/modules/MythicShopStore'
 import { LCU_ASSETS, LCU_MYTHIC_SHOP_GROUP_ORDER } from '../constants'
 import { useAutoRefresh, useImagePreview, useShopData } from '../composables'
 import { getGroupEndTime } from '../helpers'
@@ -29,10 +44,23 @@ interface LcuSection {
     items: LcuDisplayItem[]
 }
 
+const mythicShopStore = useMythicShopStore()
 const { loading, updateTime, groupedProducts, forceTimeUpdate, loadShopData } = useShopData()
 const { setupTimeUpdateTimer } = useAutoRefresh(forceTimeUpdate)
 const imagePreview = useImagePreview()
-const { exportingKey, exportSection, setExportCanvasEl, captureSection } = useSectionScreenshot()
+const {
+    exportingKey,
+    exportAction,
+    exportSection,
+    setExportCanvasEl,
+    captureSection,
+    cancelCapture
+} = useSectionScreenshot()
+
+const includeMiniProgramQr = computed({
+    get: () => mythicShopStore.includeMiniProgramQr,
+    set: (val: boolean) => mythicShopStore.setIncludeMiniProgramQr(val)
+})
 
 const layoutMode = ref<'fixed' | 'fluid'>('fixed')
 const layoutModeOptions = [
@@ -83,9 +111,12 @@ const allSections = computed<LcuSection[]>(() => {
         const key = getLcuSectionKey(groupKey)
         const rawItems = raw[groupKey] || []
 
+        const getItemMeta = (item: { instanceId: string; itemId: string }) =>
+            layoutMetaMap.value.get(item.instanceId) || layoutMetaMap.value.get(item.itemId)
+
         const sortedRaw = [...rawItems].sort((a, b) => {
-            const metaA = layoutMetaMap.value.get(a.instanceId)
-            const metaB = layoutMetaMap.value.get(b.instanceId)
+            const metaA = getItemMeta(a)
+            const metaB = getItemMeta(b)
             if (metaA && metaB) return metaA.orderIndex - metaB.orderIndex
             if (metaA) return -1
             if (metaB) return 1
@@ -93,7 +124,7 @@ const allSections = computed<LcuSection[]>(() => {
         })
 
         const items = sortedRaw.map((item, idx) =>
-            buildLcuDisplayItem(item, key, idx, layoutMetaMap.value.get(item.instanceId))
+            buildLcuDisplayItem(item, key, idx, getItemMeta(item))
         )
 
         return {
@@ -284,7 +315,12 @@ onActivated(async () => {
     syncScrollFade()
 })
 
+onDeactivated(() => {
+    cancelCapture(true)
+})
+
 onBeforeUnmount(() => {
+    cancelCapture(true)
     if (spyObserver) spyObserver.disconnect()
     if (lockTimer) window.clearTimeout(lockTimer)
     if (tickTimer) window.clearInterval(tickTimer)
@@ -301,6 +337,9 @@ onBeforeUnmount(() => {
                 </span>
             </div>
             <div class="lcu-meta-right">
+                <a-checkbox v-model:checked="includeMiniProgramQr">
+                    截图附小程序码
+                </a-checkbox>
                 <a-segmented v-model:value="layoutMode" size="small" :options="layoutModeOptions" />
                 <a-segmented
                     v-model:value="balanceMode"
@@ -452,27 +491,53 @@ onBeforeUnmount(() => {
                                         该分区将在{{ getSectionTimerText(sec.refreshAt) }}内刷新
                                     </span>
                                 </div>
-                                <div class="lcu-section-actions">
-                                    <button
-                                        type="button"
-                                        class="lcu-section-action-btn"
-                                        :disabled="Boolean(exportingKey)"
-                                        title="复制本组完整高清截图到剪贴板"
-                                        @click="handleExportSection(sec, 'copy')"
-                                    >
-                                        <CopyOutlined />
-                                        <span>复制截图</span>
-                                    </button>
-                                    <button
-                                        type="button"
-                                        class="lcu-section-action-btn"
-                                        :disabled="Boolean(exportingKey)"
-                                        title="下载本组完整高清 PNG"
-                                        @click="handleExportSection(sec, 'download')"
-                                    >
-                                        <DownloadOutlined />
-                                        <span>下载PNG</span>
-                                    </button>
+                                <div
+                                    class="lcu-section-actions"
+                                    :class="{ 'is-exporting': exportingKey === sec.groupKey }"
+                                >
+                                    <template v-if="exportingKey === sec.groupKey">
+                                        <span class="lcu-section-exporting-status">
+                                            <LoadingOutlined spin />
+                                            <span>
+                                                {{
+                                                    exportAction === 'copy'
+                                                        ? '正在复制截图...'
+                                                        : '正在生成PNG...'
+                                                }}
+                                            </span>
+                                        </span>
+                                        <button
+                                            type="button"
+                                            class="lcu-section-action-btn is-cancel"
+                                            title="取消当前截图生成"
+                                            @click="cancelCapture()"
+                                        >
+                                            <CloseOutlined />
+                                            <span>取消</span>
+                                        </button>
+                                    </template>
+                                    <template v-else>
+                                        <button
+                                            type="button"
+                                            class="lcu-section-action-btn"
+                                            :disabled="Boolean(exportingKey)"
+                                            title="复制本组完整高清截图到剪贴板"
+                                            @click="handleExportSection(sec, 'copy')"
+                                        >
+                                            <CopyOutlined />
+                                            <span>复制截图</span>
+                                        </button>
+                                        <button
+                                            type="button"
+                                            class="lcu-section-action-btn"
+                                            :disabled="Boolean(exportingKey)"
+                                            title="下载本组完整高清 PNG"
+                                            @click="handleExportSection(sec, 'download')"
+                                        >
+                                            <DownloadOutlined />
+                                            <span>下载PNG</span>
+                                        </button>
+                                    </template>
                                 </div>
                             </div>
 
@@ -514,6 +579,7 @@ onBeforeUnmount(() => {
             :update-time="updateTime"
             :simulated-balance="simulatedBalance"
             :time-tick="timeTick"
+            :include-mini-program-qr="includeMiniProgramQr"
             @ready-el="setExportCanvasEl"
         />
 
@@ -956,9 +1022,20 @@ onBeforeUnmount(() => {
     opacity: 0.45;
     transition: opacity 160ms ease;
 
-    &:focus-within {
+    &:focus-within,
+    &.is-exporting {
         opacity: 1;
     }
+}
+
+.lcu-section-exporting-status {
+    display: inline-flex;
+    gap: 5px;
+    align-items: center;
+    color: #cdbe91;
+    font-size: 11px;
+    font-family: var(--font-body);
+    line-height: 1;
 }
 
 .lcu-section-header:hover .lcu-section-actions {
@@ -990,6 +1067,18 @@ onBeforeUnmount(() => {
         color: #f0e6d2;
         background: rgb(30 35 40 / 92%);
         border-color: #c8aa6e;
+    }
+
+    &.is-cancel {
+        color: #ff6b81;
+        background: rgb(42 12 18 / 82%);
+        border-color: rgb(255 35 69 / 55%);
+
+        &:hover {
+            color: #fff;
+            background: rgb(140 24 44 / 92%);
+            border-color: #ff2345;
+        }
     }
 }
 

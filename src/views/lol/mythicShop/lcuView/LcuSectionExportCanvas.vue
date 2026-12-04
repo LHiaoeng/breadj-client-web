@@ -2,6 +2,7 @@
 import { onBeforeUnmount, ref, watch } from 'vue'
 import { LCU_ASSETS } from '../constants'
 import LcuMythicShopCard from './LcuMythicShopCard.vue'
+import { MINIPROGRAM_QR_DATA_URI } from './miniprogramQr'
 import { toCorsSafeImageUrl } from './useSectionScreenshot'
 import type { ExportSectionPayload } from './useSectionScreenshot'
 
@@ -10,6 +11,7 @@ interface Props {
     updateTime: string
     simulatedBalance: number | null
     timeTick: number
+    includeMiniProgramQr: boolean
 }
 
 const props = defineProps<Props>()
@@ -77,7 +79,53 @@ onBeforeUnmount(() => {
                     />
                 </div>
 
-                <div class="lcu-export-footer">
+                <!-- 海克斯分栏底栏：左侧页面信息 + 右侧「轮换先知」小程序码聚合块 -->
+                <div v-if="includeMiniProgramQr" class="lcu-export-brand-card">
+                    <span class="brand-card-corner is-tl" aria-hidden="true" />
+                    <span class="brand-card-corner is-tr" aria-hidden="true" />
+                    <span class="brand-card-corner is-bl" aria-hidden="true" />
+                    <span class="brand-card-corner is-br" aria-hidden="true" />
+
+                    <div class="brand-card-info">
+                        <div class="brand-card-heading">
+                            <span class="brand-card-emblem" aria-hidden="true" />
+                            <span class="brand-card-title">英雄联盟神话商城</span>
+                            <span class="brand-card-section-badge">{{ section.label }}</span>
+                        </div>
+                        <div class="brand-card-meta">
+                            <span class="brand-card-domain">breadj.com/lol/mythic-shop</span>
+                            <template v-if="updateTime">
+                                <span class="brand-card-dot" aria-hidden="true">·</span>
+                                <span>更新于 {{ updateTime }}</span>
+                            </template>
+                        </div>
+                    </div>
+
+                    <div class="brand-card-mini">
+                        <div class="brand-card-divider" aria-hidden="true" />
+
+                        <div class="brand-card-qr-ring">
+                            <img
+                                class="brand-card-qr-img"
+                                :src="MINIPROGRAM_QR_DATA_URI"
+                                alt="轮换先知微信小程序码"
+                                width="56"
+                                height="56"
+                            />
+                        </div>
+
+                        <div class="brand-card-mini-text">
+                            <div class="brand-card-mini-title-row">
+                                <span class="brand-card-mini-name">轮换先知</span>
+                                <span class="brand-card-tag">微信小程序</span>
+                            </div>
+                            <div class="brand-card-guide">微信扫码 · 实时查轮换与历史记录</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 关闭小程序码时回退极简单行水印 -->
+                <div v-else class="lcu-export-footer">
                     <span>英雄联盟神话商城 · {{ section.label }}</span>
                     <span>
                         breadj.com/lol/mythic-shop
@@ -184,6 +232,222 @@ onBeforeUnmount(() => {
     display: grid;
     grid-template-columns: repeat(4, 188px);
     gap: 16px;
+}
+
+.lcu-export-brand-card {
+    position: relative;
+    display: flex;
+    gap: 20px;
+    align-items: center;
+    justify-content: space-between;
+    margin-top: 18px;
+    padding: 10px 18px;
+    background: linear-gradient(
+        90deg,
+        rgb(1 10 19 / 88%) 0%,
+        rgb(8 19 32 / 82%) 52%,
+        rgb(1 10 19 / 90%) 100%
+    );
+    border: 1px solid rgb(200 170 110 / 26%);
+    box-shadow: inset 0 1px 0 rgb(240 230 210 / 6%), 0 8px 24px rgb(0 0 0 / 36%);
+
+    &::before {
+        position: absolute;
+        top: -1px;
+        right: 42px;
+        left: 42px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgb(200 170 110 / 68%) 50%, transparent);
+        content: '';
+    }
+
+    &::after {
+        position: absolute;
+        right: 42px;
+        bottom: -1px;
+        left: 42px;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgb(200 170 110 / 32%) 50%, transparent);
+        content: '';
+    }
+}
+
+.brand-card-corner {
+    position: absolute;
+    width: 6px;
+    height: 6px;
+    border-color: #c8aa6e;
+    border-style: solid;
+    pointer-events: none;
+
+    &.is-tl {
+        top: -1px;
+        left: -1px;
+        border-width: 1px 0 0 1px;
+    }
+
+    &.is-tr {
+        top: -1px;
+        right: -1px;
+        border-width: 1px 1px 0 0;
+    }
+
+    &.is-bl {
+        bottom: -1px;
+        left: -1px;
+        border-width: 0 0 1px 1px;
+    }
+
+    &.is-br {
+        right: -1px;
+        bottom: -1px;
+        border-width: 0 1px 1px 0;
+    }
+}
+
+.brand-card-info {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 5px;
+    min-width: 0;
+}
+
+.brand-card-heading {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    min-width: 0;
+}
+
+.brand-card-emblem {
+    flex-shrink: 0;
+    width: 6px;
+    height: 6px;
+    background: linear-gradient(135deg, #f0e6d2, #c89b3c);
+    transform: rotate(45deg);
+    box-shadow: 0 0 8px rgb(200 155 60 / 45%);
+}
+
+.brand-card-title {
+    color: #f0e6d2;
+    font-weight: 700;
+    font-size: 14px;
+    font-family: var(--font-display);
+    line-height: 20px;
+    letter-spacing: 0.05em;
+}
+
+.brand-card-section-badge {
+    padding: 0 7px;
+    color: #cdbe91;
+    font-weight: 600;
+    font-size: 11px;
+    font-family: var(--font-display);
+    line-height: 18px;
+    letter-spacing: 0.04em;
+    background: rgb(200 155 60 / 12%);
+    border: 1px solid rgb(200 170 110 / 34%);
+    border-radius: 2px;
+}
+
+.brand-card-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+    padding-left: 14px;
+    color: #a09b8c;
+    font-weight: 400;
+    font-size: 11px;
+    font-family: var(--font-body);
+    line-height: 16px;
+    letter-spacing: 0.02em;
+}
+
+.brand-card-domain {
+    color: #c3bead;
+}
+
+.brand-card-dot {
+    color: rgb(200 170 110 / 45%);
+}
+
+.brand-card-divider {
+    flex-shrink: 0;
+    width: 1px;
+    height: 44px;
+    background: linear-gradient(180deg, transparent, rgb(200 170 110 / 42%) 50%, transparent);
+}
+
+.brand-card-mini {
+    display: flex;
+    flex-shrink: 0;
+    gap: 14px;
+    align-items: center;
+}
+
+.brand-card-qr-ring {
+    flex-shrink: 0;
+    box-sizing: border-box;
+    width: 62px;
+    height: 62px;
+    padding: 3px;
+    background: #fff;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1.5px #c8aa6e, 0 0 12px rgb(200 155 60 / 28%);
+}
+
+.brand-card-qr-img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    border-radius: 50%;
+}
+
+.brand-card-mini-text {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    align-items: flex-start;
+    text-align: left;
+}
+
+.brand-card-mini-title-row {
+    display: flex;
+    gap: 7px;
+    align-items: center;
+}
+
+.brand-card-mini-name {
+    color: #f0e6d2;
+    font-weight: 700;
+    font-size: 14px;
+    font-family: var(--font-display);
+    line-height: 20px;
+    letter-spacing: 0.06em;
+}
+
+.brand-card-tag {
+    padding: 0 6px;
+    color: #c8aa6e;
+    font-weight: 600;
+    font-size: 11px;
+    line-height: 17px;
+    letter-spacing: 0.04em;
+    background: rgb(200 155 60 / 14%);
+    border: 1px solid rgb(200 170 110 / 42%);
+    border-radius: 2px;
+}
+
+.brand-card-guide {
+    color: #cdbe91;
+    font-weight: 400;
+    font-size: 12px;
+    font-family: var(--font-body);
+    line-height: 16px;
+    letter-spacing: 0.025em;
 }
 
 .lcu-export-footer {

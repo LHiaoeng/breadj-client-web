@@ -149,14 +149,12 @@ export function buildLcuDisplayItem(
     const tileSize = meta?.tileSize || inferFallbackTileSize(item, sectionKey, index)
 
     const urls: string[] = []
-    if (sectionKey === 'biweekly' && item.instanceId) {
-        urls.push(`https://game.gtimg.cn/images/lol/act/img/skinloading/${item.instanceId}.jpg`)
+    // 全部优先使用 buguoguo 接口返回的图源，没有或加载失败时再回退至本站接口图片
+    if (meta?.assetUrl) {
+        urls.push(meta.assetUrl)
     }
     if (item.assetsUrl) {
         urls.push(item.assetsUrl)
-    }
-    if (meta?.assetUrl) {
-        urls.push(meta.assetUrl)
     }
     if (item.bakAssetsUrl) {
         urls.push(item.bakAssetsUrl)
@@ -196,16 +194,23 @@ export async function fetchBuguoguoLayoutMeta(): Promise<Map<string, LcuItemMeta
         if (!Array.isArray(catalogs)) return metaMap
 
         const sortedCatalogs = [...catalogs].sort(
-            (a, b) => (Number(a?.storeOrder) || 99) - (Number(b?.storeOrder) || 99)
+            (a, b) =>
+                (Number(a?.displayMetadata?.shoppefront?.storeOrder ?? a?.storeOrder) || 99) -
+                (Number(b?.displayMetadata?.shoppefront?.storeOrder ?? b?.storeOrder) || 99)
         )
 
         let globalOrder = 0
         sortedCatalogs.forEach((catalog) => {
-            const rowMeta = catalog?.displayMetadata?.rowMetadata || {}
+            const rowMeta =
+                catalog?.displayMetadata?.rowMetadata ||
+                catalog?.displayMetadata?.shoppefront?.rowMetadata ||
+                {}
             const defaultSize = (catalog?.displayMetadata?.shoppefront?.defaultTileSize ||
                 'default') as LcuTileSize
             let entries: any[] = []
-            if (Array.isArray(catalog?.items)) {
+            if (Array.isArray(catalog?.catalogEntries)) {
+                entries = catalog.catalogEntries
+            } else if (Array.isArray(catalog?.items)) {
                 entries = catalog.items
             } else if (Array.isArray(catalog?.entries)) {
                 entries = catalog.entries
@@ -214,15 +219,18 @@ export async function fetchBuguoguoLayoutMeta(): Promise<Map<string, LcuItemMeta
             entries.forEach((entry: any) => {
                 const fulfillment = entry?.purchaseUnits?.[0]?.fulfillment
                 const itemId = String(fulfillment?.itemId || '')
-                if (!itemId) return
+                const entryId = String(entry?.id || '')
+                if (!itemId && !entryId) return
                 const overrideSize = (rowMeta?.[entry.id]?.overrideTileSize ||
                     defaultSize ||
                     'default') as LcuTileSize
-                metaMap.set(itemId, {
+                const meta: LcuItemMeta = {
                     tileSize: overrideSize,
                     orderIndex: globalOrder,
-                    assetUrl: fulfillment?.AssetsUrl || undefined
-                })
+                    assetUrl: fulfillment?.AssetsUrl || fulfillment?.assetsUrl || undefined
+                }
+                if (itemId) metaMap.set(itemId, meta)
+                if (entryId && !metaMap.has(entryId)) metaMap.set(entryId, meta)
                 globalOrder += 1
             })
         })

@@ -1,4 +1,4 @@
-import { nextTick, ref } from 'vue'
+import { h, nextTick, ref } from 'vue'
 import { message } from 'ant-design-vue'
 import dayjs from 'dayjs'
 import { domToBlob } from 'modern-screenshot'
@@ -15,6 +15,13 @@ export interface ExportSectionPayload {
 }
 
 const GTIMG_HOST_RE = /^(?:https?:)?\/\/game\.gtimg\.cn\//i
+
+class ScreenshotCancelledError extends Error {
+    constructor() {
+        super('SCREENSHOT_CANCELLED')
+        this.name = 'ScreenshotCancelledError'
+    }
+}
 
 /**
  * 仅在导出截图离屏画布中处理图片 URL：
@@ -35,66 +42,118 @@ export function toCorsSafeImageUrl(url: string): string {
     return url
 }
 
-function waitForImages(container: HTMLElement, timeoutMs = 8000): Promise<void> {
+function waitForImages(
+    container: HTMLElement,
+    signal: AbortSignal,
+    timeoutMs = 15000
+): Promise<void> {
+    if (signal.aborted) {
+        return Promise.reject(new ScreenshotCancelledError())
+    }
+
     const imgs = Array.from(container.querySelectorAll('img'))
     if (!imgs.length) return Promise.resolve()
 
-    const tasks = imgs.map(
-        (img) =>
-            new Promise<void>((resolve) => {
-                const finish = () => {
-                    if (typeof img.decode === 'function') {
-                        img.decode().then(resolve).catch(resolve)
-                    } else {
-                        resolve()
+    return new Promise<void>((resolve, reject) => {
+        let settled = false
+        let remaining = imgs.length
+        const cleanups: Array<() => void> = []
+
+        const cleanupAll = () => {
+            cleanups.forEach((fn) => fn())
+        }
+
+        const finishResolve = () => {
+            if (settled) return
+            settled = true
+            cleanupAll()
+            resolve()
+        }
+
+        const finishReject = (err: Error) => {
+            if (settled) return
+            settled = true
+            cleanupAll()
+            reject(err)
+        }
+
+        const onAbort = () => {
+            finishReject(new ScreenshotCancelledError())
+        }
+        signal.addEventListener('abort', onAbort, { once: true })
+        cleanups.push(() => signal.removeEventListener('abort', onAbort))
+
+        const timerId = window.setTimeout(() => {
+            finishResolve()
+        }, timeoutMs)
+        cleanups.push(() => window.clearTimeout(timerId))
+
+        const markOneDone = () => {
+            remaining -= 1
+            if (remaining <= 0) {
+                finishResolve()
+            }
+        }
+
+        imgs.forEach((img) => {
+            let itemDone = false
+            const doneOnce = () => {
+                if (itemDone) return
+                itemDone = true
+                markOneDone()
+            }
+
+            const decodeAndDone = () => {
+                if (typeof img.decode === 'function') {
+                    img.decode().then(doneOnce).catch(doneOnce)
+                } else {
+                    doneOnce()
+                }
+            }
+
+            if (img.complete && img.naturalWidth > 0) {
+                decodeAndDone()
+                return
+            }
+
+            let retryTimer: number | null = null
+            let onError: () => void
+
+            const onLoad = () => {
+                img.removeEventListener('load', onLoad)
+                img.removeEventListener('error', onError)
+                decodeAndDone()
+            }
+
+            onError = () => {
+                const failedSrc = img.src
+                if (retryTimer !== null) {
+                    window.clearTimeout(retryTimer)
+                }
+                // 给 Vue @error 回退切换备用图一个微任务窗口；若已切换新 URL 则继续等其加载
+                retryTimer = window.setTimeout(() => {
+                    if (signal.aborted) return
+                    if (img.src !== failedSrc) {
+                        if (img.complete && img.naturalWidth > 0) {
+                            onLoad()
+                        }
+                        return
                     }
-                }
-
-                if (img.complete && img.naturalWidth > 0) {
-                    finish()
-                    return
-                }
-
-                let settled = false
-                const safeResolve = () => {
-                    if (settled) return
-                    settled = true
-                    resolve()
-                }
-
-                let onError: () => void
-                const onLoad = () => {
                     img.removeEventListener('load', onLoad)
                     img.removeEventListener('error', onError)
-                    finish()
-                }
+                    doneOnce()
+                }, 50)
+            }
 
-                onError = () => {
-                    const failedSrc = img.src
-                    // 给 Vue @error 回退切换备用图一个微任务窗口；若已切换新 URL 则继续等其加载
-                    window.setTimeout(() => {
-                        if (img.src !== failedSrc) {
-                            if (img.complete && img.naturalWidth > 0) {
-                                onLoad()
-                            }
-                            return
-                        }
-                        img.removeEventListener('load', onLoad)
-                        img.removeEventListener('error', onError)
-                        safeResolve()
-                    }, 50)
-                }
-
-                img.addEventListener('load', onLoad)
-                img.addEventListener('error', onError)
+            img.addEventListener('load', onLoad)
+            img.addEventListener('error', onError)
+            cleanups.push(() => {
+                if (retryTimer !== null) window.clearTimeout(retryTimer)
+                img.removeEventListener('load', onLoad)
+                img.removeEventListener('error', onError)
             })
-    )
-
-    const timeout = new Promise<void>((resolve) => {
-        window.setTimeout(resolve, timeoutMs)
+        })
     })
-
-    return Promise.race([Promise.all(tasks).then(() => undefined), timeout])
 }
 
 function triggerDownload(blob: Blob, filename: string) {
@@ -110,11 +169,41 @@ function triggerDownload(blob: Blob, filename: string) {
 
 export function useSectionScreenshot() {
     const exportingKey = ref<string>('')
+    const exportAction = ref<ScreenshotAction | null>(null)
     const exportSection = ref<ExportSectionPayload | null>(null)
     const exportCanvasEl = ref<HTMLElement | null>(null)
 
+    let activeAbortController: AbortController | null = null
+    let currentRunId = 0
+
     const setExportCanvasEl = (el: HTMLElement | null) => {
         exportCanvasEl.value = el
+    }
+
+    const cancelCapture = (silent = false) => {
+        if (!exportingKey.value && !activeAbortController) return
+        currentRunId += 1
+        if (activeAbortController) {
+            activeAbortController.abort()
+            activeAbortController = null
+        }
+        exportingKey.value = ''
+        exportAction.value = null
+        exportSection.value = null
+        if (silent) {
+            message.destroy('lcu-screenshot-loading')
+        } else {
+            message.info({
+                key: 'lcu-screenshot-loading',
+                content: '已取消截图生成'
+            })
+        }
+    }
+
+    const assertActive = (runId: number, signal: AbortSignal) => {
+        if (signal.aborted || runId !== currentRunId) {
+            throw new ScreenshotCancelledError()
+        }
     }
 
     const captureSection = async (
@@ -122,15 +211,47 @@ export function useSectionScreenshot() {
         action: ScreenshotAction = 'copy'
     ) => {
         if (exportingKey.value) return
+
+        currentRunId += 1
+        const runId = currentRunId
+        const controller = new AbortController()
+        activeAbortController = controller
+        const { signal } = controller
+
         exportingKey.value = section.groupKey
+        exportAction.value = action
         exportSection.value = section
 
-        const hideLoading = message.loading(`正在生成「${section.label}」高清截图...`, 0)
+        message.open({
+            key: 'lcu-screenshot-loading',
+            type: 'loading',
+            duration: 0,
+            content: () =>
+                h('span', { style: 'display: inline-flex; align-items: center; gap: 10px;' }, [
+                    h('span', `正在生成「${section.label}」高清截图...`),
+                    h(
+                        'a',
+                        {
+                            style: 'color: #c89b3c; font-weight: 600; cursor: pointer;',
+                            onClick: (e: MouseEvent) => {
+                                e.preventDefault()
+                                e.stopPropagation()
+                                cancelCapture()
+                            }
+                        },
+                        '取消'
+                    )
+                ])
+        })
+
         try {
             await nextTick()
             await nextTick()
+            assertActive(runId, signal)
+
             if (document.fonts?.ready) {
                 await document.fonts.ready
+                assertActive(runId, signal)
             }
 
             const targetEl = exportCanvasEl.value
@@ -138,11 +259,14 @@ export function useSectionScreenshot() {
                 throw new Error('导出画布未就绪')
             }
 
-            await waitForImages(targetEl, 15000)
+            await waitForImages(targetEl, signal, 15000)
+            assertActive(runId, signal)
+
             // 等待一帧确保布局与字体渲染稳定
             await new Promise<void>((resolve) => {
                 window.requestAnimationFrame(() => resolve())
             })
+            assertActive(runId, signal)
 
             const blob = await domToBlob(targetEl, {
                 scale: 2,
@@ -152,10 +276,12 @@ export function useSectionScreenshot() {
                     requestInit: {
                         mode: 'cors',
                         cache: 'no-store',
-                        referrerPolicy: 'no-referrer'
+                        referrerPolicy: 'no-referrer',
+                        signal
                     }
                 }
             })
+            assertActive(runId, signal)
 
             if (!blob) {
                 throw new Error('生成截图失败')
@@ -172,35 +298,63 @@ export function useSectionScreenshot() {
                 if (canWriteClipboard) {
                     try {
                         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
-                        message.success(`已复制「${section.label}」截图，可直接 Ctrl+V 粘贴`)
+                        assertActive(runId, signal)
+                        message.success({
+                            key: 'lcu-screenshot-loading',
+                            content: `已复制「${section.label}」截图，可直接 Ctrl+V 粘贴`
+                        })
                         return
-                    } catch {
+                    } catch (clipErr) {
+                        if (clipErr instanceof ScreenshotCancelledError) throw clipErr
                         // 剪贴板权限受限时自动降级为下载 PNG
                     }
                 }
 
+                assertActive(runId, signal)
                 triggerDownload(blob, filename)
-                message.success(`浏览器限制剪贴板写入，已自动下载「${section.label}」截图`)
+                message.success({
+                    key: 'lcu-screenshot-loading',
+                    content: `浏览器限制剪贴板写入，已自动下载「${section.label}」截图`
+                })
                 return
             }
 
+            assertActive(runId, signal)
             triggerDownload(blob, filename)
-            message.success(`已下载「${section.label}」高清截图`)
+            message.success({
+                key: 'lcu-screenshot-loading',
+                content: `已下载「${section.label}」高清截图`
+            })
         } catch (err) {
+            if (
+                err instanceof ScreenshotCancelledError ||
+                signal.aborted ||
+                runId !== currentRunId
+            ) {
+                return
+            }
             // eslint-disable-next-line no-console
             console.error('导出分组截图失败', err)
-            message.error('生成截图失败，请检查图片跨域代理配置')
+            message.error({
+                key: 'lcu-screenshot-loading',
+                content: '生成截图失败，请检查图片跨域代理配置'
+            })
         } finally {
-            hideLoading()
-            exportingKey.value = ''
-            exportSection.value = null
+            if (runId === currentRunId) {
+                activeAbortController = null
+                exportingKey.value = ''
+                exportAction.value = null
+                exportSection.value = null
+            }
         }
     }
 
     return {
         exportingKey,
+        exportAction,
         exportSection,
         setExportCanvasEl,
-        captureSection
+        captureSection,
+        cancelCapture
     }
 }

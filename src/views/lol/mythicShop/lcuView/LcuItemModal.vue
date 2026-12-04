@@ -60,13 +60,6 @@ const showClassicDisclaimer = computed(() => {
 
 const modalImageUrl = computed(() => {
     if (!props.displayItem) return ''
-    if (props.displayItem.sectionKey === 'biweekly') {
-        return (
-            props.displayItem.item.assetsUrl ||
-            props.displayItem.item.bakAssetsUrl ||
-            props.imageUrl
-        )
-    }
     return props.imageUrl || props.displayItem.primaryImageUrl
 })
 

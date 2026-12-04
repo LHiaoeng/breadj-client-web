@@ -164,7 +164,9 @@ export function useShopData() {
             } else {
                 message.error('获取神话商店数据失败')
             }
-        } catch {
+        } catch (error) {
+            // eslint-disable-next-line no-console
+            console.error('获取神话商店数据时发生错误', error)
             message.error('获取神话商店数据时发生错误')
         } finally {
             loading.value = false
