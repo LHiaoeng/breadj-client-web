@@ -1,11 +1,13 @@
 <script setup lang="ts">
 import { computed, nextTick, onActivated, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { CopyOutlined, DownloadOutlined } from '@ant-design/icons-vue'
 import { LCU_ASSETS, LCU_MYTHIC_SHOP_GROUP_ORDER } from '../constants'
 import { useAutoRefresh, useImagePreview, useShopData } from '../composables'
 import { getGroupEndTime } from '../helpers'
 import LcuItemModal from './LcuItemModal.vue'
 import LcuMythicShopCard from './LcuMythicShopCard.vue'
 import LcuRulesModal from './LcuRulesModal.vue'
+import LcuSectionExportCanvas from './LcuSectionExportCanvas.vue'
 import {
     buildLcuDisplayItem,
     fetchBuguoguoLayoutMeta,
@@ -15,6 +17,8 @@ import {
     MYTHIC_ICON_FALLBACK_SVG
 } from './lcuHelpers'
 import type { LcuDisplayItem, LcuItemMeta, LcuSectionKey } from './lcuHelpers'
+import { useSectionScreenshot } from './useSectionScreenshot'
+import type { ScreenshotAction } from './useSectionScreenshot'
 import './lcuFonts.scss'
 
 interface LcuSection {
@@ -28,6 +32,7 @@ interface LcuSection {
 const { loading, updateTime, groupedProducts, forceTimeUpdate, loadShopData } = useShopData()
 const { setupTimeUpdateTimer } = useAutoRefresh(forceTimeUpdate)
 const imagePreview = useImagePreview()
+const { exportingKey, exportSection, setExportCanvasEl, captureSection } = useSectionScreenshot()
 
 const layoutMode = ref<'fixed' | 'fluid'>('fixed')
 const layoutModeOptions = [
@@ -234,6 +239,19 @@ const handleMythicIconError = () => {
     }
 }
 
+const handleExportSection = (sec: LcuSection, action: ScreenshotAction) => {
+    captureSection(
+        {
+            groupKey: sec.groupKey,
+            key: sec.key,
+            label: sec.label,
+            timerText: sec.refreshAt ? getSectionTimerText(sec.refreshAt) : '',
+            items: sec.items
+        },
+        action
+    )
+}
+
 watch(
     () => filteredSections.value.length,
     async () => {
@@ -434,6 +452,28 @@ onBeforeUnmount(() => {
                                         该分区将在{{ getSectionTimerText(sec.refreshAt) }}内刷新
                                     </span>
                                 </div>
+                                <div class="lcu-section-actions">
+                                    <button
+                                        type="button"
+                                        class="lcu-section-action-btn"
+                                        :disabled="Boolean(exportingKey)"
+                                        title="复制本组完整高清截图到剪贴板"
+                                        @click="handleExportSection(sec, 'copy')"
+                                    >
+                                        <CopyOutlined />
+                                        <span>复制截图</span>
+                                    </button>
+                                    <button
+                                        type="button"
+                                        class="lcu-section-action-btn"
+                                        :disabled="Boolean(exportingKey)"
+                                        title="下载本组完整高清 PNG"
+                                        @click="handleExportSection(sec, 'download')"
+                                    >
+                                        <DownloadOutlined />
+                                        <span>下载PNG</span>
+                                    </button>
+                                </div>
                             </div>
 
                             <div
@@ -467,6 +507,15 @@ onBeforeUnmount(() => {
 
         <!-- 轮换规则弹窗 -->
         <LcuRulesModal :open="rulesOpen" @close="rulesOpen = false" />
+
+        <!-- 离屏按分组截图渲染画布 -->
+        <LcuSectionExportCanvas
+            :section="exportSection"
+            :update-time="updateTime"
+            :simulated-balance="simulatedBalance"
+            :time-tick="timeTick"
+            @ready-el="setExportCanvasEl"
+        />
 
         <!-- 全屏大图预览（复用项目现有 useImagePreview） -->
         <a-image
@@ -896,6 +945,51 @@ onBeforeUnmount(() => {
         height: 13px;
         margin: 2px 0 2px -2px;
         color: #cdbe91;
+    }
+}
+
+.lcu-section-actions {
+    display: inline-flex;
+    gap: 6px;
+    align-items: center;
+    margin-left: auto;
+    opacity: 0.45;
+    transition: opacity 160ms ease;
+
+    &:focus-within {
+        opacity: 1;
+    }
+}
+
+.lcu-section-header:hover .lcu-section-actions {
+    opacity: 1;
+}
+
+.lcu-section-action-btn {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+    height: 22px;
+    padding: 0 8px;
+    color: #cdbe91;
+    font-size: 11px;
+    font-family: var(--font-body);
+    line-height: 1;
+    background: rgb(9 18 30 / 72%);
+    border: 1px solid rgb(120 90 40 / 70%);
+    border-radius: 2px;
+    cursor: pointer;
+    transition: all 140ms ease;
+
+    &:disabled {
+        cursor: wait;
+        opacity: 0.45;
+    }
+
+    &:hover:not(:disabled) {
+        color: #f0e6d2;
+        background: rgb(30 35 40 / 92%);
+        border-color: #c8aa6e;
     }
 }
 

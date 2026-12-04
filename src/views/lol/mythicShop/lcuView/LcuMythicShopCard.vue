@@ -3,29 +3,40 @@ import { computed, ref, watch } from 'vue'
 import { LCU_ASSETS } from '../constants'
 import { FALLBACK_PLACEHOLDER_SVG, formatLcuDuration, MYTHIC_ICON_FALLBACK_SVG } from './lcuHelpers'
 import type { LcuDisplayItem } from './lcuHelpers'
+import { toCorsSafeImageUrl } from './useSectionScreenshot'
 
 interface Props {
     displayItem: LcuDisplayItem
     simulatedBalance: number | null
     timeTick: number
     eager?: boolean
+    useCorsProxy?: boolean
 }
 
 const props = withDefaults(defineProps<Props>(), {
-    eager: false
+    eager: false,
+    useCorsProxy: false
 })
 
 const emit = defineEmits(['select'])
 
-const imgSrc = ref(props.displayItem.primaryImageUrl)
+const resolveUrl = (url: string) => (props.useCorsProxy ? toCorsSafeImageUrl(url) : url)
+
+const imgSrc = ref(resolveUrl(props.displayItem.primaryImageUrl))
 const fallbackIdx = ref(0)
-const chromaIconSrc = ref<string>(LCU_ASSETS.chromaIconUrl)
-const mythicIconSrc = ref<string>(LCU_ASSETS.mythicIconUrl)
+const chromaIconSrc = ref<string>(resolveUrl(LCU_ASSETS.chromaIconUrl))
+const mythicIconSrc = ref<string>(
+    props.useCorsProxy ? MYTHIC_ICON_FALLBACK_SVG : LCU_ASSETS.mythicIconUrl
+)
 
 watch(
-    () => props.displayItem.primaryImageUrl,
-    (next) => {
-        imgSrc.value = next
+    () => [props.displayItem.primaryImageUrl, props.useCorsProxy],
+    () => {
+        imgSrc.value = resolveUrl(props.displayItem.primaryImageUrl)
+        chromaIconSrc.value = resolveUrl(LCU_ASSETS.chromaIconUrl)
+        mythicIconSrc.value = props.useCorsProxy
+            ? MYTHIC_ICON_FALLBACK_SVG
+            : LCU_ASSETS.mythicIconUrl
         fallbackIdx.value = 0
     }
 )
@@ -71,7 +82,7 @@ const cardClass = computed(() => {
 const handleImageError = () => {
     const fallbacks = props.displayItem.fallbackImageUrls
     if (fallbackIdx.value < fallbacks.length) {
-        imgSrc.value = fallbacks[fallbackIdx.value]
+        imgSrc.value = resolveUrl(fallbacks[fallbackIdx.value])
         fallbackIdx.value += 1
         return
     }
@@ -81,8 +92,9 @@ const handleImageError = () => {
 }
 
 const handleChromaIconError = () => {
-    if (chromaIconSrc.value !== LCU_ASSETS.chromaIconFallbackUrl) {
-        chromaIconSrc.value = LCU_ASSETS.chromaIconFallbackUrl
+    const fallback = resolveUrl(LCU_ASSETS.chromaIconFallbackUrl)
+    if (chromaIconSrc.value !== fallback) {
+        chromaIconSrc.value = fallback
     }
 }
 
@@ -111,8 +123,9 @@ const handleSelect = () => {
                 class="card-img"
                 :src="imgSrc"
                 :alt="displayItem.item.shopItemName"
+                :crossorigin="useCorsProxy ? 'anonymous' : undefined"
                 referrerpolicy="no-referrer"
-                loading="lazy"
+                :loading="eager ? 'eager' : 'lazy'"
                 decoding="async"
                 @error="handleImageError"
             />
@@ -124,8 +137,9 @@ const handleSelect = () => {
                 class="card-img"
                 :src="imgSrc"
                 :alt="displayItem.item.shopItemName"
+                :crossorigin="useCorsProxy ? 'anonymous' : undefined"
                 referrerpolicy="no-referrer"
-                loading="lazy"
+                :loading="eager ? 'eager' : 'lazy'"
                 decoding="async"
                 @error="handleImageError"
             />
@@ -137,6 +151,7 @@ const handleSelect = () => {
             class="card-img"
             :src="imgSrc"
             :alt="displayItem.item.shopItemName"
+            :crossorigin="useCorsProxy ? 'anonymous' : undefined"
             referrerpolicy="no-referrer"
             :loading="eager ? 'eager' : 'lazy'"
             decoding="async"
@@ -160,8 +175,8 @@ const handleSelect = () => {
             <span>{{ countdownText }}</span>
         </div>
 
-        <!-- 悬停解锁图标（Riot 原版 unlock.svg） -->
-        <div class="hover-unlock-badge" aria-hidden="true" />
+        <!-- 悬停解锁图标（Riot 原版 unlock.svg，截图模式不渲染） -->
+        <div v-if="!useCorsProxy" class="hover-unlock-badge" aria-hidden="true" />
 
         <!-- 官方底部暗部遮罩 (.catalog-vignette) -->
         <div class="card-scrim" />
@@ -175,6 +190,7 @@ const handleSelect = () => {
                     alt=""
                     width="16"
                     height="16"
+                    :crossorigin="useCorsProxy ? 'anonymous' : undefined"
                     referrerpolicy="no-referrer"
                     @error="handleChromaIconError"
                 />
@@ -187,6 +203,7 @@ const handleSelect = () => {
                     alt=""
                     width="13"
                     height="13"
+                    :crossorigin="useCorsProxy ? 'anonymous' : undefined"
                     referrerpolicy="no-referrer"
                     @error="handleMythicIconError"
                 />

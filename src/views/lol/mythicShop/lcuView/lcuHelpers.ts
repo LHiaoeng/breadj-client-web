@@ -33,7 +33,7 @@ export const FALLBACK_PLACEHOLDER_SVG = `data:image/svg+xml;charset=UTF-8,${enco
 )}`
 
 export const MYTHIC_ICON_FALLBACK_SVG = `data:image/svg+xml;charset=UTF-8,${encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24"><path d="M12 2L19 9.5L12 22L5 9.5L12 2Z" fill="#C88EE8" stroke="#F3E5F5" stroke-width="1.4"/></svg>'
+    '<svg width="15" height="18" viewBox="0 0 15 18" fill="none" xmlns="http://www.w3.org/2000/svg"><path fill-rule="evenodd" clip-rule="evenodd" d="M10.8377 15.8885L14.15 8.04995L10.35 5.19995L7.49998 0.449951L4.64998 5.19995L0.849976 8.04995L4.16707 15.8885L7.49998 17.55L10.8377 15.8885ZM10.35 9.94996L7.49996 6.14996L4.64996 9.94996L7.49999 13.75L10.35 9.94996Z" fill="url(#paint0_linear_2018_9809)"/><defs><linearGradient id="paint0_linear_2018_9809" x1="1.8852" y1="9.07064" x2="9.99428" y2="17.1893" gradientUnits="userSpaceOnUse"><stop stop-color="#7B62F8"/><stop offset="1" stop-color="#F698C1"/></linearGradient></defs></svg>'
 )}`
 
 export function getLcuSectionKey(groupKey: string): LcuSectionKey {
@@ -152,11 +152,11 @@ export function buildLcuDisplayItem(
     if (sectionKey === 'biweekly' && item.instanceId) {
         urls.push(`https://game.gtimg.cn/images/lol/act/img/skinloading/${item.instanceId}.jpg`)
     }
-    if (meta?.assetUrl) {
-        urls.push(meta.assetUrl)
-    }
     if (item.assetsUrl) {
         urls.push(item.assetsUrl)
+    }
+    if (meta?.assetUrl) {
+        urls.push(meta.assetUrl)
     }
     if (item.bakAssetsUrl) {
         urls.push(item.bakAssetsUrl)
@@ -204,7 +204,12 @@ export async function fetchBuguoguoLayoutMeta(): Promise<Map<string, LcuItemMeta
             const rowMeta = catalog?.displayMetadata?.rowMetadata || {}
             const defaultSize = (catalog?.displayMetadata?.shoppefront?.defaultTileSize ||
                 'default') as LcuTileSize
-            const entries = Array.isArray(catalog?.entries) ? catalog.entries : []
+            let entries: any[] = []
+            if (Array.isArray(catalog?.items)) {
+                entries = catalog.items
+            } else if (Array.isArray(catalog?.entries)) {
+                entries = catalog.entries
+            }
 
             entries.forEach((entry: any) => {
                 const fulfillment = entry?.purchaseUnits?.[0]?.fulfillment
