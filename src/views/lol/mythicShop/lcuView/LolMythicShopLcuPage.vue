@@ -343,6 +343,11 @@ onBeforeUnmount(() => {
                     <a-spin size="large" />
                 </div>
 
+                <!-- 搜索无结果空状态（1:1 对齐客户端 image_ee6281.jpg） -->
+                <div v-else-if="!loading && !filteredSections.length" class="lcu-empty-state">
+                    没有与您的搜索结果匹配的道具
+                </div>
+
                 <!-- 左侧 216px 导航栏 -->
                 <aside class="lcu-sidebar" aria-label="神话商城分区导航">
                     <div class="lcu-search-wrap">
@@ -375,8 +380,8 @@ onBeforeUnmount(() => {
                         </button>
                     </div>
 
-                    <ul class="lcu-nav-list">
-                        <li v-for="sec in allSections" :key="sec.key">
+                    <ul v-if="filteredSections.length" class="lcu-nav-list">
+                        <li v-for="sec in filteredSections" :key="sec.key">
                             <button
                                 type="button"
                                 class="lcu-nav-btn"
@@ -446,14 +451,6 @@ onBeforeUnmount(() => {
                             </div>
                         </section>
                     </template>
-
-                    <div v-else-if="!loading" class="lcu-empty-state">
-                        <div class="lcu-empty-title">未找到匹配的商品</div>
-                        <div>尝试输入其他英雄名称或皮肤关键词，例如「至臻」「炫彩」</div>
-                        <button type="button" class="lcu-reset-btn" @click="searchQuery = ''">
-                            清空搜索
-                        </button>
-                    </div>
                 </main>
             </div>
         </div>
@@ -910,38 +907,19 @@ onBeforeUnmount(() => {
 }
 
 .lcu-empty-state {
+    position: absolute;
+    inset: 0;
+    z-index: 4;
     display: flex;
-    flex-direction: column;
-    gap: 10px;
     align-items: center;
     justify-content: center;
-    min-height: 360px;
-    color: #a09b8c;
-    font-size: 13px;
-    text-align: center;
-}
-
-.lcu-empty-title {
     color: #f0e6d2;
-    font-weight: 700;
-    font-size: 16px;
-    font-family: var(--font-display);
-}
-
-.lcu-reset-btn {
-    margin-top: 6px;
-    padding: 6px 18px;
-    color: #cdbe91;
-    font-weight: 700;
-    font-size: 13px;
-    background: #1e2328;
-    border: 2px solid transparent;
-    border-image: linear-gradient(180deg, #c8aa6e, #785a28) 1;
-    cursor: pointer;
-
-    &:hover {
-        color: #f0e6d2;
-    }
+    font-weight: 400;
+    font-size: 14px;
+    font-family: var(--font-body);
+    letter-spacing: 0.025em;
+    text-align: center;
+    pointer-events: none;
 }
 
 @media (max-width: 1024px) {

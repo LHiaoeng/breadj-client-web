@@ -24,6 +24,11 @@ const isUnaffordable = computed(() => {
     return props.displayItem.item.finalDelta > props.simulatedBalance
 })
 
+const newBalance = computed<number | null>(() => {
+    if (!props.displayItem || props.simulatedBalance === null || isUnaffordable.value) return null
+    return props.simulatedBalance - props.displayItem.item.finalDelta
+})
+
 const isCoverImage = computed(() => {
     if (!props.displayItem) return true
     const { sectionKey, isChroma, isIcon, isEmote, isWard } = props.displayItem
@@ -33,6 +38,23 @@ const isCoverImage = computed(() => {
         !isIcon &&
         !isEmote &&
         !isWard
+    )
+})
+
+/**
+ * 按客户端实机截图（image_9d7cfb.jpg / image_ee6622.png / image_ee62fd.png / image_ee663f.png）：
+ * 仅皮肤与炫彩显示「不可在经典模式启用。」，表情与图标不显示该提示。
+ */
+const showClassicDisclaimer = computed(() => {
+    if (!props.displayItem) return false
+    const { isChroma, isIcon, isEmote, isWard, isFinisher } = props.displayItem
+    return (
+        isChroma ||
+        (props.displayItem.item.categoryType === 'CHAMPION_SKIN' &&
+            !isIcon &&
+            !isEmote &&
+            !isWard &&
+            !isFinisher)
     )
 })
 
@@ -91,18 +113,32 @@ watch(
                 ×
             </button>
 
-            <div class="modal-preview-frame" :class="isCoverImage ? 'cover-img' : 'contain-img'">
+            <!-- 皮肤/终结特效：满宽原画 + 底部渐隐 + 叠加居中标题 -->
+            <div v-if="isCoverImage" class="modal-preview-frame cover-img">
                 <img
                     :src="modalImageUrl"
                     :alt="displayItem.displayName"
                     referrerpolicy="no-referrer"
                     @click="handlePreviewClick"
                 />
-                <div v-if="isCoverImage" class="modal-splash-vignette" aria-hidden="true" />
+                <div class="modal-splash-vignette" aria-hidden="true" />
+                <div class="modal-title is-overlay">{{ displayItem.displayName }}</div>
+            </div>
+
+            <!-- 炫彩/表情/图标：居中独立图（200×200）+ 下方独立标题 -->
+            <div v-else class="modal-tile-header">
+                <img
+                    class="modal-tile-img"
+                    :src="modalImageUrl"
+                    :alt="displayItem.displayName"
+                    referrerpolicy="no-referrer"
+                    @click="handlePreviewClick"
+                />
                 <div class="modal-title">{{ displayItem.displayName }}</div>
             </div>
 
             <div class="modal-body-center">
+                <p v-if="showClassicDisclaimer" class="modal-disclaimer">不可在经典模式启用。</p>
                 <div v-if="isUnaffordable" class="modal-error-line">货币不足</div>
 
                 <div class="modal-buy-row">
@@ -123,6 +159,21 @@ watch(
                         />
                         <span class="modal-price-num">{{ displayItem.item.finalDelta }}</span>
                     </button>
+                </div>
+
+                <!-- 余额充足时展示客户端原版「新余额」行 -->
+                <div v-if="newBalance !== null" class="modal-new-balance">
+                    <span>新余额：</span>
+                    <img
+                        class="balance-icon"
+                        :src="mythicIconSrc"
+                        alt=""
+                        width="13"
+                        height="13"
+                        referrerpolicy="no-referrer"
+                        @error="handleMythicIconError"
+                    />
+                    <span>{{ newBalance }}</span>
                 </div>
             </div>
         </div>
@@ -169,41 +220,37 @@ watch(
     }
 }
 
-.modal-preview-frame {
+.modal-preview-frame.cover-img {
     position: relative;
-    display: flex;
-    align-items: center;
-    justify-content: center;
     width: 100%;
+    height: 324px;
     overflow: hidden;
     background: #010a13;
 
     img {
         display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: center 20%;
         cursor: zoom-in;
     }
+}
 
-    &.cover-img {
-        height: 324px;
+.modal-tile-header {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 24px 8px;
+}
 
-        img {
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center 20%;
-        }
-    }
-
-    &.contain-img {
-        min-height: 248px;
-        padding: 28px 24px 52px;
-
-        img {
-            max-width: 220px;
-            max-height: 200px;
-            object-fit: contain;
-        }
-    }
+.modal-tile-img {
+    display: block;
+    max-width: 200px;
+    max-height: 200px;
+    margin-bottom: 22px;
+    object-fit: contain;
+    cursor: zoom-in;
 }
 
 .modal-splash-vignette {
@@ -214,11 +261,6 @@ watch(
 }
 
 .modal-title {
-    position: absolute;
-    right: 0;
-    bottom: 10px;
-    left: 0;
-    z-index: 2;
     padding: 0 24px;
     color: #f0e6d2;
     font-weight: 700;
@@ -227,15 +269,32 @@ watch(
     line-height: 28px;
     letter-spacing: 0.04em;
     text-align: center;
-    text-shadow: 0 2px 10px rgb(0 0 0 / 90%);
+
+    &.is-overlay {
+        position: absolute;
+        right: 0;
+        bottom: 10px;
+        left: 0;
+        z-index: 2;
+        text-shadow: 0 2px 10px rgb(0 0 0 / 90%);
+    }
 }
 
 .modal-body-center {
     display: flex;
     flex-direction: column;
     align-items: center;
-    padding: 12px 28px 24px;
+    padding: 10px 28px 26px;
     text-align: center;
+}
+
+.modal-disclaimer {
+    margin: 0 0 12px;
+    color: #a09b8c;
+    font-weight: 400;
+    font-size: 14px;
+    font-family: 'LoL Body', 'LoL Body CN', 'Microsoft YaHei', sans-serif;
+    line-height: 20px;
 }
 
 .modal-error-line {
@@ -255,18 +314,18 @@ watch(
 
 .lcu-hextech-btn {
     display: inline-flex;
-    gap: 4px;
+    gap: 5px;
     align-items: center;
     justify-content: center;
     min-width: 104px;
     height: 34px;
-    padding: 0 18px;
-    color: #cdbe91;
+    padding: 0 20px;
+    color: #f0e6d2;
     font-weight: 700;
     font-size: 14px;
     font-family: 'LoL Display', 'LoL Display CN', 'Microsoft YaHei', serif;
     letter-spacing: 0.05em;
-    background: #1e2328;
+    background: linear-gradient(180deg, #5c4924 0%, #3b2e16 100%);
     border: 2px solid transparent;
     border-image: linear-gradient(180deg, #c8aa6e, #785a28) 1;
     cursor: pointer;
@@ -281,8 +340,8 @@ watch(
     }
 
     &:hover:not(:disabled) {
-        color: #f0e6d2;
-        background: linear-gradient(180deg, #1e2328, #433d2b);
+        color: #fff;
+        background: linear-gradient(180deg, #6e572b 0%, #4b3a1c 100%);
         border-image: linear-gradient(180deg, #f0e6d2, #c89b3c) 1;
     }
 
@@ -295,6 +354,28 @@ watch(
 
     .modal-price-num {
         line-height: 1;
+    }
+}
+
+.modal-new-balance {
+    display: inline-flex;
+    gap: 3px;
+    align-items: center;
+    justify-content: center;
+    margin-top: 13px;
+    color: #a09b8c;
+    font-weight: 400;
+    font-size: 12px;
+    font-family: 'LoL Body', 'LoL Body CN', 'Microsoft YaHei', sans-serif;
+    line-height: 16px;
+    letter-spacing: 0.025em;
+
+    .balance-icon {
+        display: block;
+        width: 13px;
+        height: 13px;
+        margin-left: 2px;
+        transform: translateY(-0.5px);
     }
 }
 </style>
