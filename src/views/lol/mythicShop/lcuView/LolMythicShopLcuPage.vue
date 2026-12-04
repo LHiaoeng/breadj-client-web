@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, nextTick, onActivated, onBeforeUnmount, onMounted, ref, watch } from 'vue'
 import { LCU_ASSETS, LCU_MYTHIC_SHOP_GROUP_ORDER } from '../constants'
 import { useAutoRefresh, useImagePreview, useShopData } from '../composables'
 import { getGroupEndTime } from '../helpers'
@@ -30,9 +30,21 @@ const { setupTimeUpdateTimer } = useAutoRefresh(forceTimeUpdate)
 const imagePreview = useImagePreview()
 
 const layoutMode = ref<'fixed' | 'fluid'>('fixed')
+const layoutModeOptions = [
+    { label: '客户端比例 (1055px)', value: 'fixed' },
+    { label: '宽屏自适应', value: 'fluid' }
+]
 const searchQuery = ref('')
 const activeSectionKey = ref<LcuSectionKey>('featured')
-const simulatedBalance = ref<number | null>(null)
+const balanceMode = ref<'none' | '67' | '500'>('none')
+const balanceModeOptions = [
+    { label: '隐藏余额', value: 'none' },
+    { label: '模拟 67 精萃', value: '67' },
+    { label: '模拟 500 精萃', value: '500' }
+]
+const simulatedBalance = computed<number | null>(() =>
+    balanceMode.value === 'none' ? null : Number(balanceMode.value)
+)
 const layoutMetaMap = ref<Map<string, LcuItemMeta>>(new Map())
 const timeTick = ref(0)
 
@@ -249,6 +261,11 @@ onMounted(async () => {
     }, 30000)
 })
 
+onActivated(async () => {
+    await nextTick()
+    syncScrollFade()
+})
+
 onBeforeUnmount(() => {
     if (spyObserver) spyObserver.disconnect()
     if (lockTimer) window.clearTimeout(lockTimer)
@@ -266,50 +283,12 @@ onBeforeUnmount(() => {
                 </span>
             </div>
             <div class="lcu-meta-right">
-                <div class="lcu-chip-group">
-                    <button
-                        type="button"
-                        class="lcu-chip"
-                        :class="{ active: layoutMode === 'fixed' }"
-                        @click="layoutMode = 'fixed'"
-                    >
-                        客户端比例 (1055px)
-                    </button>
-                    <button
-                        type="button"
-                        class="lcu-chip"
-                        :class="{ active: layoutMode === 'fluid' }"
-                        @click="layoutMode = 'fluid'"
-                    >
-                        宽屏自适应
-                    </button>
-                </div>
-                <div class="lcu-chip-group">
-                    <button
-                        type="button"
-                        class="lcu-chip"
-                        :class="{ active: simulatedBalance === null }"
-                        @click="simulatedBalance = null"
-                    >
-                        隐藏余额
-                    </button>
-                    <button
-                        type="button"
-                        class="lcu-chip"
-                        :class="{ active: simulatedBalance === 67 }"
-                        @click="simulatedBalance = 67"
-                    >
-                        模拟 67 精萃
-                    </button>
-                    <button
-                        type="button"
-                        class="lcu-chip"
-                        :class="{ active: simulatedBalance === 500 }"
-                        @click="simulatedBalance = 500"
-                    >
-                        模拟 500 精萃
-                    </button>
-                </div>
+                <a-segmented v-model:value="layoutMode" size="small" :options="layoutModeOptions" />
+                <a-segmented
+                    v-model:value="balanceMode"
+                    size="small"
+                    :options="balanceModeOptions"
+                />
             </div>
         </div>
 
@@ -359,6 +338,11 @@ onBeforeUnmount(() => {
 
             <!-- 双栏主体 -->
             <div class="lcu-body">
+                <!-- 全局居中加载态 -->
+                <div v-if="loading && !allSections.length" class="lcu-loading-wrap">
+                    <a-spin size="large" />
+                </div>
+
                 <!-- 左侧 216px 导航栏 -->
                 <aside class="lcu-sidebar" aria-label="神话商城分区导航">
                     <div class="lcu-search-wrap">
@@ -418,11 +402,7 @@ onBeforeUnmount(() => {
                     }"
                     @scroll.passive="handleScroll"
                 >
-                    <div v-if="loading && !allSections.length" class="lcu-loading-wrap">
-                        <a-spin size="large" />
-                    </div>
-
-                    <template v-else-if="filteredSections.length">
+                    <template v-if="filteredSections.length">
                         <section
                             v-for="sec in filteredSections"
                             :id="`lcu-sec-${sec.key}`"
@@ -467,7 +447,7 @@ onBeforeUnmount(() => {
                         </section>
                     </template>
 
-                    <div v-else class="lcu-empty-state">
+                    <div v-else-if="!loading" class="lcu-empty-state">
                         <div class="lcu-empty-title">未找到匹配的商品</div>
                         <div>尝试输入其他英雄名称或皮肤关键词，例如「至臻」「炫彩」</div>
                         <button type="button" class="lcu-reset-btn" @click="searchQuery = ''">
@@ -532,34 +512,6 @@ onBeforeUnmount(() => {
     flex-wrap: wrap;
     gap: 8px;
     align-items: center;
-}
-
-.lcu-chip-group {
-    display: inline-flex;
-    padding: 2px;
-    background: #09121e;
-    border: 1px solid rgb(200 170 110 / 25%);
-    border-radius: 3px;
-}
-
-.lcu-chip {
-    padding: 3px 9px;
-    color: #a09b8c;
-    font-size: 12px;
-    background: transparent;
-    border: none;
-    border-radius: 2px;
-    cursor: pointer;
-    transition: all 140ms ease;
-
-    &:hover {
-        color: #f0e6d2;
-    }
-
-    &.active {
-        color: #f0e6d2;
-        background: rgb(200 155 60 / 22%);
-    }
 }
 
 .lol-mythic-lcu {
@@ -887,11 +839,13 @@ onBeforeUnmount(() => {
 }
 
 .lcu-loading-wrap {
+    position: absolute;
+    inset: 0;
+    z-index: 5;
     display: flex;
     align-items: center;
     justify-content: center;
-    height: 100%;
-    min-height: 360px;
+    pointer-events: none;
 }
 
 /* 100% 对齐 Riot .shoppefront-category-title + .reset-timer */

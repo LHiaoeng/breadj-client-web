@@ -80,3 +80,22 @@
     font-display: swap;
     unicode-range: U+0000-024F;
 }
+
+/* Ant Design Vue <a-modal> 海克斯透明外壳重置（仅作用于 wrap-class-name="lcu-hextech-modal-wrap"） */
+.lcu-hextech-modal-wrap {
+    .ant-modal {
+        padding-bottom: 0;
+    }
+
+    .ant-modal-content {
+        padding: 0;
+        overflow: visible;
+        background: transparent;
+        border-radius: 0;
+        box-shadow: none;
+    }
+
+    .ant-modal-body {
+        padding: 0;
+    }
+}

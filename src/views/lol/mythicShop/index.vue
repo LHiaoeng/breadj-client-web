@@ -16,6 +16,41 @@ const viewMode = computed<MythicShopViewMode>({
     set: (val) => mythicShopStore.setViewMode(val)
 })
 
+const viewOptions = [
+    { label: '默认视图', value: 'default' },
+    { label: 'LOL 客户端视图', value: 'lcu' }
+]
+
+const activeViewComponent = computed(() =>
+    viewMode.value === 'lcu' ? LolMythicShopLcuPage : LolMythicShopPage
+)
+
+const lcuThemeConfig = computed(() => {
+    if (viewMode.value !== 'lcu') return undefined
+    return {
+        algorithm: theme.darkAlgorithm,
+        token: {
+            colorPrimary: '#c89b3c',
+            colorBgContainer: '#09121e',
+            colorBgElevated: '#010a13',
+            colorBgLayout: '#02060c',
+            colorText: '#f0e6d2',
+            colorTextSecondary: '#a09b8c',
+            colorBorder: '#463714',
+            borderRadius: 3
+        },
+        components: {
+            Segmented: {
+                itemColor: '#a09b8c',
+                itemHoverColor: '#f0e6d2',
+                itemSelectedColor: '#f0e6d2',
+                itemSelectedBg: '#1e2328',
+                trackBg: '#09121e'
+            }
+        }
+    }
+})
+
 const themeVariables = computed(() => {
     return {
         '--controlHeight': token.value.controlHeight,
@@ -39,27 +74,24 @@ const themeVariables = computed(() => {
 </script>
 
 <template>
-    <div
-        :style="themeVariables"
-        class="mythic-shop-root"
-        :class="{ 'is-lcu-mode': viewMode === 'lcu' }"
-    >
-        <div class="view-switcher-bar" :class="{ 'is-lcu-bar': viewMode === 'lcu' }">
-            <div class="view-switcher-inner">
-                <a-segmented
-                    v-model:value="viewMode"
-                    :options="[
-                        { label: '默认视图', value: 'default' },
-                        { label: 'LOL 客户端视图', value: 'lcu' }
-                    ]"
-                />
+    <a-config-provider :theme="lcuThemeConfig">
+        <div
+            :style="themeVariables"
+            class="mythic-shop-root"
+            :class="{ 'is-lcu-mode': viewMode === 'lcu' }"
+        >
+            <div class="view-switcher-bar" :class="{ 'is-lcu-bar': viewMode === 'lcu' }">
+                <div class="view-switcher-inner">
+                    <a-segmented v-model:value="viewMode" :options="viewOptions" />
+                </div>
             </div>
-        </div>
 
-        <LolMythicShopLcuPage v-if="viewMode === 'lcu'" />
-        <LolMythicShopPage v-else />
-        <Footer />
-    </div>
+            <KeepAlive>
+                <component :is="activeViewComponent" />
+            </KeepAlive>
+            <Footer />
+        </div>
+    </a-config-provider>
 </template>
 
 <style lang="scss" scoped>
@@ -78,17 +110,6 @@ const themeVariables = computed(() => {
 
     &.is-lcu-bar {
         background-color: #02060c;
-
-        :deep(.ant-segmented) {
-            color: #a09b8c;
-            background: #09121e;
-            border: 1px solid rgb(200 170 110 / 32%);
-        }
-
-        :deep(.ant-segmented-item-selected) {
-            color: #f0e6d2;
-            background: #1e2328;
-        }
     }
 }
 

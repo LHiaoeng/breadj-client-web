@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, onBeforeUnmount, onMounted, ref, watch } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { LCU_ASSETS } from '../constants'
 import { MYTHIC_ICON_FALLBACK_SVG } from './lcuHelpers'
 import type { LcuDisplayItem } from './lcuHelpers'
@@ -16,6 +16,8 @@ const props = defineProps<Props>()
 const emit = defineEmits(['close', 'preview-image'])
 
 const mythicIconSrc = ref<string>(LCU_ASSETS.mythicIconUrl)
+
+const modalVisible = computed(() => props.open && Boolean(props.displayItem))
 
 const isUnaffordable = computed(() => {
     if (!props.displayItem || props.simulatedBalance === null) return false
@@ -57,12 +59,6 @@ const handlePreviewClick = () => {
     emit('preview-image', modalImageUrl.value)
 }
 
-const handleKeydown = (e: KeyboardEvent) => {
-    if (e.key === 'Escape' && props.open) {
-        emit('close')
-    }
-}
-
 watch(
     () => props.open,
     (val) => {
@@ -71,90 +67,72 @@ watch(
         }
     }
 )
-
-onMounted(() => {
-    window.addEventListener('keydown', handleKeydown)
-})
-
-onBeforeUnmount(() => {
-    window.removeEventListener('keydown', handleKeydown)
-})
 </script>
 
 <template>
-    <Teleport to="body">
-        <div
-            v-if="open && displayItem"
-            class="lcu-modal-mask"
-            role="dialog"
-            aria-modal="true"
-            @click.self="emit('close')"
-        >
-            <div class="lcu-modal">
-                <button
-                    type="button"
-                    class="lcu-modal-close"
-                    aria-label="关闭弹窗"
-                    @click="emit('close')"
-                >
-                    ×
-                </button>
+    <a-modal
+        :open="modalVisible"
+        :footer="null"
+        :closable="false"
+        :width="560"
+        centered
+        destroy-on-close
+        wrap-class-name="lcu-hextech-modal-wrap"
+        :mask-style="{ background: 'rgb(0 0 0 / 72%)' }"
+        @cancel="emit('close')"
+    >
+        <div v-if="displayItem" class="lcu-modal">
+            <button
+                type="button"
+                class="lcu-modal-close"
+                aria-label="关闭弹窗"
+                @click="emit('close')"
+            >
+                ×
+            </button>
 
-                <div class="modal-preview-frame" :class="isCoverImage ? 'cover-img' : 'contain-img'">
-                    <img
-                        :src="modalImageUrl"
-                        :alt="displayItem.displayName"
-                        referrerpolicy="no-referrer"
+            <div class="modal-preview-frame" :class="isCoverImage ? 'cover-img' : 'contain-img'">
+                <img
+                    :src="modalImageUrl"
+                    :alt="displayItem.displayName"
+                    referrerpolicy="no-referrer"
+                    @click="handlePreviewClick"
+                />
+                <div v-if="isCoverImage" class="modal-splash-vignette" aria-hidden="true" />
+                <div class="modal-title">{{ displayItem.displayName }}</div>
+            </div>
+
+            <div class="modal-body-center">
+                <div v-if="isUnaffordable" class="modal-error-line">货币不足</div>
+
+                <div class="modal-buy-row">
+                    <button
+                        type="button"
+                        class="lcu-hextech-btn modal-buy-btn"
+                        :disabled="isUnaffordable"
                         @click="handlePreviewClick"
-                    />
-                    <div v-if="isCoverImage" class="modal-splash-vignette" aria-hidden="true" />
-                    <div class="modal-title">{{ displayItem.displayName }}</div>
-                </div>
-
-                <div class="modal-body-center">
-                    <div v-if="isUnaffordable" class="modal-error-line">货币不足</div>
-
-                    <div class="modal-buy-row">
-                        <button
-                            type="button"
-                            class="lcu-hextech-btn modal-buy-btn"
-                            :disabled="isUnaffordable"
-                            @click="handlePreviewClick"
-                        >
-                            <img
-                                class="me-icon-img"
-                                :src="mythicIconSrc"
-                                alt=""
-                                width="16"
-                                height="16"
-                                referrerpolicy="no-referrer"
-                                @error="handleMythicIconError"
-                            />
-                            <span class="modal-price-num">{{ displayItem.item.finalDelta }}</span>
-                        </button>
-                    </div>
+                    >
+                        <img
+                            class="me-icon-img"
+                            :src="mythicIconSrc"
+                            alt=""
+                            width="16"
+                            height="16"
+                            referrerpolicy="no-referrer"
+                            @error="handleMythicIconError"
+                        />
+                        <span class="modal-price-num">{{ displayItem.item.finalDelta }}</span>
+                    </button>
                 </div>
             </div>
         </div>
-    </Teleport>
+    </a-modal>
 </template>
 
 <style lang="scss" scoped>
-.lcu-modal-mask {
-    position: fixed;
-    inset: 0;
-    z-index: 1000;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 24px;
-    background: rgb(0 0 0 / 72%);
-}
-
 .lcu-modal {
     position: relative;
-    width: 560px;
-    max-width: 100%;
+    width: 100%;
     padding: 0;
     overflow: visible;
     color: #f0e6d2;
