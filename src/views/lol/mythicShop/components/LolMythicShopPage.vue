@@ -1,7 +1,10 @@
 <script setup lang="ts">
-import { h, nextTick, onMounted, ref } from 'vue'
+import { computed, h, nextTick, onMounted, ref } from 'vue'
+import { FloatButton, Grid, theme } from 'ant-design-vue'
+import type { AnchorProps } from 'ant-design-vue'
 import {
     BarChartOutlined,
+    ClockCircleOutlined,
     ExclamationCircleOutlined,
     EyeOutlined,
     MoreOutlined,
@@ -11,6 +14,8 @@ import {
 import { projectSlogan, projectTitle } from '@/config'
 import LogoSvg from '@/components/common/LogoSvg.vue'
 import ChromaColorCircle from '@/components/common/ChromaColorCircle.vue'
+import useMythicShopStore from '@/store/modules/MythicShopStore'
+import type { MythicShopViewMode } from '@/store/modules/MythicShopStore'
 import type { Item } from '../types'
 import {
     formatDate,
@@ -27,12 +32,46 @@ import {
     useExternalLinks,
     useImagePreview,
     useItemDetails,
-    useResponsive,
     useShopData
 } from '../composables'
 
+const FloatBackTop = FloatButton.BackTop
+
+// ==================== Ant Design Vue 4 Token & Breakpoint ====================
+const { useToken } = theme
+const { token } = useToken()
+const screens = Grid.useBreakpoint()
+
+const isDesktop = computed(() => Boolean(screens.value.lg))
+const gridColumns = computed(() => {
+    if (screens.value.xl) return 4
+    if (screens.value.md) return 3
+    return 2
+})
+
+const pageTokenVars = computed(() => ({
+    '--ms-fill-alter': token.value.colorFillAlter,
+    '--ms-border': token.value.colorBorderSecondary,
+    '--ms-primary': token.value.colorPrimary,
+    '--ms-text': token.value.colorText,
+    '--ms-text-secondary': token.value.colorTextSecondary,
+    '--ms-text-tertiary': token.value.colorTextTertiary,
+    '--ms-radius-lg': `${token.value.borderRadiusLG}px`,
+    '--ms-shadow': token.value.boxShadowTertiary
+}))
+
+// ==================== 视图切换 ====================
+const mythicShopStore = useMythicShopStore()
+const viewMode = computed<MythicShopViewMode>({
+    get: () => mythicShopStore.viewMode,
+    set: (val) => mythicShopStore.setViewMode(val)
+})
+const viewOptions = [
+    { label: '默认视图', value: 'default' },
+    { label: 'LOL 客户端视图', value: 'lcu' }
+]
+
 // ==================== Composables ====================
-const { isMobile, columns } = useResponsive()
 const shopData = useShopData()
 const {
     loading,
@@ -42,7 +81,6 @@ const {
     isSortingEnabled,
     selectedCategoryTypes,
     availableCategoryTypes,
-    filteredGroupedProducts,
     orderedGroupedProducts,
     groupTimeInfo,
     groupTimeConsistency,
@@ -73,11 +111,89 @@ const {
 const { getFilteredActions, handleAction } = useExternalLinks()
 const { setupTimeUpdateTimer } = useAutoRefresh(forceTimeUpdate)
 const imagePreview = useImagePreview()
-const { targetOffset, anchorItems, handleAnchorFromUrl } =
-    useAnchorNavigation(filteredGroupedProducts)
 
-// ==================== 图片/视频相关 ====================
+// ==================== 搜索与展示分组 ====================
+const searchQuery = ref('')
+
+const displayGroupedProducts = computed<Record<string, Item[]>>(() => {
+    const keyword = searchQuery.value.trim().toLowerCase()
+    if (!keyword) return orderedGroupedProducts.value
+
+    const result: Record<string, Item[]> = {}
+    Object.entries(orderedGroupedProducts.value).forEach(([groupName, items]) => {
+        const matched = items.filter((item) => {
+            const name = (item.shopItemName || '').toLowerCase()
+            const heroName = (item.heroInfo?.name || '').toLowerCase()
+            const alias = (item.heroInfo?.alias || '').toLowerCase()
+            const keywords = (item.heroInfo?.keywords || '').toLowerCase()
+            return (
+                name.includes(keyword) ||
+                heroName.includes(keyword) ||
+                alias.includes(keyword) ||
+                keywords.includes(keyword)
+            )
+        })
+        if (matched.length > 0) result[groupName] = matched
+    })
+    return result
+})
+
+const totalVisibleCount = computed(() =>
+    Object.values(displayGroupedProducts.value).reduce((sum, items) => sum + items.length, 0)
+)
+
+const hasVisibleItems = computed(() => totalVisibleCount.value > 0)
+
+const { anchorItems, handleAnchorFromUrl } = useAnchorNavigation(displayGroupedProducts)
+
+const anchorItemsWithCount = computed<AnchorProps['items']>(() => {
+    return (anchorItems.value || []).map((anchor) => {
+        const groupEntry = Object.entries(displayGroupedProducts.value).find(
+            ([groupKey]) => getCategoryAnchorId(groupKey) === anchor.key || groupKey === anchor.key
+        )
+        const count = groupEntry ? groupEntry[1].length : 0
+        return {
+            ...anchor,
+            title: count > 0 ? `${anchor.title} (${count})` : anchor.title
+        }
+    })
+})
+
+const toggleCategoryType = (type: string, checked: boolean) => {
+    if (checked) {
+        if (!selectedCategoryTypes.value.includes(type)) {
+            selectedCategoryTypes.value = [...selectedCategoryTypes.value, type]
+        }
+    } else {
+        selectedCategoryTypes.value = selectedCategoryTypes.value.filter((t) => t !== type)
+    }
+}
+
+const resetFilters = () => {
+    searchQuery.value = ''
+    selectedCategoryTypes.value = [...availableCategoryTypes.value]
+}
+
+// ==================== 图片/视频与稳定索引 ====================
 const productImages = ref<Record<string, HTMLElement>>({})
+
+const setProductImageRef = (key: string, el: unknown) => {
+    if (el instanceof HTMLElement) {
+        productImages.value[key] = el
+    } else {
+        delete productImages.value[key]
+    }
+}
+
+const getOriginalItemIndex = (groupName: string, item: Item, fallbackIdx: number): number => {
+    const rawList = groupedProducts.value[groupName]
+    if (!rawList) return fallbackIdx
+    const idx = rawList.findIndex((raw) => raw.instanceId === item.instanceId)
+    return idx >= 0 ? idx : fallbackIdx
+}
+
+const getChromaCacheKey = (groupName: string, item: Item, fallbackIdx: number): string =>
+    `${groupName}-${getOriginalItemIndex(groupName, item, fallbackIdx)}`
 
 const hasVideoWallpaper = (item: Item): boolean => {
     return !!item.wallpaperList?.some((w) => w.type === 2)
@@ -108,13 +224,17 @@ const handleItemInfoPopover = (visible: boolean, item: Item) => {
     if (visible) fetchItemInfo(item)
 }
 
-const handlePreview = (groupName: string, itemIndex: number, item: Item) => {
-    const el = productImages.value[`${groupName}-${itemIndex}`]
+const handlePreview = (groupName: string, item: Item) => {
+    const el = productImages.value[`${groupName}-${item.instanceId}`]
     const chromasInfo = tencentChromasInfo.value[item.itemId]
-    if (el) {
-        imagePreview.show((el as HTMLImageElement).src, item, chromasInfo)
+    if (el instanceof HTMLImageElement) {
+        imagePreview.show(el.src, item, chromasInfo)
     } else {
-        imagePreview.show(item.assetsUrl || item.bakAssetsUrl, item, chromasInfo)
+        imagePreview.show(
+            getVideoImgUrl(item) || item.assetsUrl || item.bakAssetsUrl,
+            item,
+            chromasInfo
+        )
     }
 }
 
@@ -129,113 +249,215 @@ onMounted(async () => {
 </script>
 
 <template>
-    <div class="mythic-shop">
-        <!-- 页头 -->
+    <div class="mythic-shop" :style="pageTokenVars">
+        <!-- 单行页头：品牌标题 + 更新时间 + 视图切换 -->
         <header class="shop-header">
-            <h1 @click="$router.push('/')" class="clickable-header">
-                <LogoSvg class="logo" :title="`${projectTitle} - ${projectSlogan}`" />
-                英雄联盟神话商店
-            </h1>
-            <p v-if="updateTime" class="update-time">数据更新时间: {{ updateTime }}</p>
+            <div class="header-left">
+                <button
+                    type="button"
+                    class="clickable-header"
+                    :title="`${projectTitle} - ${projectSlogan}`"
+                    @click="$router.push('/')"
+                >
+                    <LogoSvg class="logo" />
+                    <span class="header-title">英雄联盟神话商店</span>
+                </button>
+                <span v-if="updateTime" class="update-time">更新于 {{ updateTime }}</span>
+            </div>
+            <div class="header-right">
+                <a-segmented v-model:value="viewMode" :options="viewOptions" />
+            </div>
         </header>
 
-        <a-spin :spinning="loading" size="large" />
+        <!-- 首次加载骨架屏（1:1 贴合真实双栏、工具栏、分组与商品卡片结构） -->
+        <div v-if="loading && !shopDataRef" class="shop-content">
+            <aside v-if="isDesktop" class="anchor-wrapper">
+                <a-card size="small" class="anchor-card" :bordered="false">
+                    <div class="skeleton-anchor-list">
+                        <a-skeleton-input
+                            v-for="n in 4"
+                            :key="n"
+                            active
+                            size="small"
+                            class="skeleton-anchor-item"
+                        />
+                    </div>
+                </a-card>
+            </aside>
 
-        <div v-if="shopDataRef" class="shop-content">
-            <!-- 左侧锚点导航（仅PC端） -->
-            <aside v-if="!isMobile" class="anchor-wrapper">
-                <a-card class="anchor-card">
-                    <a-anchor
-                        :items="anchorItems"
-                        :targetOffset="targetOffset"
-                    />
+            <main class="content-wrapper">
+                <a-card size="small" class="toolbar-card" :bordered="false">
+                    <div class="toolbar-top">
+                        <a-skeleton-input active class="skeleton-search" />
+                        <div class="toolbar-sort">
+                            <a-skeleton-button active size="small" />
+                            <a-skeleton-button active size="small" />
+                        </div>
+                    </div>
+                    <div class="toolbar-filters">
+                        <a-skeleton-button
+                            v-for="n in 6"
+                            :key="n"
+                            active
+                            size="small"
+                            class="skeleton-filter-tag"
+                        />
+                    </div>
+                </a-card>
+
+                <a-card :bordered="false" class="section-card">
+                    <template #title>
+                        <div class="section-title-wrap">
+                            <a-skeleton-input active size="small" class="skeleton-section-title" />
+                        </div>
+                    </template>
+                    <template #extra>
+                        <a-skeleton-button active size="small" class="skeleton-section-timer" />
+                    </template>
+
+                    <div class="product-grid" :style="{ '--columns': gridColumns }">
+                        <a-card v-for="n in 8" :key="n" class="product-card">
+                            <template #cover>
+                                <div class="skeleton-cover">
+                                    <a-skeleton-image active class="skeleton-cover-img" />
+                                </div>
+                            </template>
+
+                            <template #actions>
+                                <a-skeleton-avatar active :size="16" shape="square" />
+                                <a-skeleton-avatar active :size="16" shape="square" />
+                                <a-skeleton-avatar active :size="16" shape="square" />
+                            </template>
+
+                            <div class="product-body">
+                                <a-skeleton-input active size="small" class="skeleton-card-title" />
+                                <div class="price-row">
+                                    <a-skeleton-avatar active :size="18" />
+                                    <a-skeleton-input
+                                        active
+                                        size="small"
+                                        class="skeleton-card-price"
+                                    />
+                                </div>
+                            </div>
+                        </a-card>
+                    </div>
+                </a-card>
+            </main>
+        </div>
+
+        <div v-else-if="shopDataRef" class="shop-content">
+            <!-- 左侧锚点导航（桌面端） -->
+            <aside v-if="isDesktop && hasVisibleItems" class="anchor-wrapper">
+                <a-card size="small" class="anchor-card" :bordered="false">
+                    <a-anchor :items="anchorItemsWithCount" :target-offset="116" />
                 </a-card>
             </aside>
 
             <!-- 主内容区 -->
             <main class="content-wrapper">
-                <!-- 排序控制 -->
-                <a-card class="control-card">
-                    <a-flex gap="small" align="center">
-                        <span>商品排序</span>
-                        <a-switch
-                            v-model:checked="isSortingEnabled"
-                            checked-children="开"
-                            un-checked-children="关"
+                <!-- 合并式紧凑工具栏（搜索 + 排序 + 类型胶囊筛选） -->
+                <a-card size="small" class="toolbar-card" :bordered="false">
+                    <div class="toolbar-top">
+                        <a-input-search
+                            v-model:value="searchQuery"
+                            class="toolbar-search"
+                            placeholder="搜索皮肤、英雄或炫彩..."
+                            allow-clear
                         />
-                        <span :class="isSortingEnabled ? 'text-primary' : 'text-muted'">
-                            {{ isSortingEnabled ? '已启用排序' : '未启用排序' }}
-                        </span>
-                        <a-popover placement="bottom" trigger="hover">
-                            <template #content>
-                                <div class="sort-rule-content">
-                                    <div class="sort-rule-title">排序规则：</div>
-                                    <div v-for="(rule, i) in sortRuleDescription" :key="i">
-                                        {{ rule }}
+                        <div class="toolbar-sort">
+                            <span class="toolbar-count">共 {{ totalVisibleCount }} 件</span>
+                            <a-divider type="vertical" />
+                            <span class="toolbar-label">智能排序</span>
+                            <a-switch
+                                v-model:checked="isSortingEnabled"
+                                size="small"
+                                checked-children="开"
+                                un-checked-children="关"
+                            />
+                            <a-popover placement="bottomRight" trigger="hover">
+                                <template #content>
+                                    <div class="sort-rule-content">
+                                        <div class="sort-rule-title">排序规则：</div>
+                                        <div v-for="(rule, i) in sortRuleDescription" :key="i">
+                                            {{ rule }}
+                                        </div>
                                     </div>
-                                </div>
-                            </template>
-                            <question-circle-outlined class="text-primary" />
-                        </a-popover>
-                    </a-flex>
-                </a-card>
+                                </template>
+                                <question-circle-outlined class="sort-help-icon" />
+                            </a-popover>
+                        </div>
+                    </div>
 
-                <!-- 筛选控制 -->
-                <a-card class="control-card">
-                    <a-flex gap="small" align="center" wrap="wrap">
-                        <span class="filter-title">商品筛选</span>
-                        <a-button
-                            :icon="h(RedoOutlined)"
-                            size="small"
-                            title="重置筛选"
-                            @click="selectedCategoryTypes = [...availableCategoryTypes]"
-                        />
-                        <a-button size="small" @click="toggleSelectAll">
-                            {{ isAllSelected ? '取消全选' : '全选' }}
-                        </a-button>
-                        <a-checkbox-group v-model:value="selectedCategoryTypes">
-                            <a-checkbox
+                    <div class="toolbar-filters">
+                        <span class="filter-label">分类</span>
+                        <div class="filter-tags">
+                            <a-checkable-tag :checked="isAllSelected" @change="toggleSelectAll">
+                                全部
+                            </a-checkable-tag>
+                            <a-checkable-tag
                                 v-for="type in availableCategoryTypes"
                                 :key="type"
-                                :value="type"
+                                :checked="selectedCategoryTypes.includes(type)"
+                                @change="(checked: boolean) => toggleCategoryType(type, checked)"
                             >
                                 {{ type === 'CHROMAS' ? '炫彩' : getCategoryTypeName(type) }}
-                            </a-checkbox>
-                        </a-checkbox-group>
-                    </a-flex>
+                            </a-checkable-tag>
+                        </div>
+                        <a-tooltip title="重置搜索与筛选">
+                            <a-button
+                                :icon="h(RedoOutlined)"
+                                size="small"
+                                type="text"
+                                @click="resetFilters"
+                            />
+                        </a-tooltip>
+                    </div>
+                </a-card>
+
+                <!-- 筛选/搜索无结果空状态 -->
+                <a-card v-if="!hasVisibleItems" class="empty-card" :bordered="false">
+                    <a-empty description="没有找到符合条件的神话商店道具">
+                        <a-button type="primary" @click="resetFilters">重置搜索与筛选</a-button>
+                    </a-empty>
                 </a-card>
 
                 <!-- 商品分组 -->
                 <a-card
-                    v-for="(items, groupName) in orderedGroupedProducts"
+                    v-for="(items, groupName) in displayGroupedProducts"
                     :id="getCategoryAnchorId(groupName as string)"
                     :key="groupName"
-                    :title="getCategoryName(groupName as string)"
+                    :bordered="false"
                     class="section-card"
                 >
-                    <template #extra>{{ items.length }} 件商品</template>
-
-                    <!-- 分组统一时间信息 -->
-                    <a-alert
-                        v-if="groupTimeInfo[groupName] && groupTimeConsistency[groupName]"
-                        type="info"
-                        show-icon
-                        class="section-time-alert"
-                    >
-                        <template #message>
-                            <span>
-                                距离下次刷新：剩余{{
-                                    groupTimeInfo[groupName].timeUntilRefresh
-                                }}
-                                &nbsp;|&nbsp; 截止时间：{{
-                                    formatDate(groupTimeInfo[groupName].endTime)
-                                }}
+                    <template #title>
+                        <div class="section-title-wrap">
+                            <span class="section-title-text">
+                                {{ getCategoryName(groupName as string) }}
                             </span>
-                        </template>
-                    </a-alert>
+                            <span class="section-count-badge">{{ items.length }}</span>
+                        </div>
+                    </template>
+
+                    <template #extra>
+                        <a-tag
+                            v-if="groupTimeInfo[groupName] && groupTimeConsistency[groupName]"
+                            color="processing"
+                            :bordered="false"
+                            class="section-timer-tag"
+                        >
+                            <template #icon>
+                                <clock-circle-outlined />
+                            </template>
+                            <span>
+                                剩余 {{ groupTimeInfo[groupName].timeUntilRefresh }} ·
+                                {{ formatDate(groupTimeInfo[groupName].endTime) }} 刷新
+                            </span>
+                        </a-tag>
+                    </template>
 
                     <!-- 商品网格 -->
-                    <div class="product-grid" :style="{ '--columns': columns }">
+                    <div class="product-grid" :style="{ '--columns': gridColumns }">
                         <a-card
                             v-for="(item, itemIndex) in items"
                             :key="item.instanceId"
@@ -261,19 +483,31 @@ onMounted(async () => {
                                     <!-- 动态视频壁纸 -->
                                     <video
                                         v-if="hasVideoWallpaper(item)"
-                                        :ref="(el) => { if (el) productImages[`${groupName}-${itemIndex}`] = el as HTMLElement }"
+                                        :ref="
+                                            (el) =>
+                                                setProductImageRef(
+                                                    `${groupName}-${item.instanceId}`,
+                                                    el
+                                                )
+                                        "
                                         :src="getVideoWallpaperUrl(item)"
-                                        @click="imagePreview.show(getVideoImgUrl(item))"
                                         autoplay
                                         muted
                                         loop
                                         playsinline
                                         class="product-media"
+                                        @click="imagePreview.show(getVideoImgUrl(item))"
                                     />
                                     <!-- 静态图片 -->
                                     <img
                                         v-else
-                                        :ref="(el) => { if (el) productImages[`${groupName}-${itemIndex}`] = el as HTMLElement }"
+                                        :ref="
+                                            (el) =>
+                                                setProductImageRef(
+                                                    `${groupName}-${item.instanceId}`,
+                                                    el
+                                                )
+                                        "
                                         :src="item.assetsUrl || item.bakAssetsUrl"
                                         :alt="item.shopItemName"
                                         loading="lazy"
@@ -285,30 +519,80 @@ onMounted(async () => {
                                                 tencentChromasInfo[item.itemId]
                                             )
                                         "
-                                        @load="onImageLoad(item, groupName as string, itemIndex)"
+                                        @load="
+                                            onImageLoad(
+                                                item,
+                                                groupName as string,
+                                                getOriginalItemIndex(
+                                                    groupName as string,
+                                                    item,
+                                                    itemIndex
+                                                )
+                                            )
+                                        "
                                         @error="(e) => handleImageError(e, item)"
                                     />
 
+                                    <!-- 封面左上角毛玻璃类型微标 -->
+                                    <div class="cover-badges">
+                                        <span
+                                            v-for="(tag, i) in getItemTagConfig(
+                                                item.categoryType,
+                                                item.isChromas
+                                            )"
+                                            :key="i"
+                                            class="cover-badge"
+                                        >
+                                            {{ tag.text }}
+                                        </span>
+                                        <span
+                                            v-if="
+                                                item.isChromas === '1' &&
+                                                tencentChromasInfo[item.itemId]?.tencentChromas
+                                            "
+                                            class="cover-badge is-prestige"
+                                        >
+                                            臻彩
+                                        </span>
+                                    </div>
+
                                     <!-- 单独的剩余时间（时间不一致时） -->
                                     <div v-if="!groupTimeConsistency[groupName]" class="time-badge">
-                                        剩余{{ getTimeUntilRefresh(item.endTime) }}
+                                        剩余 {{ getTimeUntilRefresh(item.endTime) }}
                                     </div>
 
                                     <!-- 炫彩颜色圆圈 -->
                                     <ChromaColorCircle
                                         v-if="item.isChromas === '1'"
-                                        :colors="chromaColors[`${groupName}-${itemIndex}`]"
-                                        :loading="chromaLoading[`${groupName}-${itemIndex}`]"
+                                        :colors="
+                                            chromaColors[
+                                                getChromaCacheKey(
+                                                    groupName as string,
+                                                    item,
+                                                    itemIndex
+                                                )
+                                            ]
+                                        "
+                                        :loading="
+                                            chromaLoading[
+                                                getChromaCacheKey(
+                                                    groupName as string,
+                                                    item,
+                                                    itemIndex
+                                                )
+                                            ]
+                                        "
                                     />
                                 </div>
                             </template>
 
                             <!-- 操作按钮 -->
                             <template #actions>
-                                <eye-outlined
-                                    title="预览"
-                                    @click="handlePreview(groupName as string, itemIndex, item)"
-                                />
+                                <a-tooltip title="大图预览">
+                                    <eye-outlined
+                                        @click="handlePreview(groupName as string, item)"
+                                    />
+                                </a-tooltip>
 
                                 <!-- 统计 -->
                                 <a-popover
@@ -337,7 +621,7 @@ onMounted(async () => {
                                             </div>
                                         </a-spin>
                                     </template>
-                                    <bar-chart-outlined title="统计" />
+                                    <bar-chart-outlined aria-label="轮换统计" />
                                 </a-popover>
 
                                 <!-- 炫彩信息 -->
@@ -356,11 +640,14 @@ onMounted(async () => {
 
                                 <!-- 更多操作 -->
                                 <a-dropdown :trigger="['hover']">
-                                    <MoreOutlined />
+                                    <MoreOutlined aria-label="更多操作" />
                                     <template #overlay>
                                         <a-menu>
                                             <a-menu-item
-                                                v-for="action in getFilteredActions(item, groupName as string)"
+                                                v-for="action in getFilteredActions(
+                                                    item,
+                                                    groupName as string
+                                                )"
                                                 :key="action.key"
                                                 @click="
                                                     handleAction(
@@ -384,79 +671,54 @@ onMounted(async () => {
                                 </a-dropdown>
                             </template>
 
-                            <!-- 商品信息 -->
-                            <a-card-meta>
-                                <template #description>
-                                    <div class="product-name">
-                                        <a-typography-title :level="5">
-                                            {{ item.shopItemName }}
-                                            <a-popover
-                                                v-if="hasSameSeriesChromas(item)"
-                                                placement="top"
-                                                trigger="hover"
-                                                title="同系列臻彩皮肤"
-                                            >
-                                                <template #content>
-                                                    <a-space direction="vertical">
-                                                        <a-typography-link
-                                                            v-for="chroma in tencentChromasInfo[
-                                                                item.itemId
-                                                            ]?.sameSeriesTencentChromasList"
-                                                            :key="chroma.instanceId"
-                                                            @click="
-                                                                imagePreview.show(
-                                                                    `https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-${chroma.instanceId}.jpg`
-                                                                )
-                                                            "
-                                                        >
-                                                            {{ chroma.name }}
-                                                            <eye-outlined />
-                                                        </a-typography-link>
-                                                    </a-space>
-                                                </template>
-                                                <exclamation-circle-outlined class="series-icon" />
-                                            </a-popover>
-                                        </a-typography-title>
-                                    </div>
-
-                                    <!-- 价格 -->
-                                    <div
-                                        v-if="item.currency"
-                                        class="price-row"
-                                        :title="item.finalDelta + item.currency.name"
+                            <!-- 商品信息：标题 + 价格 -->
+                            <div class="product-body">
+                                <div class="product-name-row">
+                                    <a-typography-text
+                                        class="product-name-text"
+                                        :ellipsis="{ tooltip: item.shopItemName }"
+                                        :content="item.shopItemName"
+                                    />
+                                    <a-popover
+                                        v-if="hasSameSeriesChromas(item)"
+                                        placement="top"
+                                        trigger="hover"
+                                        title="同系列臻彩皮肤"
                                     >
-                                        <img
-                                            :src="item.currency.iconUrl"
-                                            :alt="item.currency.name"
-                                            class="currency-icon"
-                                        />
-                                        <span class="price">{{ item.finalDelta }}</span>
-                                    </div>
+                                        <template #content>
+                                            <a-space direction="vertical">
+                                                <a-typography-link
+                                                    v-for="chroma in tencentChromasInfo[item.itemId]
+                                                        ?.sameSeriesTencentChromasList"
+                                                    :key="chroma.instanceId"
+                                                    @click="
+                                                        imagePreview.show(
+                                                            `https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-${chroma.instanceId}.jpg`
+                                                        )
+                                                    "
+                                                >
+                                                    {{ chroma.name }}
+                                                    <eye-outlined />
+                                                </a-typography-link>
+                                            </a-space>
+                                        </template>
+                                        <exclamation-circle-outlined class="series-icon" />
+                                    </a-popover>
+                                </div>
 
-                                    <!-- 标签 -->
-                                    <div class="tags-row">
-                                        <a-tag
-                                            v-for="(tag, i) in getItemTagConfig(
-                                                item.categoryType,
-                                                item.isChromas
-                                            )"
-                                            :key="i"
-                                            :color="tag.color"
-                                        >
-                                            {{ tag.text }}
-                                        </a-tag>
-                                        <a-tag
-                                            v-if="
-                                                item.isChromas === '1' &&
-                                                tencentChromasInfo[item.itemId]?.tencentChromas
-                                            "
-                                            color="purple"
-                                        >
-                                            臻彩
-                                        </a-tag>
-                                    </div>
-                                </template>
-                            </a-card-meta>
+                                <div
+                                    v-if="item.currency"
+                                    class="price-row"
+                                    :title="`${item.finalDelta} ${item.currency.name}`"
+                                >
+                                    <img
+                                        :src="item.currency.iconUrl"
+                                        :alt="item.currency.name"
+                                        class="currency-icon"
+                                    />
+                                    <span class="price">{{ item.finalDelta }}</span>
+                                </div>
+                            </div>
                         </a-card>
                     </div>
                 </a-card>
@@ -475,176 +737,371 @@ onMounted(async () => {
         }"
     />
 
-    <!-- 回到顶部 -->
-    <a-back-top :visibilityHeight="200" />
+    <!-- Ant Design Vue 4 回到顶部 -->
+    <FloatBackTop :visibility-height="200" />
 </template>
 
 <style lang="scss" scoped>
 .mythic-shop {
-    padding: 20px;
-    max-width: 1200px;
-    margin: 0 auto;
+    max-width: 1240px;
     min-height: 100vh;
-
-    :deep(.ant-spin) {
-        display: flex;
-        justify-content: center;
-        align-items: center;
-        min-height: 300px;
-    }
+    margin: 0 auto;
+    padding: 16px 20px 32px;
 }
 
-// ==================== 页头 ====================
+/* 单行页头 */
 .shop-header {
-    text-align: center;
-    margin-bottom: 30px;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 16px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid var(--ms-border);
+}
 
-    h1 {
-        font-size: 2.5rem;
-        margin-bottom: 10px;
-        color: #d4af37;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 0.5rem;
-
-        .logo {
-            width: 1em;
-            height: 1em;
-        }
-    }
-
-    .update-time {
-        font-size: 0.9rem;
-        color: #888;
-        margin-top: 5px;
-    }
+.header-left {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 14px;
+    align-items: baseline;
 }
 
 .clickable-header {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    padding: 0;
+    color: var(--ms-text);
+    font-weight: 700;
+    font-size: 20px;
+    line-height: 1.3;
+    background: transparent;
+    border: none;
     cursor: pointer;
+    transition: opacity 150ms ease;
+
+    &:hover {
+        opacity: 0.85;
+    }
+
+    .logo {
+        width: 24px;
+        height: 24px;
+    }
 }
 
-// ==================== 布局 ====================
+.update-time {
+    color: var(--ms-text-tertiary);
+    font-size: 12px;
+}
+
+/* 骨架屏 */
+.skeleton-anchor-list {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    padding: 4px 2px;
+}
+
+.skeleton-anchor-item {
+    width: 100%;
+
+    :deep(.ant-skeleton-input) {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+.skeleton-search {
+    width: 280px;
+    max-width: 100%;
+
+    :deep(.ant-skeleton-input) {
+        width: 100%;
+        min-width: 0;
+    }
+}
+
+.skeleton-filter-tag {
+    :deep(.ant-skeleton-button) {
+        width: 56px;
+        min-width: 56px;
+    }
+}
+
+.skeleton-section-title {
+    width: 128px;
+
+    :deep(.ant-skeleton-input) {
+        width: 128px;
+        min-width: 0;
+    }
+}
+
+.skeleton-section-timer {
+    :deep(.ant-skeleton-button) {
+        width: 180px;
+    }
+}
+
+.skeleton-cover {
+    position: relative;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--ms-fill-alter);
+
+    .skeleton-cover-img {
+        display: block;
+        width: 100%;
+        height: 100%;
+
+        :deep(.ant-skeleton-image) {
+            width: 100%;
+            height: 100%;
+        }
+    }
+}
+
+.skeleton-card-title {
+    width: 82%;
+
+    :deep(.ant-skeleton-input) {
+        width: 100%;
+        min-width: 0;
+        height: 20px;
+    }
+}
+
+.skeleton-card-price {
+    width: 52px;
+
+    :deep(.ant-skeleton-input) {
+        width: 52px;
+        min-width: 0;
+        height: 18px;
+    }
+}
+
+/* 主体布局 */
 .shop-content {
     display: flex;
-    gap: 20px;
-    margin-bottom: 40px;
+    gap: 18px;
+    align-items: flex-start;
+    margin-bottom: 24px;
 }
 
 .anchor-wrapper {
-    flex: 0 0 200px;
+    position: sticky;
+    top: 12px;
+    flex: 0 0 184px;
+}
 
-    .anchor-card {
-        border-radius: 8px;
-        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-        position: sticky;
-        top: 20px;
-    }
+.anchor-card {
+    border: 1px solid var(--ms-border);
+    border-radius: var(--ms-radius-lg);
+    box-shadow: var(--ms-shadow);
 }
 
 .content-wrapper {
     flex: 1;
-    min-width: 0; // 防止 flex 子元素溢出
+    min-width: 0;
 }
 
-// ==================== 控制卡片 ====================
-.control-card {
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+/* 合并式紧凑吸顶工具栏 */
+.toolbar-card {
+    position: sticky;
+    top: 12px;
+    z-index: 50;
     margin-bottom: 16px;
-
-    .filter-title {
-        font-weight: bold;
-        white-space: nowrap;
-    }
+    border: 1px solid var(--ms-border);
+    border-radius: var(--ms-radius-lg);
+    box-shadow: var(--ms-shadow);
 }
 
-// ==================== 分组卡片 ====================
-.section-card {
-    margin-bottom: 20px;
-    border-radius: 8px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+.toolbar-top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px 16px;
+    align-items: center;
+    justify-content: space-between;
 }
 
-.section-time-alert {
-    margin-bottom: 16px;
+.toolbar-search {
+    width: 280px;
+    max-width: 100%;
 }
 
-// ==================== 商品网格（纯 CSS 响应式） ====================
-.product-grid {
-    display: grid;
-    grid-template-columns: repeat(var(--columns, 4), 1fr);
-    gap: 20px;
+.toolbar-sort {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
 }
 
-// ==================== 商品卡片 ====================
-.product-card {
-    border-radius: 8px;
-    overflow: hidden;
-    transition: transform 0.3s, box-shadow 0.3s;
+.toolbar-count {
+    color: var(--ms-text-secondary);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.toolbar-label {
+    color: var(--ms-text-secondary);
+    font-size: 13px;
+}
+
+.sort-help-icon {
+    color: var(--ms-text-tertiary);
+    cursor: pointer;
+    transition: color 150ms ease;
 
     &:hover {
-        transform: translateY(-5px);
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.15);
+        color: var(--ms-primary);
     }
+}
 
-    :deep(.ant-card-cover) {
-        height: 200px;
-        overflow: hidden;
+.toolbar-filters {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    align-items: center;
+    margin-top: 10px;
+    padding-top: 10px;
+    border-top: 1px solid var(--ms-border);
+}
+
+.filter-label {
+    flex-shrink: 0;
+    color: var(--ms-text-tertiary);
+    font-size: 12px;
+}
+
+.filter-tags {
+    display: flex;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 6px;
+    align-items: center;
+}
+
+.empty-card {
+    padding: 36px 0;
+    border: 1px solid var(--ms-border);
+    border-radius: var(--ms-radius-lg);
+}
+
+/* 分组卡片 */
+.section-card {
+    margin-bottom: 18px;
+    border: 1px solid var(--ms-border);
+    border-radius: var(--ms-radius-lg);
+    box-shadow: var(--ms-shadow);
+    scroll-margin-top: 116px;
+}
+
+.section-title-wrap {
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.section-title-text {
+    font-weight: 600;
+    font-size: 16px;
+}
+
+.section-count-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 22px;
+    height: 20px;
+    padding: 0 7px;
+    color: var(--ms-text-secondary);
+    font-weight: 500;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+    background: var(--ms-fill-alter);
+    border-radius: 999px;
+}
+
+.section-timer-tag {
+    margin-right: 0;
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+/* 商品网格 */
+.product-grid {
+    display: grid;
+    grid-template-columns: repeat(var(--columns, 4), minmax(0, 1fr));
+    gap: 14px;
+}
+
+.product-card {
+    overflow: hidden;
+    border: 1px solid var(--ms-border);
+    border-radius: var(--ms-radius-lg);
+    transition: border-color 180ms ease, box-shadow 180ms ease;
+
+    &:hover {
+        border-color: var(--ms-primary);
     }
 
     :deep(.ant-card-body) {
-        padding: 16px;
+        padding: 12px 14px;
+    }
+
+    :deep(.ant-card-actions > li) {
+        margin: 8px 0;
     }
 }
 
-// ==================== 商品图片 ====================
+/* 商品封面 */
 .product-image {
-    height: 200px;
-    overflow: hidden;
     position: relative;
+    z-index: 0;
+    aspect-ratio: 16 / 10;
+    overflow: hidden;
+    background: var(--ms-fill-alter);
 
     .product-media {
+        display: block;
         width: 100%;
         height: 100%;
         object-fit: cover;
-        transition: transform 0.3s;
+        object-position: center 20%;
+        cursor: zoom-in;
+        transition: transform 240ms ease;
     }
 
     &:hover .product-media {
-        transform: scale(1.05);
+        transform: scale(1.04);
     }
 
-    // 炫彩、守卫皮肤、表情、图标使用 contain 模式
     &.contain-mode {
-        background-color: rgba(0, 0, 0, 0.8);
+        background-color: rgb(0 0 0 / 82%);
 
         .product-media {
+            padding: 8px;
             object-fit: contain;
         }
     }
 
-    // 召唤师图标圆形显示
     &.icon-mode {
         display: flex;
         align-items: center;
         justify-content: center;
-        background-color: rgba(0, 0, 0, 0.8);
+        background-color: rgb(0 0 0 / 82%);
 
         .product-media {
-            width: 130px;
-            height: 130px;
+            width: 112px;
+            height: 112px;
             object-fit: cover;
             border-radius: 50%;
-            // 金色内框
-            border: 2px solid #c8a652;
-            // 蓝绿色经验条环 + 金色外框
-            box-shadow: 0 0 0 4px #1f8e8e, 0 0 0 6px #c8a652;
         }
     }
 
-    // 炫彩专用背景图
     &.chroma-bg {
         background: url('https://oss.breadj.com/lol/backgrounds/chroma_bg.png') center / cover
             no-repeat;
@@ -655,73 +1112,105 @@ onMounted(async () => {
     }
 }
 
-// ==================== 时间徽章 ====================
-.time-badge {
+.cover-badges {
     position: absolute;
-    top: 10px;
-    right: 10px;
-    background-color: rgba(0, 0, 0, 0.7);
-    color: white;
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 0.85rem;
-    z-index: 1;
+    top: 8px;
+    left: 8px;
+    z-index: 2;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    pointer-events: none;
 }
 
-// ==================== 商品信息 ====================
-.product-name {
-    min-height: 56px;
+.cover-badge {
+    padding: 1px 6px;
+    color: #fff;
+    font-weight: 500;
+    font-size: 11px;
+    line-height: 18px;
+    background: rgb(0 0 0 / 58%);
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 4px;
+    backdrop-filter: blur(4px);
+
+    &.is-prestige {
+        color: #f9e0ff;
+        background: rgb(114 46 209 / 78%);
+        border-color: rgb(211 173 247 / 40%);
+    }
+}
+
+.time-badge {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    padding: 1px 6px;
+    color: #fff;
+    font-size: 11px;
+    line-height: 18px;
+    background: rgb(0 0 0 / 64%);
+    border-radius: 4px;
+    backdrop-filter: blur(4px);
+    pointer-events: none;
+}
+
+/* 商品信息体 */
+.product-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.product-name-row {
+    display: flex;
+    gap: 6px;
+    align-items: center;
+    min-width: 0;
+}
+
+.product-name-text {
+    flex: 1;
+    min-width: 0;
+    color: var(--ms-text);
+    font-weight: 600;
+    font-size: 14px;
+    line-height: 20px;
+}
+
+.series-icon {
+    flex-shrink: 0;
+    color: #ff4d4f;
+    cursor: pointer;
 }
 
 .price-row {
-    display: flex;
+    display: inline-flex;
+    gap: 4px;
     align-items: center;
-    margin-bottom: 8px;
 
     .currency-icon {
-        width: 24px;
-        height: 24px;
-        margin-right: 2px;
+        width: 18px;
+        height: 18px;
     }
 
     .price {
-        font-size: 1.4rem;
-        font-weight: bold;
         color: #d4af37;
+        font-weight: 700;
+        font-size: 16px;
+        font-variant-numeric: tabular-nums;
         line-height: 1;
     }
 }
 
-.tags-row {
-    :deep(.ant-tag) {
-        margin-right: 8px;
-        font-size: 0.75rem;
-        border-radius: 4px;
-    }
-}
-
-// ==================== 辅助类 ====================
-.text-primary {
-    color: var(--primaryColor);
-}
-
-.text-muted {
-    color: #ccc;
-}
-
-.series-icon {
-    color: #ff4d4f;
-    margin-left: 4px;
-    cursor: pointer;
-}
-
 .sort-rule-content {
-    font-size: 12px;
     max-width: 300px;
+    font-size: 12px;
 
     .sort-rule-title {
-        margin-bottom: 8px;
-        font-weight: bold;
+        margin-bottom: 6px;
+        font-weight: 600;
     }
 }
 
@@ -729,28 +1218,77 @@ onMounted(async () => {
     min-width: 227px;
 }
 
-// ==================== 响应式适配 ====================
+/* 响应式 */
 @media (max-width: 768px) {
     .mythic-shop {
-        padding: 10px;
+        padding: 12px 12px 24px;
     }
 
-    .shop-content {
-        flex-direction: column;
+    .shop-header {
+        margin-bottom: 12px;
     }
 
-    .shop-header h1 {
-        font-size: 1.5rem;
+    .clickable-header {
+        font-size: 17px;
+
+        .logo {
+            width: 20px;
+            height: 20px;
+        }
+    }
+
+    .toolbar-card {
+        position: static;
+    }
+
+    .toolbar-search,
+    .skeleton-search {
+        width: 100%;
+    }
+
+    .toolbar-sort {
+        justify-content: flex-end;
+        width: 100%;
     }
 
     .product-grid {
-        gap: 12px;
+        gap: 10px;
     }
-}
 
-@media (max-width: 1024px) and (min-width: 769px) {
-    .anchor-wrapper {
-        flex: 0 0 160px;
+    .product-card :deep(.ant-card-body) {
+        padding: 10px;
+    }
+
+    .product-image.icon-mode .product-media {
+        width: 84px;
+        height: 84px;
+    }
+
+    .section-card {
+        :deep(.ant-card-head) {
+            padding: 10px 12px;
+        }
+
+        :deep(.ant-card-head-wrapper) {
+            flex-wrap: wrap;
+            gap: 6px 10px;
+        }
+
+        :deep(.ant-card-head-title) {
+            padding: 0;
+        }
+
+        :deep(.ant-card-extra) {
+            margin-left: 0;
+            padding: 0;
+        }
+    }
+
+    .section-timer-tag {
+        max-width: 100%;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
     }
 }
 </style>

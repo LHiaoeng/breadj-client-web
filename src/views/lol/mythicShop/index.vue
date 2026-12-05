@@ -11,15 +11,7 @@ const { useToken } = theme
 const { token } = useToken()
 const mythicShopStore = useMythicShopStore()
 
-const viewMode = computed<MythicShopViewMode>({
-    get: () => mythicShopStore.viewMode,
-    set: (val) => mythicShopStore.setViewMode(val)
-})
-
-const viewOptions = [
-    { label: '默认视图', value: 'default' },
-    { label: 'LOL 客户端视图', value: 'lcu' }
-]
+const viewMode = computed<MythicShopViewMode>(() => mythicShopStore.viewMode)
 
 const activeViewComponent = computed(() =>
     viewMode.value === 'lcu' ? LolMythicShopLcuPage : LolMythicShopPage
@@ -59,6 +51,7 @@ const themeVariables = computed(() => {
         '--marginLG': token.value.marginLG,
         '--padding': token.value.padding,
         '--colorBgContainer': token.value.colorBgContainer,
+        '--colorBgLayout': token.value.colorBgLayout,
         '--borderRadius': token.value.borderRadius,
         '--borderRadiusLG': token.value.borderRadiusLG,
         '--colorText': token.value.colorText,
@@ -80,12 +73,6 @@ const themeVariables = computed(() => {
             class="mythic-shop-root"
             :class="{ 'is-lcu-mode': viewMode === 'lcu' }"
         >
-            <div v-if="viewMode !== 'lcu'" class="view-switcher-bar">
-                <div class="view-switcher-inner">
-                    <a-segmented v-model:value="viewMode" :options="viewOptions" />
-                </div>
-            </div>
-
             <KeepAlive>
                 <component :is="activeViewComponent" />
             </KeepAlive>
@@ -96,27 +83,14 @@ const themeVariables = computed(() => {
 
 <style lang="scss" scoped>
 .mythic-shop-root {
-    background-color: var(--colorBgContainer);
+    min-height: 100vh;
+    background-color: var(--colorBgLayout);
 
     &.is-lcu-mode {
         height: 100vh;
         overflow: hidden;
         background-color: #02060c;
     }
-}
-
-.view-switcher-bar {
-    display: flex;
-    justify-content: flex-end;
-    padding: 12px 20px 0;
-}
-
-.view-switcher-inner {
-    display: flex;
-    justify-content: flex-end;
-    width: 100%;
-    max-width: 1200px;
-    margin: 0 auto;
 }
 
 @media (max-width: 1024px) {
