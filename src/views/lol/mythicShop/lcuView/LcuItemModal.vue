@@ -371,4 +371,37 @@ watch(
         transform: translateY(-0.5px);
     }
 }
+
+@media (max-width: 640px) {
+    .lcu-modal-close {
+        top: 8px;
+        right: 8px;
+        width: 32px;
+        height: 32px;
+    }
+
+    .modal-preview-frame.cover-img {
+        height: 220px;
+    }
+
+    .modal-tile-header {
+        padding: 28px 16px 8px;
+    }
+
+    .modal-tile-img {
+        max-width: 160px;
+        max-height: 160px;
+        margin-bottom: 16px;
+    }
+
+    .modal-title {
+        padding: 0 16px;
+        font-size: 18px;
+        line-height: 24px;
+    }
+
+    .modal-body-center {
+        padding: 10px 18px 22px;
+    }
+}
 </style>

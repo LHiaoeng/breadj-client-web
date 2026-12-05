@@ -337,10 +337,13 @@ onBeforeUnmount(() => {
                 </span>
             </div>
             <div class="lcu-meta-right">
-                <a-checkbox v-model:checked="includeMiniProgramQr">
-                    截图附小程序码
-                </a-checkbox>
-                <a-segmented v-model:value="layoutMode" size="small" :options="layoutModeOptions" />
+                <a-checkbox v-model:checked="includeMiniProgramQr"> 截图附小程序码 </a-checkbox>
+                <a-segmented
+                    v-model:value="layoutMode"
+                    class="lcu-layout-mode-control"
+                    size="small"
+                    :options="layoutModeOptions"
+                />
                 <a-segmented
                     v-model:value="balanceMode"
                     size="small"
@@ -1106,6 +1109,15 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 1024px) {
+    .lcu-layout-mode-control {
+        display: none;
+    }
+
+    .lol-mythic-lcu {
+        background-position: center top;
+        background-size: cover;
+    }
+
     .lol-mythic-lcu.is-fixed,
     .lol-mythic-lcu.is-fluid {
         width: 100%;
@@ -1158,10 +1170,103 @@ onBeforeUnmount(() => {
         mask-image: none;
     }
 
+    .lcu-section-actions {
+        opacity: 1;
+    }
+
     .featured-grid,
     .rotation-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 12px;
+    }
+}
+
+@media (max-width: 768px) {
+    .lcu-stage-page {
+        padding: 8px 10px 24px;
+    }
+
+    .lcu-meta-bar {
+        gap: 8px 10px;
+        margin-bottom: 8px;
+    }
+
+    .lcu-meta-right {
+        gap: 6px 8px;
+        justify-content: space-between;
+        width: 100%;
+    }
+
+    .lcu-sub-header {
+        height: 44px;
+        padding: 10px 14px 0;
+    }
+
+    .sub-nav-tabs {
+        gap: 16px;
+    }
+
+    .lcu-sidebar {
+        gap: 8px;
+        padding: 10px 12px;
+    }
+
+    .lcu-search-wrap {
+        width: 100%;
+    }
+
+    .lcu-nav-list {
+        flex-wrap: nowrap;
+        width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+
+        &::-webkit-scrollbar {
+            display: none;
+        }
+    }
+
+    .lcu-nav-btn {
+        flex-shrink: 0;
+        height: 32px;
+        padding: 0 10px;
+        font-size: 13px;
+        white-space: nowrap;
+    }
+
+    .lcu-content {
+        padding: 8px 12px 18px;
+    }
+
+    .lcu-section-header {
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        align-items: center;
+        margin: 18px 0 12px;
+    }
+
+    .lcu-section-title {
+        font-size: 16px;
+        line-height: 20px;
+    }
+
+    .lcu-section-timer {
+        order: 3;
+        width: 100%;
+        margin: 0;
+        padding: 0;
+        font-size: 12px;
+        line-height: 16px;
+    }
+
+    .lcu-section-action-btn {
+        height: 26px;
+        padding: 0 8px;
+    }
+
+    .featured-grid,
+    .rotation-grid {
+        gap: 10px;
     }
 }
 </style>

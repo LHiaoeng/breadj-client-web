@@ -66,7 +66,8 @@ const cardClass = computed(() => {
                 'is-icon-tile': isIcon,
                 'is-emote-tile': !isIcon && isEmote,
                 'is-contain': !isIcon && !isEmote && (isChroma || isWard),
-                'is-unaffordable': isUnaffordable.value
+                'is-unaffordable': isUnaffordable.value,
+                'is-export-card': props.useCorsProxy
             }
         ]
     }
@@ -74,7 +75,8 @@ const cardClass = computed(() => {
         'lcu-card',
         `variant-${sectionKey}`,
         {
-            'is-unaffordable': isUnaffordable.value
+            'is-unaffordable': isUnaffordable.value,
+            'is-export-card': props.useCorsProxy
         }
     ]
 })
@@ -502,6 +504,53 @@ const handleSelect = () => {
 
     .card-insufficient {
         display: block;
+    }
+}
+
+@media (max-width: 768px) {
+    .lcu-card:not(.is-export-card) {
+        .hover-unlock-badge {
+            display: none;
+        }
+
+        &.variant-biweekly {
+            aspect-ratio: 3 / 4;
+        }
+
+        &.is-featured {
+            &.tile-large-square {
+                grid-row: auto;
+                aspect-ratio: 16 / 10;
+            }
+
+            &.tile-long-tile {
+                aspect-ratio: 16 / 9;
+            }
+
+            &.tile-tall-tile {
+                grid-row: auto;
+                aspect-ratio: 3 / 4;
+            }
+        }
+
+        .countdown-pill {
+            top: 4px;
+            right: 4px;
+            height: 19px;
+            padding: 1px 6px 1px 5px;
+            font-size: 10px;
+            line-height: 15px;
+        }
+
+        .card-meta {
+            bottom: 8px;
+        }
+
+        .card-title {
+            padding: 0 8px;
+            font-size: 13px;
+            line-height: 18px;
+        }
     }
 }
 </style>
