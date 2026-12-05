@@ -80,7 +80,7 @@ const themeVariables = computed(() => {
             class="mythic-shop-root"
             :class="{ 'is-lcu-mode': viewMode === 'lcu' }"
         >
-            <div class="view-switcher-bar" :class="{ 'is-lcu-bar': viewMode === 'lcu' }">
+            <div v-if="viewMode !== 'lcu'" class="view-switcher-bar">
                 <div class="view-switcher-inner">
                     <a-segmented v-model:value="viewMode" :options="viewOptions" />
                 </div>
@@ -89,7 +89,7 @@ const themeVariables = computed(() => {
             <KeepAlive>
                 <component :is="activeViewComponent" />
             </KeepAlive>
-            <Footer />
+            <Footer v-if="viewMode !== 'lcu'" />
         </div>
     </a-config-provider>
 </template>
@@ -99,6 +99,8 @@ const themeVariables = computed(() => {
     background-color: var(--colorBgContainer);
 
     &.is-lcu-mode {
+        height: 100vh;
+        overflow: hidden;
         background-color: #02060c;
     }
 }
@@ -107,10 +109,6 @@ const themeVariables = computed(() => {
     display: flex;
     justify-content: flex-end;
     padding: 12px 20px 0;
-
-    &.is-lcu-bar {
-        background-color: #02060c;
-    }
 }
 
 .view-switcher-inner {
@@ -119,5 +117,13 @@ const themeVariables = computed(() => {
     width: 100%;
     max-width: 1200px;
     margin: 0 auto;
+}
+
+@media (max-width: 1024px) {
+    .mythic-shop-root.is-lcu-mode {
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+    }
 }
 </style>

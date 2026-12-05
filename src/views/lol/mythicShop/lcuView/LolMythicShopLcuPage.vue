@@ -13,9 +13,12 @@ import {
     CloseOutlined,
     CopyOutlined,
     DownloadOutlined,
-    LoadingOutlined
+    LoadingOutlined,
+    SettingOutlined
 } from '@ant-design/icons-vue'
+import LogoSvg from '@/components/common/LogoSvg.vue'
 import useMythicShopStore from '@/store/modules/MythicShopStore'
+import type { MythicShopViewMode } from '@/store/modules/MythicShopStore'
 import { LCU_ASSETS, LCU_MYTHIC_SHOP_GROUP_ORDER } from '../constants'
 import { useAutoRefresh, useImagePreview, useShopData } from '../composables'
 import { getGroupEndTime } from '../helpers'
@@ -56,6 +59,15 @@ const {
     captureSection,
     cancelCapture
 } = useSectionScreenshot()
+
+const viewMode = computed<MythicShopViewMode>({
+    get: () => mythicShopStore.viewMode,
+    set: (val) => mythicShopStore.setViewMode(val)
+})
+const viewOptions = [
+    { label: '默认视图', value: 'default' },
+    { label: 'LOL 客户端视图', value: 'lcu' }
+]
 
 const includeMiniProgramQr = computed({
     get: () => mythicShopStore.includeMiniProgramQr,
@@ -328,240 +340,355 @@ onBeforeUnmount(() => {
 </script>
 
 <template>
-    <div class="lcu-stage-page">
-        <!-- 轻量控制条：容器宽度 / 余额模拟 / 数据更新时间 -->
-        <div class="lcu-meta-bar">
-            <div class="lcu-meta-left">
-                <span v-if="updateTime" class="lcu-update-time">
-                    数据更新时间：{{ updateTime }}
-                </span>
-            </div>
-            <div class="lcu-meta-right">
-                <a-checkbox v-model:checked="includeMiniProgramQr"> 截图附小程序码 </a-checkbox>
-                <a-segmented
-                    v-model:value="layoutMode"
-                    class="lcu-layout-mode-control"
-                    size="small"
-                    :options="layoutModeOptions"
-                />
-                <a-segmented
-                    v-model:value="balanceMode"
-                    size="small"
-                    :options="balanceModeOptions"
-                />
-            </div>
+    <div class="lcu-stage-page" :class="{ 'is-fluid-stage': layoutMode === 'fluid' }">
+        <!-- 圣堂氛围环境光晕层 -->
+        <div class="lcu-stage-ambient" aria-hidden="true">
+            <div
+                class="lcu-stage-ambient-img"
+                :style="{ backgroundImage: `url('${LCU_ASSETS.backgroundUrl}')` }"
+            />
+            <div class="lcu-stage-ambient-glow" />
         </div>
 
-        <!-- LOL 客户端神话商城主容器 (.lol-mythic-lcu) -->
-        <div
-            class="lol-mythic-lcu"
-            :class="layoutMode === 'fluid' ? 'is-fluid' : 'is-fixed'"
-            :style="{ backgroundImage: `url('${LCU_ASSETS.backgroundUrl}')` }"
-        >
-            <!-- 顶部 49px 二级子导航栏 -->
-            <header class="lcu-sub-header">
-                <div class="sub-nav-tabs" role="tablist" aria-label="战利品子导航">
-                    <span class="sub-nav-tab">合成</span>
-                    <span class="sub-nav-divider" aria-hidden="true" />
-                    <span class="sub-nav-tab">圣堂</span>
-                    <span class="sub-nav-tab active">神话商城</span>
-                </div>
-
-                <div class="sub-header-right">
-                    <div
-                        v-if="simulatedBalance !== null"
-                        class="me-balance-pill"
-                        title="模拟神话精萃余额"
-                    >
-                        <img
-                            class="me-icon-img"
-                            :src="mythicIconSrc"
-                            alt=""
-                            width="16"
-                            height="16"
-                            referrerpolicy="no-referrer"
-                            @error="handleMythicIconError"
-                        />
-                        <span class="me-balance-val">{{ simulatedBalance }}</span>
-                    </div>
-                    <button
-                        type="button"
-                        class="help-circle-btn"
-                        title="神话商城轮换规则"
-                        aria-label="神话商城轮换规则"
-                        @click="rulesOpen = true"
-                    >
-                        ?
-                    </button>
-                </div>
-            </header>
-
-            <!-- 双栏主体 -->
-            <div class="lcu-body">
-                <!-- 全局居中加载态 -->
-                <div v-if="loading && !allSections.length" class="lcu-loading-wrap">
-                    <a-spin size="large" />
-                </div>
-
-                <!-- 搜索无结果空状态（1:1 对齐客户端 image_ee6281.jpg） -->
-                <div v-else-if="!loading && !filteredSections.length" class="lcu-empty-state">
-                    没有与您的搜索结果匹配的道具
-                </div>
-
-                <!-- 左侧 216px 导航栏 -->
-                <aside class="lcu-sidebar" aria-label="神话商城分区导航">
-                    <div class="lcu-search-wrap">
-                        <svg
-                            class="lcu-search-icon"
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="2"
-                        >
-                            <circle cx="11" cy="11" r="7" />
-                            <line x1="16.65" y1="16.65" x2="21" y2="21" />
-                        </svg>
-                        <input
-                            v-model="searchQuery"
-                            type="text"
-                            class="lcu-search-input"
-                            placeholder="搜索"
-                            autocomplete="off"
-                            aria-label="搜索神话商城商品"
-                        />
-                        <button
-                            v-if="searchQuery"
-                            type="button"
-                            class="lcu-search-clear"
-                            aria-label="清空搜索"
-                            @click="searchQuery = ''"
-                        >
-                            ×
-                        </button>
-                    </div>
-
-                    <ul v-if="filteredSections.length" class="lcu-nav-list">
-                        <li v-for="sec in filteredSections" :key="sec.key">
-                            <button
-                                type="button"
-                                class="lcu-nav-btn"
-                                :class="{ active: activeSectionKey === sec.key }"
-                                @click="scrollToSection(sec.key)"
-                            >
-                                <span>{{ sec.label }}</span>
-                                <span v-if="searchQuery" class="lcu-nav-count">
-                                    {{ navCountMap[sec.key] || 0 }}
-                                </span>
-                            </button>
-                        </li>
-                    </ul>
-                </aside>
-
-                <!-- 右侧内容滚动区 -->
-                <main
-                    ref="scrollContainerRef"
-                    class="lcu-content"
-                    :class="{
-                        'has-top-fade': hasTopFade,
-                        'has-bottom-fade': hasBottomFade
-                    }"
-                    @scroll.passive="handleScroll"
+        <!-- 单行极简海克斯顶栏（方案 B：纯净沉浸） -->
+        <header class="lcu-top-bar">
+            <div class="lcu-top-left">
+                <button
+                    type="button"
+                    class="lcu-brand-btn"
+                    title="返回首页"
+                    @click="$router.push('/')"
                 >
-                    <template v-if="filteredSections.length">
-                        <section
-                            v-for="sec in filteredSections"
-                            :id="`lcu-sec-${sec.key}`"
-                            :key="sec.groupKey"
-                            class="lcu-section"
-                            :data-section-key="sec.key"
-                        >
-                            <div class="lcu-section-header">
-                                <h2 class="lcu-section-title">{{ sec.label }}</h2>
-                                <div v-if="sec.refreshAt" class="lcu-section-timer">
-                                    <svg
-                                        viewBox="0 0 24 24"
-                                        fill="none"
-                                        stroke="currentColor"
-                                        stroke-width="1.8"
-                                        stroke-linecap="round"
-                                        stroke-linejoin="round"
-                                        aria-hidden="true"
-                                    >
-                                        <circle cx="12" cy="12" r="9.5" />
-                                        <polyline points="12 6.5 12 12 15.5 14.2" />
-                                    </svg>
-                                    <span>
-                                        该分区将在{{ getSectionTimerText(sec.refreshAt) }}内刷新
-                                    </span>
-                                </div>
-                                <div
-                                    class="lcu-section-actions"
-                                    :class="{ 'is-exporting': exportingKey === sec.groupKey }"
-                                >
-                                    <template v-if="exportingKey === sec.groupKey">
-                                        <span class="lcu-section-exporting-status">
-                                            <LoadingOutlined spin />
-                                            <span>
-                                                {{
-                                                    exportAction === 'copy'
-                                                        ? '正在复制截图...'
-                                                        : '正在生成PNG...'
-                                                }}
-                                            </span>
-                                        </span>
-                                        <button
-                                            type="button"
-                                            class="lcu-section-action-btn is-cancel"
-                                            title="取消当前截图生成"
-                                            @click="cancelCapture()"
-                                        >
-                                            <CloseOutlined />
-                                            <span>取消</span>
-                                        </button>
-                                    </template>
-                                    <template v-else>
-                                        <button
-                                            type="button"
-                                            class="lcu-section-action-btn"
-                                            :disabled="Boolean(exportingKey)"
-                                            title="复制本组完整高清截图到剪贴板"
-                                            @click="handleExportSection(sec, 'copy')"
-                                        >
-                                            <CopyOutlined />
-                                            <span>复制截图</span>
-                                        </button>
-                                        <button
-                                            type="button"
-                                            class="lcu-section-action-btn"
-                                            :disabled="Boolean(exportingKey)"
-                                            title="下载本组完整高清 PNG"
-                                            @click="handleExportSection(sec, 'download')"
-                                        >
-                                            <DownloadOutlined />
-                                            <span>下载PNG</span>
-                                        </button>
-                                    </template>
-                                </div>
-                            </div>
+                    <LogoSvg class="lcu-brand-logo" />
+                    <span class="lcu-brand-title">英雄联盟神话商城</span>
+                </button>
+                <span v-if="updateTime" class="lcu-top-sep" aria-hidden="true" />
+                <span v-if="updateTime" class="lcu-update-time">更新于 {{ updateTime }}</span>
+            </div>
 
-                            <div
-                                :class="sec.key === 'featured' ? 'featured-grid' : 'rotation-grid'"
-                            >
-                                <LcuMythicShopCard
-                                    v-for="(displayItem, idx) in sec.items"
-                                    :key="displayItem.item.instanceId || `${sec.key}-${idx}`"
-                                    :display-item="displayItem"
-                                    :simulated-balance="simulatedBalance"
-                                    :time-tick="timeTick"
-                                    :eager="sec.key === 'featured' && idx < 3"
-                                    @select="(d, imgUrl) => handleSelectItem(d, imgUrl)"
+            <div class="lcu-top-right">
+                <a-segmented v-model:value="viewMode" size="small" :options="viewOptions" />
+                <a-popover placement="bottomRight" trigger="click">
+                    <template #content>
+                        <div class="lcu-settings-panel">
+                            <div class="lcu-setting-item lcu-layout-mode-control">
+                                <span class="lcu-setting-label">窗口比例</span>
+                                <a-segmented
+                                    v-model:value="layoutMode"
+                                    size="small"
+                                    :options="layoutModeOptions"
                                 />
                             </div>
-                        </section>
+                            <div class="lcu-setting-item">
+                                <span class="lcu-setting-label">精萃余额模拟</span>
+                                <a-segmented
+                                    v-model:value="balanceMode"
+                                    size="small"
+                                    :options="balanceModeOptions"
+                                />
+                            </div>
+                            <div class="lcu-setting-item is-inline">
+                                <a-checkbox v-model:checked="includeMiniProgramQr">
+                                    截图附带「轮换先知」小程序码
+                                </a-checkbox>
+                            </div>
+                        </div>
                     </template>
-                </main>
+                    <button
+                        type="button"
+                        class="lcu-settings-btn"
+                        title="视图与截图设置"
+                        aria-label="视图与截图设置"
+                    >
+                        <SettingOutlined />
+                    </button>
+                </a-popover>
+            </div>
+        </header>
+
+        <!-- 中央一屏舞台容器 -->
+        <div class="lcu-window-wrap">
+            <!-- LOL 客户端神话商城主容器 (.lol-mythic-lcu) -->
+            <div
+                class="lol-mythic-lcu"
+                :class="layoutMode === 'fluid' ? 'is-fluid' : 'is-fixed'"
+                :style="{ backgroundImage: `url('${LCU_ASSETS.backgroundUrl}')` }"
+            >
+                <!-- 顶部 49px 二级子导航栏 -->
+                <header class="lcu-sub-header">
+                    <div class="sub-nav-tabs" role="tablist" aria-label="战利品子导航">
+                        <span class="sub-nav-tab">合成</span>
+                        <span class="sub-nav-divider" aria-hidden="true" />
+                        <span class="sub-nav-tab">圣堂</span>
+                        <span class="sub-nav-tab active">神话商城</span>
+                    </div>
+
+                    <div class="sub-header-right">
+                        <div
+                            v-if="simulatedBalance !== null"
+                            class="me-balance-pill"
+                            title="模拟神话精萃余额"
+                        >
+                            <img
+                                class="me-icon-img"
+                                :src="mythicIconSrc"
+                                alt=""
+                                width="16"
+                                height="16"
+                                referrerpolicy="no-referrer"
+                                @error="handleMythicIconError"
+                            />
+                            <span class="me-balance-val">{{ simulatedBalance }}</span>
+                        </div>
+                        <button
+                            type="button"
+                            class="help-circle-btn"
+                            title="神话商城轮换规则"
+                            aria-label="神话商城轮换规则"
+                            @click="rulesOpen = true"
+                        >
+                            ?
+                        </button>
+                    </div>
+                </header>
+
+                <!-- 双栏主体 -->
+                <div class="lcu-body">
+                    <!-- 全局居中加载态 -->
+                    <div v-if="loading && !allSections.length" class="lcu-loading-wrap">
+                        <a-spin size="large" />
+                    </div>
+
+                    <!-- 搜索无结果空状态（1:1 对齐客户端 image_ee6281.jpg） -->
+                    <div v-else-if="!loading && !filteredSections.length" class="lcu-empty-state">
+                        没有与您的搜索结果匹配的道具
+                    </div>
+
+                    <!-- 左侧 216px 导航栏 -->
+                    <aside class="lcu-sidebar" aria-label="神话商城分区导航">
+                        <div class="lcu-search-wrap">
+                            <svg
+                                class="lcu-search-icon"
+                                viewBox="0 0 24 24"
+                                fill="none"
+                                stroke="currentColor"
+                                stroke-width="2"
+                            >
+                                <circle cx="11" cy="11" r="7" />
+                                <line x1="16.65" y1="16.65" x2="21" y2="21" />
+                            </svg>
+                            <input
+                                v-model="searchQuery"
+                                type="text"
+                                class="lcu-search-input"
+                                placeholder="搜索"
+                                autocomplete="off"
+                                aria-label="搜索神话商城商品"
+                            />
+                            <button
+                                v-if="searchQuery"
+                                type="button"
+                                class="lcu-search-clear"
+                                aria-label="清空搜索"
+                                @click="searchQuery = ''"
+                            >
+                                ×
+                            </button>
+                        </div>
+
+                        <ul v-if="filteredSections.length" class="lcu-nav-list">
+                            <li v-for="sec in filteredSections" :key="sec.key">
+                                <button
+                                    type="button"
+                                    class="lcu-nav-btn"
+                                    :class="{ active: activeSectionKey === sec.key }"
+                                    @click="scrollToSection(sec.key)"
+                                >
+                                    <span>{{ sec.label }}</span>
+                                    <span v-if="searchQuery" class="lcu-nav-count">
+                                        {{ navCountMap[sec.key] || 0 }}
+                                    </span>
+                                </button>
+                            </li>
+                        </ul>
+                    </aside>
+
+                    <!-- 右侧内容滚动区 -->
+                    <main
+                        ref="scrollContainerRef"
+                        class="lcu-content"
+                        :class="{
+                            'has-top-fade': hasTopFade,
+                            'has-bottom-fade': hasBottomFade
+                        }"
+                        @scroll.passive="handleScroll"
+                    >
+                        <template v-if="filteredSections.length">
+                            <section
+                                v-for="sec in filteredSections"
+                                :id="`lcu-sec-${sec.key}`"
+                                :key="sec.groupKey"
+                                class="lcu-section"
+                                :data-section-key="sec.key"
+                            >
+                                <div class="lcu-section-header">
+                                    <h2 class="lcu-section-title">{{ sec.label }}</h2>
+                                    <div v-if="sec.refreshAt" class="lcu-section-timer">
+                                        <svg
+                                            viewBox="0 0 24 24"
+                                            fill="none"
+                                            stroke="currentColor"
+                                            stroke-width="1.8"
+                                            stroke-linecap="round"
+                                            stroke-linejoin="round"
+                                            aria-hidden="true"
+                                        >
+                                            <circle cx="12" cy="12" r="9.5" />
+                                            <polyline points="12 6.5 12 12 15.5 14.2" />
+                                        </svg>
+                                        <span>
+                                            该分区将在{{ getSectionTimerText(sec.refreshAt) }}内刷新
+                                        </span>
+                                    </div>
+                                    <div
+                                        class="lcu-section-actions"
+                                        :class="{ 'is-exporting': exportingKey === sec.groupKey }"
+                                    >
+                                        <template v-if="exportingKey === sec.groupKey">
+                                            <span class="lcu-section-exporting-status">
+                                                <LoadingOutlined spin />
+                                                <span>
+                                                    {{
+                                                        exportAction === 'copy'
+                                                            ? '正在复制截图...'
+                                                            : '正在生成PNG...'
+                                                    }}
+                                                </span>
+                                            </span>
+                                            <button
+                                                type="button"
+                                                class="lcu-section-action-btn is-cancel"
+                                                title="取消当前截图生成"
+                                                @click="cancelCapture()"
+                                            >
+                                                <CloseOutlined />
+                                                <span>取消</span>
+                                            </button>
+                                        </template>
+                                        <template v-else>
+                                            <button
+                                                type="button"
+                                                class="lcu-section-action-btn"
+                                                :disabled="Boolean(exportingKey)"
+                                                title="复制本组完整高清截图到剪贴板"
+                                                @click="handleExportSection(sec, 'copy')"
+                                            >
+                                                <CopyOutlined />
+                                                <span>复制截图</span>
+                                            </button>
+                                            <button
+                                                type="button"
+                                                class="lcu-section-action-btn"
+                                                :disabled="Boolean(exportingKey)"
+                                                title="下载本组完整高清 PNG"
+                                                @click="handleExportSection(sec, 'download')"
+                                            >
+                                                <DownloadOutlined />
+                                                <span>下载PNG</span>
+                                            </button>
+                                        </template>
+                                    </div>
+                                </div>
+
+                                <div
+                                    :class="
+                                        sec.key === 'featured' ? 'featured-grid' : 'rotation-grid'
+                                    "
+                                >
+                                    <LcuMythicShopCard
+                                        v-for="(displayItem, idx) in sec.items"
+                                        :key="displayItem.item.instanceId || `${sec.key}-${idx}`"
+                                        :display-item="displayItem"
+                                        :simulated-balance="simulatedBalance"
+                                        :time-tick="timeTick"
+                                        :eager="sec.key === 'featured' && idx < 3"
+                                        @select="(d, imgUrl) => handleSelectItem(d, imgUrl)"
+                                    />
+                                </div>
+                            </section>
+                        </template>
+                    </main>
+                </div>
             </div>
         </div>
+
+        <!-- LCU 专属单行极简暗金备案底栏 -->
+        <footer class="lcu-mini-footer">
+            <span>© 2024 BreadJ</span>
+            <span class="mini-footer-dot" aria-hidden="true">·</span>
+            <a href="https://beian.miit.gov.cn" target="_blank" rel="noreferrer">
+                粤ICP备2024167887号-2
+            </a>
+            <span class="mini-footer-dot" aria-hidden="true">·</span>
+            <a
+                href="https://beian.mps.gov.cn/#/query/webSearch?code=44011102483768"
+                target="_blank"
+                rel="noreferrer"
+            >
+                粤公网安备44011102483768号
+            </a>
+            <span class="mini-footer-dot" aria-hidden="true">·</span>
+            <a
+                href="https://www.upyun.com/?utm_source=lianmeng&utm_medium=referral"
+                target="_blank"
+                rel="noreferrer"
+            >
+                又拍云 CDN
+            </a>
+            <span class="mini-footer-dot" aria-hidden="true">·</span>
+            <a href="https://space.bilibili.com/307007305" target="_blank" rel="noreferrer">
+                联系我们
+            </a>
+            <span class="mini-footer-dot" aria-hidden="true">·</span>
+            <a-popover placement="topRight" trigger="hover">
+                <template #content>
+                    <div class="lcu-legal-popover">
+                        <p>
+                            游戏数据来自
+                            <a href="https://communitydragon.org" target="_blank" rel="noreferrer">
+                                CommunityDragon
+                            </a>
+                            、
+                            <a
+                                href="https://leagueoflegends.fandom.com/"
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                League of Legends Wiki
+                            </a>
+                            与
+                            <a href="https://lol.qq.com/" target="_blank" rel="noreferrer">
+                                英雄联盟官网
+                            </a>
+                            。
+                        </p>
+                        <p>
+                            BreadJ was created under Riot Games'
+                            <a
+                                href="https://www.riotgames.com/en/legal"
+                                target="_blank"
+                                rel="noreferrer"
+                            >
+                                "Legal Jibber Jabber"
+                            </a>
+                            policy using assets owned by Riot Games. Riot Games does not endorse or
+                            sponsor this project.
+                        </p>
+                    </div>
+                </template>
+                <button type="button" class="mini-footer-legal-btn">数据与免责声明</button>
+            </a-popover>
+        </footer>
 
         <!-- 点击预览海克斯弹窗 -->
         <LcuItemModal
@@ -601,32 +728,156 @@ onBeforeUnmount(() => {
 
 <style lang="scss" scoped>
 .lcu-stage-page {
+    position: relative;
     display: flex;
     flex-direction: column;
     align-items: center;
-    min-height: calc(100vh - 64px);
-    padding: 12px 16px 32px;
+    justify-content: space-between;
+    box-sizing: border-box;
+    width: 100%;
+    height: 100vh;
+    padding: 10px 20px 8px;
+    overflow: hidden;
     background: #02060c;
 }
 
-.lcu-meta-bar {
+.lcu-stage-ambient {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    overflow: hidden;
+    pointer-events: none;
+}
+
+.lcu-stage-ambient-img {
+    position: absolute;
+    inset: -24px;
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: cover;
+    transform: scale(1.08);
+    opacity: 0.92;
+    filter: blur(44px) saturate(1.15) brightness(0.24);
+}
+
+.lcu-stage-ambient-glow {
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(
+            68% 48% at 50% 8%,
+            rgb(200 155 60 / 11%) 0%,
+            rgb(10 28 52 / 22%) 42%,
+            rgb(2 6 12 / 84%) 100%
+        ),
+        linear-gradient(180deg, rgb(2 6 12 / 55%) 0%, transparent 22%, rgb(2 6 12 / 78%) 100%);
+}
+
+.lcu-top-bar {
+    position: relative;
+    z-index: 2;
     display: flex;
-    flex-wrap: wrap;
-    gap: 10px 16px;
+    flex-shrink: 0;
+    gap: 12px;
     align-items: center;
     justify-content: space-between;
     width: 100%;
     max-width: 1055px;
-    margin-bottom: 10px;
+    height: 36px;
     color: #a09b8c;
     font-size: 12px;
 }
 
-.lcu-meta-right {
+.lcu-top-left {
     display: flex;
-    flex-wrap: wrap;
+    gap: 10px;
+    align-items: center;
+    min-width: 0;
+}
+
+.lcu-brand-btn {
+    display: inline-flex;
     gap: 8px;
     align-items: center;
+    padding: 0;
+    color: #f0e6d2;
+    font-weight: 600;
+    font-size: 14px;
+    font-family: 'LoL Display', 'LoL Display CN', 'Microsoft YaHei', serif;
+    letter-spacing: 0.05em;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color 140ms ease;
+
+    &:hover {
+        color: #c8aa6e;
+    }
+}
+
+.lcu-brand-logo {
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+}
+
+.lcu-brand-title {
+    white-space: nowrap;
+}
+
+.lcu-top-sep {
+    flex-shrink: 0;
+    width: 1px;
+    height: 12px;
+    background: rgb(200 170 110 / 28%);
+}
+
+.lcu-update-time {
+    overflow: hidden;
+    color: #858074;
+    font-size: 11px;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+}
+
+.lcu-top-right {
+    display: flex;
+    flex-shrink: 0;
+    gap: 8px;
+    align-items: center;
+}
+
+.lcu-settings-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    padding: 0;
+    color: #cdbe91;
+    font-size: 14px;
+    background: rgb(9 18 30 / 82%);
+    border: 1px solid rgb(120 90 40 / 68%);
+    border-radius: 3px;
+    cursor: pointer;
+    transition: all 140ms ease;
+
+    &:hover {
+        color: #f0e6d2;
+        background: rgb(30 35 40 / 95%);
+        border-color: #c8aa6e;
+    }
+}
+
+.lcu-window-wrap {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 0;
+    padding: 6px 0;
 }
 
 .lol-mythic-lcu {
@@ -643,19 +894,85 @@ onBeforeUnmount(() => {
     background-repeat: no-repeat;
     background-position: 0 0;
     background-size: 100% 112.676%;
-    box-shadow: 0 0 0 1px rgb(120 90 40 / 45%), 0 18px 48px rgb(0 0 0 / 72%);
+    box-shadow: 0 0 0 1px rgb(200 170 110 / 32%), 0 24px 64px rgb(0 0 0 / 84%);
+
+    &::before {
+        position: absolute;
+        top: 0;
+        right: 12%;
+        left: 12%;
+        z-index: 20;
+        height: 1px;
+        background: linear-gradient(90deg, transparent, rgb(240 230 210 / 55%) 50%, transparent);
+        content: '';
+        pointer-events: none;
+    }
 
     &.is-fixed {
         width: 1055px;
         max-width: 100%;
-        height: 639px;
+        height: min(639px, 100%);
     }
 
     &.is-fluid {
         width: 100%;
         max-width: 1319px;
-        height: min(760px, calc(100vh - 140px));
-        min-height: 600px;
+        height: 100%;
+        min-height: 0;
+    }
+}
+
+.lcu-mini-footer {
+    position: relative;
+    z-index: 2;
+    display: flex;
+    flex-shrink: 0;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    max-width: 1055px;
+    min-height: 24px;
+    padding-top: 2px;
+    color: #7c776b;
+    font-size: 11px;
+    line-height: 16px;
+
+    a {
+        color: #8f8a7d;
+        text-decoration: none;
+        transition: color 140ms ease;
+
+        &:hover {
+            color: #cdbe91;
+        }
+    }
+}
+
+.mini-footer-dot {
+    color: rgb(200 170 110 / 35%);
+}
+
+.mini-footer-legal-btn {
+    padding: 0;
+    color: #a89566;
+    font-size: 11px;
+    line-height: 16px;
+    background: transparent;
+    border: none;
+    cursor: pointer;
+    transition: color 140ms ease;
+
+    &:hover {
+        color: #f0e6d2;
+    }
+}
+
+.lcu-stage-page.is-fluid-stage {
+    .lcu-top-bar,
+    .lcu-mini-footer {
+        max-width: 1319px;
     }
 }
 
@@ -1109,8 +1426,17 @@ onBeforeUnmount(() => {
 }
 
 @media (max-width: 1024px) {
-    .lcu-layout-mode-control {
-        display: none;
+    .lcu-stage-page {
+        justify-content: flex-start;
+        height: auto;
+        min-height: 100vh;
+        overflow: visible;
+    }
+
+    .lcu-window-wrap {
+        display: block;
+        flex: none;
+        padding: 8px 0 12px;
     }
 
     .lol-mythic-lcu {
@@ -1122,7 +1448,7 @@ onBeforeUnmount(() => {
     .lol-mythic-lcu.is-fluid {
         width: 100%;
         height: auto;
-        min-height: 600px;
+        min-height: 560px;
     }
 
     .lcu-body {
@@ -1183,18 +1509,22 @@ onBeforeUnmount(() => {
 
 @media (max-width: 768px) {
     .lcu-stage-page {
-        padding: 8px 10px 24px;
+        padding: 8px 10px 18px;
     }
 
-    .lcu-meta-bar {
-        gap: 8px 10px;
-        margin-bottom: 8px;
+    .lcu-top-bar {
+        flex-wrap: wrap;
+        gap: 6px 10px;
+        height: auto;
     }
 
-    .lcu-meta-right {
-        gap: 6px 8px;
-        justify-content: space-between;
-        width: 100%;
+    .lcu-top-sep,
+    .lcu-update-time {
+        display: none;
+    }
+
+    .lcu-top-right {
+        margin-left: auto;
     }
 
     .lcu-sub-header {
@@ -1267,6 +1597,68 @@ onBeforeUnmount(() => {
     .featured-grid,
     .rotation-grid {
         gap: 10px;
+    }
+}
+</style>
+
+<style lang="scss">
+.lcu-settings-panel {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    min-width: 240px;
+    padding: 4px 2px;
+    color: #f0e6d2;
+    font-size: 12px;
+}
+
+.lcu-setting-item {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    &.is-inline {
+        flex-direction: row;
+        align-items: center;
+        padding-top: 4px;
+        border-top: 1px solid rgb(200 170 110 / 18%);
+    }
+}
+
+.lcu-setting-label {
+    color: #a09b8c;
+    font-size: 11px;
+    letter-spacing: 0.04em;
+}
+
+.lcu-legal-popover {
+    max-width: 340px;
+    color: #a09b8c;
+    font-size: 12px;
+    line-height: 18px;
+
+    p {
+        margin: 0 0 8px;
+
+        &:last-child {
+            margin-bottom: 0;
+        }
+    }
+
+    a {
+        color: #cdbe91;
+        text-decoration: none;
+
+        &:hover {
+            color: #f0e6d2;
+            text-decoration: underline;
+        }
+    }
+}
+
+@media (max-width: 1024px) {
+    .lcu-layout-mode-control {
+        display: none;
     }
 }
 </style>
