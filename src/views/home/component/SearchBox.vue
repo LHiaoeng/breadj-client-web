@@ -1,14 +1,14 @@
 <script setup lang="ts">
-import { onUpdated, ref, computed, watch } from 'vue'
-import type { SizeType } from 'ant-design-vue/es/config-provider'
+import { computed, ref, watch } from 'vue'
+import type { SizeType } from 'antdv-next'
+import { GlobalOutlined } from '@antdv-next/icons'
+import { storeToRefs } from 'pinia'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import useSearchSuggestionStore from '@/store/modules/SearchSuggestionStore'
 import { getSuggestionService } from '@/services/suggestionService'
 import debounceRef from '@/utils/debounceRef'
-import { storeToRefs } from 'pinia'
 import { searchEngines } from '@/views/home/homeSettingConfig'
-import { GlobalOutlined } from '@ant-design/icons-vue'
 
 const mainLayoutStore = useMainLayoutStore()
 const systemStore = useSystemStore()
@@ -18,24 +18,15 @@ const { isShowSearchComponent, scrollPosition } = storeToRefs(mainLayoutStore)
 const { defaultSearchEngine } = storeToRefs(systemStore)
 
 const keyword = ref<string>('')
-const selectedEngine = ref<string>('')
+const selectedEngine = ref<string>(defaultSearchEngine.value)
 const searchInputSize = ref<SizeType>('large')
 const showShadow = ref(false)
-const searchInputRef = ref(null)
+const searchInputRef = ref<{ blur?: () => void } | null>(null)
 
-// 监听默认搜索引擎的变化
 watch(defaultSearchEngine, (newEngine) => {
     selectedEngine.value = newEngine
 })
 
-// 初始化时设置默认搜索引擎
-selectedEngine.value = defaultSearchEngine.value
-
-onUpdated(() => {
-    // searchInputRef.value.focus()
-})
-
-// 如果输入框聚集，.dimmer 加上 .dim
 const searchInputFocus = () => {
     showShadow.value = true
 }
@@ -44,77 +35,76 @@ const searchInputBlur = () => {
     showShadow.value = false
 }
 
+const handleDimmerClick = () => {
+    showShadow.value = false
+    searchInputRef.value?.blur?.()
+}
+
 const searchInputChange = debounceRef(async () => {
     await getSuggestionService(selectedEngine.value, keyword.value)
 }, 200)
 
-const onSearch = (searchValue: string, e: MouseEvent) => {
-    if (e.type === 'click' && e.target instanceof HTMLInputElement) {
+const onSearch = (searchValue: string, e?: MouseEvent) => {
+    if (e && e.type === 'click' && e.target instanceof HTMLInputElement) {
         return
     }
 
     const usrEngine = searchEngines.find((engine) => engine.id === selectedEngine.value)
     if (usrEngine) {
-        const url = `${usrEngine.url}${searchValue}`
-        window.open(url, '_blank') // 在新窗口打开搜索结果
+        const url = `${usrEngine.url}${encodeURIComponent(searchValue)}`
+        window.open(url, '_blank')
     }
 }
 
-const handleScroll = (currentScrollPosition: number): number => {
-    let searchInputTop: number
-    // 初始top 为 20 ，滚动到 200px 时，top 值从 20 减到 9
-    if (currentScrollPosition <= 200) {
-        searchInputTop = 20 - (currentScrollPosition / 200) * (20 - 9)
-    } else {
-        searchInputTop = 9
-    }
+const scrollProgress = computed(() => Math.min(Math.max(scrollPosition.value, 0), 200) / 200)
 
-    return searchInputTop
-}
-
-const themeVariables = computed(() => {
-    return {
-        top: `${handleScroll(scrollPosition.value)}%`
-    }
-})
+const searchBoxStyle = computed(() => ({
+    '--scroll-progress': String(scrollProgress.value)
+}))
 </script>
 
 <template>
-    <div class="searchBox-container" v-if="isShowSearchComponent">
-        <div class="dimmer" :class="{ dim: showShadow }"></div>
-        <div class="searchBox" :style="themeVariables">
+    <div v-if="isShowSearchComponent" class="searchBox-container">
+        <div class="dimmer" :class="{ dim: showShadow }" @click="handleDimmerClick"></div>
+        <div class="searchBox" :style="searchBoxStyle">
             <a-space-compact block :size="searchInputSize">
-                <a-select v-model:value="selectedEngine" class="engine-select">
+                <a-select
+                    v-model:value="selectedEngine"
+                    class="engine-select"
+                    :popup-match-select-width="false"
+                >
                     <a-select-option
-                        v-for="(engine, key) in searchEngines"
-                        :key="key"
+                        v-for="engine in searchEngines"
+                        :key="engine.id"
                         :value="engine.id"
                         :disabled="!engine.available"
                     >
-                        <IconFont class="icon" v-if="engine.icon" :type="engine.icon" />
-                        <GlobalOutlined class="icon" v-else />
-                        {{ engine.name }}
+                        <span class="engine-option">
+                            <IconFont v-if="engine.icon" class="icon" :type="engine.icon" />
+                            <GlobalOutlined v-else class="icon" />
+                            <span class="engine-name">{{ engine.name }}</span>
+                        </span>
                     </a-select-option>
                 </a-select>
                 <a-auto-complete
+                    ref="searchInputRef"
                     v-model:value="keyword"
                     :options="suggestionStore.suggestions"
+                    :backfill="true"
+                    :default-active-first-option="false"
+                    style="width: 100%"
                     @focus="searchInputFocus"
                     @blur="searchInputBlur"
                     @change="searchInputChange"
-                    ref="searchInputRef"
-                    :backfill="true"
                     @select="onSearch"
-                    :defaultActiveFirstOption="false"
-                    style="width: 100%"
                 >
                     <a-input-search
                         allow-clear
                         enter-button
+                        placeholder="搜索全网内容..."
                         :size="searchInputSize"
                         @search="onSearch"
-                    >
-                    </a-input-search>
+                    />
                 </a-auto-complete>
             </a-space-compact>
         </div>
@@ -127,34 +117,69 @@ const themeVariables = computed(() => {
 
     .dimmer {
         position: fixed;
+        inset: 0;
+        z-index: $searchBox-zIndex;
         width: 100%;
         height: 100%;
-        inset: 0;
-        pointer-events: none;
-        transition: background-color 0.2s ease;
         background-color: transparent;
-        z-index: $searchBox-zIndex;
+        transition: background-color 0.2s ease;
+        pointer-events: none;
 
         &.dim {
+            background-color: rgba(0, 0, 0, 0.55);
             pointer-events: all;
-            background-color: rgba(0, 0, 0, 0.6);
         }
     }
 
     .searchBox {
         position: fixed;
         inset-inline: 0;
+        top: calc(
+            clamp(72px, 18dvh, 180px) - (clamp(72px, 18dvh, 180px) - 64px) *
+                var(--scroll-progress, 0)
+        );
+        z-index: $searchBox-zIndex;
         width: var(--mainContentWidth);
         margin-inline: auto;
-        top: 20%;
-        z-index: $searchBox-zIndex;
-        opacity: var(--bgOpacity);
+        border-radius: calc(var(--borderRadiusLG, 8) * 1px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
         transform: translateY(0);
-        // 添加过渡动画，使滚动时搜索框移动更平滑
+        opacity: var(--bgOpacity);
         transition: top 0.2s ease-out, opacity 0.2s ease-out;
 
+        .engine-select {
+            flex: 0 0 auto;
+        }
+
+        .engine-option {
+            display: inline-flex;
+            gap: 4px;
+            align-items: center;
+        }
+
         .icon {
-            margin-right: 2px;
+            flex-shrink: 0;
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .searchBox-container {
+        .searchBox {
+            top: calc(64px - 8px * var(--scroll-progress, 0));
+
+            .engine-select {
+                width: 58px;
+
+                :deep(.ant-select-content),
+                :deep(.ant-select-selection-item) {
+                    padding-inline-end: 16px;
+
+                    .engine-name {
+                        display: none;
+                    }
+                }
+            }
         }
     }
 }

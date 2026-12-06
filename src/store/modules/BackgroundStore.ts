@@ -6,10 +6,10 @@ import {
     backgroundTypeSelectedList,
     isDailyBackground
 } from '@/views/home/homeSettingConfig'
-import { message } from 'ant-design-vue'
+import { message } from 'antdv-next'
 import ColorThemeSelector from '@/utils/ColorThemeSelector'
-import { useSystemStore } from './SystemStore'
 import { resolveResourceUrl } from '@/utils/resource-url-utils'
+import { useSystemStore } from './SystemStore'
 
 export interface Wallpaper {
     id?: number
@@ -26,7 +26,14 @@ export interface Wallpaper {
     launchTime?: string
     bingCountry?: string
     dominantColor?: string // 主色
-    palette?: Set<string>[] // 背景调色盘
+    palette?: string[] // 背景调色盘
+}
+
+export interface PreviewMedia {
+    type: 1 | 2
+    url: string
+    poster?: string
+    title?: string
 }
 
 export const useBackgroundStore = defineStore('BackgroundStore', {
@@ -41,8 +48,8 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         isDailyBackground, // 每日一图开关
         backgroundSourceSelectedList, // 背景类型列表
         backgroundTypeSelectedList, // 背景类型列表
-        isPreviewVisible: false, // 预览背景图
-        previewPicUrl: ''
+        isPreviewVisible: false, // 预览壁纸弹窗开关
+        previewMedia: null as PreviewMedia | null // 预览壁纸媒体信息（支持图片与视频）
     }),
     actions: {
         setVideoPlay(isVideoPlay: boolean) {
@@ -77,8 +84,7 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
 
                             const [dominantColor, ...restColors] = paletteArray
 
-                            const { primary, secondary, accent } =
-                                ColorThemeSelector.getBestColors(paletteArray)
+                            const { primary } = ColorThemeSelector.getBestColors(paletteArray)
 
                             this.background.dominantColor = dominantColor
                             this.background.palette = restColors
@@ -111,11 +117,18 @@ export const useBackgroundStore = defineStore('BackgroundStore', {
         setBackgroundTypeSelectedList(selectedList: number[]) {
             this.backgroundTypeSelectedList = selectedList
         },
-        setIsPreviewVisible(isPreviewVisible: boolean) {
-            this.isPreviewVisible = isPreviewVisible
+        openPreview(media: Pick<Wallpaper, 'type' | 'url' | 'poster' | 'title'>) {
+            if (!media || !media.url) return
+            this.previewMedia = {
+                type: media.type === 2 ? 2 : 1,
+                url: media.url,
+                poster: media.poster,
+                title: media.title
+            }
+            this.isPreviewVisible = true
         },
-        setPreviewPicUrl(previewPicUrl: string) {
-            this.previewPicUrl = previewPicUrl
+        closePreview() {
+            this.isPreviewVisible = false
         }
     },
     persist: {

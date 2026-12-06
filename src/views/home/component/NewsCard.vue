@@ -1,6 +1,7 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref, watchEffect } from 'vue'
-import { ArrowsAltOutlined, ReloadOutlined, VerticalAlignTopOutlined } from '@ant-design/icons-vue'
+import { h, onMounted, reactive, ref, watchEffect } from 'vue'
+import { ArrowsAltOutlined, ReloadOutlined, VerticalAlignTopOutlined } from '@antdv-next/icons'
+import IconFont from '@/components/common/IconFont'
 import getWeiboHot from '@/api/news/weibo'
 import { getBilibiliHot } from '@/api/news/bilibili'
 import { getDouyinHot } from '@/api/news/douyin'
@@ -79,8 +80,8 @@ const backTop = () => {
 // 动态生成 tabList
 const tabList = newsPlatforms.map((platform) => ({
     key: platform.key,
-    tab: platform.tab,
-    icon: platform.icon
+    label: platform.tab,
+    icon: h(IconFont, { type: platform.icon })
 }))
 
 const contentList = reactive<Record<string, any[]>>({})
@@ -167,7 +168,7 @@ const fetchNews = async (platformKey: string) => {
     try {
         const ret = await platform.fetchMethod()
 
-        if (platformKey === 'lol') {
+        if (platformKey === 'lol' && Array.isArray(ret.data)) {
             ret.data = ret.data.map((tempOne) => {
                 // 计算tag样式,遍历查找sTagIds数组里的id
                 let backKey = lolTagIdsTagsKey.ndefault
@@ -205,9 +206,9 @@ const fetchNews = async (platformKey: string) => {
 
         // 处理神话商店数据
         if (platformKey === 'lolMythicShop') {
-            contentList[platformKey] = formatMythicShopDataForNewsCard(ret.data)
+            contentList[platformKey] = formatMythicShopDataForNewsCard(ret.data as any)
         } else {
-            contentList[platformKey] = ret.data
+            contentList[platformKey] = Array.isArray(ret.data) ? ret.data : []
         }
     } finally {
         loading.value = false
@@ -255,11 +256,12 @@ onMounted(() => {
 <template>
     <div class="news-card" v-if="isShowNewsCard">
         <a-card
-            v-show="isScrollShow"
+            variant="borderless"
+            class="news-card-inner"
             :tab-list="tabList"
             :active-tab-key="key"
             :loading="loading"
-            :bodyStyle="{ height: '128px', overflowY: 'auto', position: 'relative' }"
+            :styles="{ body: { height: '128px', overflowY: 'auto', position: 'relative' } }"
             size="small"
             @tabChange="(key) => onTabChange(key, 'key')"
         >
@@ -280,9 +282,6 @@ onMounted(() => {
                         ><VerticalAlignTopOutlined
                     /></a-button>
                 </a-space>
-            </template>
-            <template #customTab="item">
-                <span> <IconFont :type="item.icon" />{{ item.tab }}</span>
             </template>
 
             <a-list size="small" :key="key" :data-source="contentList[key]">
@@ -345,8 +344,11 @@ onMounted(() => {
                             <a-popover
                                 :title="item.title"
                                 v-if="key === 'zhihu'"
-                                :overlayStyle="{ maxWidth: '60%' }"
-                                :overlayInnerStyle="{ maxHeight: '300px', overflow: 'auto' }"
+                                :styles="{
+                                    root: { maxWidth: 'min(520px, calc(100vw - 24px))' },
+                                    container: { maxHeight: '300px', overflow: 'auto' }
+                                }"
+
                             >
                                 <template #content>
                                     {{ item.excerpt || '暂无摘要' }}
@@ -378,6 +380,12 @@ onMounted(() => {
 
 <style scoped lang="scss">
 .news-card {
+    .news-card-inner {
+        background: var(--colorBgContainer);
+        border: 1px solid var(--colorBorderSecondary);
+        border-radius: calc(var(--borderRadiusLG, 8) * 1px);
+        backdrop-filter: blur(12px) saturate(140%);
+    }
     .item-content {
         .news-popover {
             width: var(--mainContentWidth) !important;
@@ -399,7 +407,9 @@ onMounted(() => {
         .rank {
             display: inline-block;
             width: 20px;
-            margin: 0 4px 0 -17px;
+            flex-shrink: 0;
+            margin-right: 6px;
+            font-weight: 600;
             text-align: center;
             color: #ff8200;
         }
@@ -445,6 +455,48 @@ onMounted(() => {
             .lolMythicEssence {
                 margin-top: -6px;
                 transform: scale(0.9);
+            }
+        }
+    }
+}
+@media (max-width: 767px) {
+    .news-card {
+        :deep(.ant-card-head) {
+            padding-inline: 10px;
+        }
+
+        :deep(.ant-card-body) {
+            padding: 6px 10px;
+        }
+
+        :deep(.ant-list-item) {
+            flex-wrap: wrap;
+            gap: 4px 8px;
+            padding-inline: 2px;
+        }
+
+        :deep(.ant-list-item-action) {
+            margin-inline-start: auto;
+            font-size: 12px;
+        }
+
+        .item-content {
+            flex: 1;
+            min-width: 0;
+            align-items: center;
+            max-width: 100%;
+
+            .rank {
+                width: 18px;
+                margin-right: 4px;
+                font-size: 12px;
+            }
+
+            a {
+                font-size: 13px;
+                overflow: hidden;
+                text-overflow: ellipsis;
+                white-space: nowrap;
             }
         }
     }

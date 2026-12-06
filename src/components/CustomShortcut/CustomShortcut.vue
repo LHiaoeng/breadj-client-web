@@ -1,18 +1,13 @@
 <script setup lang="ts">
-import { ref, watchEffect } from 'vue'
+import { ref } from 'vue'
 import { storeToRefs } from 'pinia'
 import useCustomShortcutStore from '@/store/modules/CustomShortcutStore'
 import type { Shortcut } from '@/store/modules/CustomShortcutStore'
-import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import ShortcutItem from './ShortcutItem.vue'
 import ShortcutForm from './ShortcutForm.vue'
 
 const customShortcutStore = useCustomShortcutStore()
 const { shortcuts, isShowCustomShortcuts } = storeToRefs(customShortcutStore)
-const mainLayoutStore = useMainLayoutStore()
-const { scrollPosition } = storeToRefs(mainLayoutStore)
-
-const isScrollShow = ref<boolean>(true)
 
 // 表单相关状态
 const isFormVisible = ref(false)
@@ -115,21 +110,14 @@ const handleDragEnd = () => {
     draggedItem.value = null
     dragOverItem.value = null
 }
-
-watchEffect(() => {
-    // 监听scrollPosition 不等于 0 时，CustomShortcuts隐藏
-    if (isShowCustomShortcuts) {
-        isScrollShow.value = scrollPosition.value === 0
-    }
-})
 </script>
 
 <template>
     <div v-if="isShowCustomShortcuts" class="custom-shortcut-container">
         <a-card
-            v-show="isScrollShow"
+            variant="borderless"
             class="shortcut-card"
-            :body-style="{ height: '100%', 'overflow-y': 'auto' }"
+            :styles="{ body: { height: '100%', overflowY: 'auto' } }"
         >
             <div class="shortcut-grid">
                 <ShortcutItem
@@ -165,19 +153,48 @@ watchEffect(() => {
 .custom-shortcut-container {
     .shortcut-card {
         height: 100%;
+        background: var(--colorBgContainer);
+        border: 1px solid var(--colorBorderSecondary);
+        border-radius: calc(var(--borderRadiusLG, 8) * 1px);
+        backdrop-filter: blur(12px) saturate(140%);
 
         .shortcut-grid {
             display: grid;
-            gap: 16px;
+            grid-template-columns: repeat(auto-fill, minmax(100px, 1fr));
+            gap: 12px;
+            justify-items: center;
             width: 100%;
-            // 确保即使不满一行也居中显示
-            grid-template-columns: repeat(auto-fit, minmax($shortcutItemWidth, max-content));
-            justify-content: center;
         }
 
         .empty-shortcuts {
             padding: 24px 0;
             text-align: center;
+        }
+    }
+}
+
+@media (max-width: 991px) {
+    .custom-shortcut-container {
+        .shortcut-card {
+            .shortcut-grid {
+                grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+                gap: 10px;
+            }
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .custom-shortcut-container {
+        .shortcut-card {
+            :deep(.ant-card-body) {
+                padding: 12px 10px;
+            }
+
+            .shortcut-grid {
+                grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+                gap: 8px;
+            }
         }
     }
 }

@@ -1,21 +1,20 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue'
+import { computed } from 'vue'
+import { storeToRefs } from 'pinia'
+import { useBreakpoint } from 'antdv-next'
+import type { SizeType } from 'antdv-next'
 import {
     PlayCircleOutlined,
     PauseCircleOutlined,
     PictureOutlined,
-    ArrowsAltOutlined,
-    ShrinkOutlined,
     DownloadOutlined,
     EyeOutlined,
     ReloadOutlined,
     InfoOutlined,
     LeftOutlined,
     RightOutlined
-} from '@ant-design/icons-vue'
+} from '@antdv-next/icons'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
-import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
-import { storeToRefs } from 'pinia'
 import {
     getRandomWallpaper,
     getNextWallpaper,
@@ -27,23 +26,12 @@ import ExportOutUrl from '@/components/common/ExportOutUrl.vue'
 import TTSAudio from '@/components/TTSAudio'
 import { resolveResourceUrl } from '@/utils/resource-url-utils'
 
-defineProps<{
-    vertical?: {
-        type: boolean
-        default: false
-    }
-    justify?: {
-        type: String
-        default: 'normal'
-    }
-}>()
-
-type SizeType = 'small' | 'middle' | 'large' | undefined
-
-const btnSize = ref<SizeType | 'customize'>('middle')
+const screens = useBreakpoint()
+const isMobile = computed(() => !screens.value.md)
+const btnSize = computed<SizeType>(() => (isMobile.value ? 'small' : 'middle'))
+const popoverTrigger = computed(() => (isMobile.value ? ['click'] : ['hover', 'click']))
 
 const store = useBackgroundStore()
-const mainLayoutStore = useMainLayoutStore()
 const {
     isVideoPlay,
     background,
@@ -51,29 +39,21 @@ const {
     backgroundSourceSelectedList,
     backgroundTypeSelectedList
 } = storeToRefs(store)
-const { isShowMainLayout } = storeToRefs(mainLayoutStore)
 
 const togglePlayPause = () => {
     isVideoPlay.value = !isVideoPlay.value
 }
 
-const toggleOverlay = () => {
-    isShowMainLayout.value = !isShowMainLayout.value
-}
-
 const getPlayPauseIcon = () => (isVideoPlay.value ? PauseCircleOutlined : PlayCircleOutlined)
-const getBackgroundShowIcon = () => (isShowMainLayout.value ? ArrowsAltOutlined : ShrinkOutlined)
 
 const showModal = () => {
     backgroundModalOpen.value = true
 }
 
-const setPreviewVisible = (value: boolean) => {
-    store.setIsPreviewVisible(value)
-    store.setPreviewPicUrl(resolveResourceUrl(background.value.url))
+const previewBackground = () => {
+    store.openPreview(background.value)
 }
 
-// 解析文件名和格式的函数
 function parseFileNameAndExtension(url: string) {
     const parts = resolveResourceUrl(url).split('/')
     const fileNameWithExtension = parts[parts.length - 1]
@@ -83,7 +63,6 @@ function parseFileNameAndExtension(url: string) {
     return { fileName, extension }
 }
 
-// 下载文件的函数
 function downloadFile() {
     const { url, title } = background.value
     const downloadUrl = resolveResourceUrl(url)
@@ -92,7 +71,6 @@ function downloadFile() {
     link.href = downloadUrl
     link.download = `${title || fileName}.${extension}`
 
-    // 判断是否同源，不同源则在新标签页中打开资源
     if (
         /^(http|https):\/\/.*/.test(downloadUrl as string) &&
         window.location.origin !== new URL(downloadUrl).origin
@@ -103,7 +81,6 @@ function downloadFile() {
     }
 }
 
-// 辅助函数：将背景源和类型列表添加到请求参数中
 function enhanceRequest(req: WallpaperPageRequest): WallpaperPageRequest {
     return {
         ...req,
@@ -129,44 +106,73 @@ const previousBackground = () => {
         store.setBackground(res.data)
     })
 }
-
-onMounted(() => {})
 </script>
 
 <template>
     <div class="container">
-        <a-space :size="0">
+        <a-space :size="0" class="controls-space">
             <a-button
+                v-if="background.url"
                 :size="btnSize"
-                v-if="background.type === 1"
                 type="text"
                 title="预览背景"
-                @click="() => setPreviewVisible(true)"
-                ><EyeOutlined
-            /></a-button>
+                aria-label="预览背景"
+                @click="previewBackground"
+            >
+                <EyeOutlined />
+            </a-button>
             <a-button
+                v-if="background.type === 2"
                 :size="btnSize"
                 type="text"
-                @click="togglePlayPause"
                 :title="isVideoPlay ? '暂停视频' : '播放背景'"
-                v-if="background.type === 2"
+                :aria-label="isVideoPlay ? '暂停视频' : '播放背景'"
+                @click="togglePlayPause"
             >
                 <component :is="getPlayPauseIcon()" />
             </a-button>
-            <a-button :size="btnSize" type="text" title="下载背景" @click="downloadFile"
-                ><DownloadOutlined
-            /></a-button>
-            <a-button :size="btnSize" type="text" title="上一张背景" @click="previousBackground"
-                ><LeftOutlined />
+            <a-button
+                :size="btnSize"
+                type="text"
+                title="下载背景"
+                aria-label="下载背景"
+                @click="downloadFile"
+            >
+                <DownloadOutlined />
             </a-button>
-            <a-button :size="btnSize" type="text" title="下一张背景" @click="nextBackground"
-                ><RightOutlined />
+            <a-button
+                :size="btnSize"
+                type="text"
+                title="上一张背景"
+                aria-label="上一张背景"
+                @click="previousBackground"
+            >
+                <LeftOutlined />
             </a-button>
-            <a-button :size="btnSize" type="text" title="随机背景" @click="randomBackground"
-                ><ReloadOutlined />
+            <a-button
+                :size="btnSize"
+                type="text"
+                title="下一张背景"
+                aria-label="下一张背景"
+                @click="nextBackground"
+            >
+                <RightOutlined />
             </a-button>
-            <a-tooltip placement="top">
-                <template #title>
+            <a-button
+                :size="btnSize"
+                type="text"
+                title="随机背景"
+                aria-label="随机背景"
+                @click="randomBackground"
+            >
+                <ReloadOutlined />
+            </a-button>
+            <a-popover
+                placement="topRight"
+                :trigger="popoverTrigger"
+                :styles="{ root: { maxWidth: 'min(360px, calc(100vw - 24px))' } }"
+            >
+                <template #content>
                     <div class="museumCardCreditsContainer">
                         <div class="museumCardTitleContainer">
                             <export-out-url
@@ -190,63 +196,83 @@ onMounted(() => {})
                         />
                     </div>
                 </template>
-                <a-button :size="btnSize" type="text" title="背景详情"><InfoOutlined /></a-button>
-            </a-tooltip>
+                <a-button :size="btnSize" type="text" title="背景详情" aria-label="背景详情">
+                    <InfoOutlined />
+                </a-button>
+            </a-popover>
 
             <a-button
                 :size="btnSize"
                 type="text"
                 class="customBgBtn"
                 title="编辑背景"
+                aria-label="编辑背景"
                 @click="showModal"
-                ><PictureOutlined
-            /></a-button>
-            <!--            <a-button :size="btnSize" type="text" title="展开背景" @click="toggleOverlay"-->
-            <!--                ><component :is="getBackgroundShowIcon()"-->
-            <!--            /></a-button>-->
+            >
+                <PictureOutlined />
+            </a-button>
         </a-space>
     </div>
 </template>
 
 <style scoped lang="scss">
 .container {
+    max-width: 100%;
+    overflow-x: auto;
     background: var(--colorBgContainer);
-    border-radius: calc(var(--borderRadiusLG) * 1px);
-}
+    border: 1px solid var(--colorBorderSecondary);
+    border-radius: calc(var(--borderRadiusLG, 8) * 1px);
+    backdrop-filter: blur(12px) saturate(140%);
+    scrollbar-width: none;
 
-.hideComponent {
-    display: none;
+    &::-webkit-scrollbar {
+        display: none;
+    }
+
+    .controls-space {
+        flex-wrap: nowrap;
+        padding: 0 2px;
+    }
 }
 
 .museumCardCreditsContainer {
-    border-bottom: 1px solid transparent;
-    border-radius: 4px;
     font-family: inherit;
     font-size: 12px;
     font-weight: 400;
-    margin-bottom: 10px;
 
     .museumCardTitleContainer {
         .museumCardTitle {
             display: inline-block;
-            color: rgb(255, 255, 255);
+            margin: 2px 0;
+            color: var(--colorText);
             font-family: inherit;
-            font-size: 20px;
-            font-weight: 400;
-            line-height: 24px;
-            margin: 4px 0;
+            font-size: 16px;
+            font-weight: 600;
+            line-height: 22px;
             text-decoration: none;
         }
 
         .museumCardCredits {
-            color: rgba(255, 255, 255, 0.54);
+            margin: 8px 0 10px !important;
+            color: var(--colorText);
             font-size: 13px;
-            margin: 10px 0 12px !important;
+            line-height: 1.6;
+            opacity: 0.78;
         }
     }
 
     .copyrightContainer {
-        color: rgba(255, 255, 255, 0.54);
+        color: var(--colorText);
+        opacity: 0.65;
+    }
+}
+
+@media (max-width: 767px) {
+    .container {
+        :deep(.ant-btn-sm) {
+            min-width: 32px;
+            min-height: 32px;
+        }
     }
 }
 </style>

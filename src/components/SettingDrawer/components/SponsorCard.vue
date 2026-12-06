@@ -30,14 +30,22 @@ const showSponsorModal = () => {
     <a-card class="gift_card" title="赞助">
         <a-modal
             v-model:open="openCoffeeModal"
-            :width="800"
-            :body-style="{ height: '600px' }"
+            centered
+            width="min(800px, calc(100vw - 24px))"
+            :styles="{ body: { height: 'min(600px, 72dvh)', overflow: 'auto' } }"
             :footer="null"
             title="For The Love Of Coffee"
         >
             <Coffee />
         </a-modal>
-        <a-modal v-model:open="openSponsorModal" :width="800" :footer="null" title="赞助列表">
+        <a-modal
+            v-model:open="openSponsorModal"
+            centered
+            width="min(800px, calc(100vw - 24px))"
+            :styles="{ body: { maxHeight: '72dvh', overflow: 'auto' } }"
+            :footer="null"
+            title="赞助列表"
+        >
             <SponsorList />
         </a-modal>
         <a-space class="gift_header" direction="vertical">
@@ -50,17 +58,17 @@ const showSponsorModal = () => {
         </a-space>
 
         <a-card-grid>
-            <a-image :src="paymentCodes.weChatPaymentCode" alt="维修收款码"
-        /></a-card-grid>
-        <a-card-grid
-            ><a-image :src="paymentCodes.weChatAppreciationCode" alt="微信赞赏码"
-        /></a-card-grid>
-        <a-card-grid
-            ><a-image :src="paymentCodes.alipayPaymentCode" alt="支付宝收款码"
-        /></a-card-grid>
-        <a-card-grid
-            ><a-image :src="paymentCodes.alipayRedEnvelopeCode" alt="支付宝扫码领红包"
-        /></a-card-grid>
+            <a-image :src="paymentCodes.weChatPaymentCode" alt="微信收款码" />
+        </a-card-grid>
+        <a-card-grid>
+            <a-image :src="paymentCodes.weChatAppreciationCode" alt="微信赞赏码" />
+        </a-card-grid>
+        <a-card-grid>
+            <a-image :src="paymentCodes.alipayPaymentCode" alt="支付宝收款码" />
+        </a-card-grid>
+        <a-card-grid>
+            <a-image :src="paymentCodes.alipayRedEnvelopeCode" alt="支付宝扫码领红包" />
+        </a-card-grid>
     </a-card>
 </template>
 
@@ -83,16 +91,16 @@ const showSponsorModal = () => {
     }
 
     :deep(.ant-card-grid) {
-        width: 50%;
-        padding: 6px;
         display: flex;
         align-items: center;
         justify-content: center;
+        width: 50%;
+        padding: 6px;
     }
 
     img {
         width: 100%;
-        height: auto; // 保持图片的宽高比
+        height: auto;
     }
 }
 </style>

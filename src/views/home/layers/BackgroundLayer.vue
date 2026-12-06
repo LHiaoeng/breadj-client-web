@@ -1,12 +1,13 @@
 <script setup lang="ts">
-import { computed, ref, onMounted, watch, reactive, watchEffect, onUnmounted } from 'vue'
-import { BingRequest, getBingWallpapers } from '@/api/background/bingService'
-import { useBackgroundStore, Wallpaper } from '@/store/modules/BackgroundStore'
+import { computed, h, onMounted, onUnmounted, ref, watchEffect } from 'vue'
 import { storeToRefs } from 'pinia'
 import dayjs from 'dayjs'
+import { message } from 'antdv-next'
+import type { ImagePreviewConfig } from 'antdv-next'
+import { BingRequest, getBingWallpapers } from '@/api/background/bingService'
+import { useBackgroundStore, Wallpaper } from '@/store/modules/BackgroundStore'
 import { ApiResponse } from '@/utils/request'
 import { getRandomWallpaper } from '@/api/background'
-import { message } from 'ant-design-vue'
 import { resolveResourceUrl } from '@/utils/resource-url-utils'
 
 const defaultBackground: Wallpaper = {
@@ -26,7 +27,7 @@ const {
     background,
     isVideoPlay,
     isPreviewVisible,
-    previewPicUrl,
+    previewMedia,
     backgroundExpire,
     spinning,
     backgroundMaskOpacity,
@@ -38,7 +39,12 @@ const {
 const backgroundVideoRef = ref<HTMLVideoElement | null>(null)
 const backgroundUrl = computed(() => resolveResourceUrl(background.value?.url))
 const backgroundPosterUrl = computed(() => resolveResourceUrl(background.value?.poster))
-const previewResourceUrl = computed(() => resolveResourceUrl(previewPicUrl.value))
+const previewUrl = computed(() => resolveResourceUrl(previewMedia.value?.url))
+const previewPosterUrl = computed(() => resolveResourceUrl(previewMedia.value?.poster))
+const isPreviewVideo = computed(() => previewMedia.value?.type === 2)
+const previewImageSrc = computed(() =>
+    isPreviewVideo.value ? previewPosterUrl.value || previewUrl.value : previewUrl.value
+)
 
 const handleMediaLoad = () => {
     spinning.value = false
@@ -123,18 +129,6 @@ const initBackground = () => {
     }
 }
 
-const fetchBingBackground = async () => {
-    const req: BingRequest = { format: 'js', idx: -1, n: 1, uhd: 1 }
-    try {
-        const res = await getBingWallpapers(req)
-        const bg = res.data.length > 0 ? res.data[0] : defaultBackground
-        backgroundStore.setBackground(bg)
-    } catch {
-        backgroundStore.setBackground(defaultBackground)
-    }
-    backgroundStore.setBackgroundExpire(dayjs().endOf('day').valueOf())
-}
-
 const initBackgroundVideo = () => {
     // 监听视频播放状态
     backgroundVideoRef.value?.addEventListener('play', () => {
@@ -157,21 +151,39 @@ const handleVisibilityChange = () => {
     }
 }
 
-const previewState = reactive({
-    visible: isPreviewVisible.value,
-    onVisibleChange: (vis) => {
-        previewState.visible = vis
-        backgroundStore.setIsPreviewVisible(vis)
-    }
-})
+const previewConfig = computed<ImagePreviewConfig>(() => ({
+    open: isPreviewVisible.value,
+    onOpenChange: (open: boolean) => {
+        if (!open) {
+            backgroundStore.closePreview()
+        }
+    },
+    imageRender: (originalNode) => {
+        if (isPreviewVisible.value && isPreviewVideo.value && previewUrl.value) {
+            return h('video', {
+                key: previewUrl.value,
+                src: previewUrl.value,
+                poster: previewPosterUrl.value || undefined,
+                controls: true,
+                autoplay: true,
+                loop: true,
+                playsinline: true,
+                'webkit-playsinline': true,
+                style: {
+                    maxWidth: '92vw',
+                    maxHeight: '82dvh',
+                    borderRadius: '8px',
+                    backgroundColor: '#000',
+                    outline: 'none'
+                }
+            })
+        }
+        return originalNode
+    },
+    actionsRender: (originalNode) => (isPreviewVideo.value ? null : originalNode)
+}))
 
 watchEffect(() => {
-    if (isPreviewVisible.value !== undefined) {
-        // 只要触发预览，就显示预览弹窗
-        // 预览的是 previewPicUrl 指定的图片，与当前壁纸类型无关
-        previewState.visible = isPreviewVisible.value
-    }
-
     if (backgroundVideoRef.value && isVideoPlay.value !== undefined) {
         if (isVideoPlay.value) {
             backgroundVideoRef.value.play()
@@ -195,7 +207,7 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <div class="background-container" v-if="background" :style="{ opacity: backgroundMaskOpacity }">
+    <div v-if="background" class="background-container" :style="{ opacity: backgroundMaskOpacity }">
         <a-spin
             :spinning="spinning"
             wrapperClassName="bgSpin"
@@ -228,43 +240,46 @@ onUnmounted(() => {
                 ></video>
             </div>
         </a-spin>
-        <a-image class="previewContainer" :preview="previewState" :src="previewResourceUrl" />
+        <a-image class="previewContainer" :preview="previewConfig" :src="previewImageSrc" />
     </div>
 </template>
 
 <style scoped lang="scss">
 .background-container {
+    position: absolute;
+    top: 0;
+    left: 0;
     width: 100vw;
     height: 100vh;
-    left: 0;
-    top: 0;
-    position: absolute;
+    height: 100dvh;
     overflow: hidden;
 
     :deep(.ant-spin) {
-        min-height: 100vh;
         z-index: 1 !important;
+        min-height: 100vh;
+        min-height: 100dvh;
     }
 
     .media-wrapper {
         position: relative;
         min-height: 100vh;
+        min-height: 100dvh;
 
         .background-image,
         .background-video {
             position: absolute;
             top: 0;
             left: 0;
-            object-fit: cover;
             width: 100%;
             height: 100%;
+            object-fit: cover;
         }
     }
 
     .backgroundMask {
-        background: #555;
-        height: 100%;
         width: 100%;
+        height: 100%;
+        background: #555;
         opacity: 1;
     }
 

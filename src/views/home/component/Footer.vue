@@ -1,32 +1,4 @@
-<script setup lang="ts">
-import { ref, onMounted } from 'vue'
-
-const isFixedFooter = ref<boolean>(true)
-
-function handleScroll() {
-    // 根据页面滚动状态修改 isFixedFooter 的值
-    isFixedFooter.value = document.body.scrollHeight < window.innerHeight
-    console.log('document.body.scrollHeight', document.body.scrollHeight)
-    console.log('window.innerHeight', window.innerHeight)
-    console.log('isFixedFooter', isFixedFooter.value)
-}
-
-const defaultClasses = 'footer'
-const additionalClasses = () => {
-    return {
-        dynamicFooter: isFixedFooter.value
-        // showFooter: isFixedFooter.value
-    }
-}
-
-onMounted(() => {
-    // console.log('document.body.scrollHeight', document.body.scrollHeight)
-    // console.log('window.innerHeight', window.innerHeight)
-    // console.log('isFixedFooter', isFixedFooter.value)
-    // 监听页面滚动事件
-    window.addEventListener('scroll', handleScroll)
-})
-</script>
+<script setup lang="ts"></script>
 
 <template>
     <footer class="footer">
@@ -87,23 +59,25 @@ onMounted(() => {
 $height: 14px;
 
 .footer {
-    width: 100%;
     position: relative;
-    text-align: center;
+    width: 100%;
+    padding: calc(var(--marginLG, 24) * 1px) 0;
     color: #aaa;
     font-size: $height;
-    padding: calc(var(--marginLG) * 1px) 0;
+    text-align: center;
 
     .wrapper {
-        background-color: #333;
-        padding: calc(var(--padding) * 1px);
-
-        //使用CSS变量设置圆角
-        border-radius: calc(var(--borderRadius) * 1px);
+        padding: calc(var(--padding, 16) * 1px);
+        background-color: rgba(34, 34, 34, 0.88);
+        border: 1px solid rgba(255, 255, 255, 0.08);
+        border-radius: calc(var(--borderRadiusLG, 8) * 1px);
+        backdrop-filter: blur(12px) saturate(140%);
 
         .links {
             p {
-                margin-block-end: 5px;
+                margin-block-end: 6px;
+                line-height: 1.65;
+                word-break: break-word;
             }
 
             p:last-child {
@@ -111,8 +85,8 @@ $height: 14px;
             }
 
             a {
-                color: #aaa;
                 margin-inline: 5px;
+                color: #aaa;
                 text-decoration: none;
 
                 &:hover {
@@ -122,12 +96,14 @@ $height: 14px;
 
             .ygawb img {
                 width: $height;
-                vertical-align: top;
+                height: $height;
+                vertical-align: -2px;
                 object-fit: contain;
             }
 
             .upyun img {
                 height: $height;
+                vertical-align: -2px;
             }
         }
 
@@ -135,6 +111,17 @@ $height: 14px;
             color: #c9aa71;
             text-decoration: none;
             transition: color 0.3s ease;
+        }
+    }
+}
+
+@media (max-width: 767px) {
+    .footer {
+        padding: 14px 0;
+        font-size: 12px;
+
+        .wrapper {
+            padding: 12px;
         }
     }
 }

@@ -1,8 +1,8 @@
 <script setup lang="ts">
-import { defineProps, ref, h } from 'vue'
+import { ref, h } from 'vue'
 import type { Shortcut } from '@/store/modules/CustomShortcutStore'
-import { MoreOutlined, LinkOutlined, PlusOutlined } from '@ant-design/icons-vue'
-import type { MenuProps } from 'ant-design-vue'
+import { MoreOutlined, LinkOutlined, PlusOutlined } from '@antdv-next/icons'
+import type { MenuProps } from 'antdv-next'
 
 interface Props {
     shortcut?: Shortcut
@@ -124,7 +124,7 @@ const handleVisibleChange = (bool: boolean) => {
                 class="shortcut-actions"
                 :title="`可对“${shortcut.title}”快捷方式执行的更多操作`"
             >
-                <a-dropdown :trigger="['click']">
+                <a-dropdown :trigger="['click']" :menu="{ items, onClick: handleMenuClick }">
                     <a-button
                         @click.stop.prevent
                         shape="circle"
@@ -132,9 +132,6 @@ const handleVisibleChange = (bool: boolean) => {
                         size="small"
                         :icon="h(MoreOutlined)"
                     ></a-button>
-                    <template #overlay>
-                        <a-menu :items="items" @click="handleMenuClick" />
-                    </template>
                 </a-dropdown>
             </div>
         </div>
@@ -168,7 +165,8 @@ $iconWidth: calc(var(--controlHeight) * 1px);
     cursor: pointer;
     transition: all 0.3s;
     position: relative;
-    width: $shortcutItemWidth;
+    width: 100%;
+    max-width: $shortcutItemWidth;
     border: 1px solid $borderDefaultColor;
 
     &:hover {
@@ -211,8 +209,8 @@ $iconWidth: calc(var(--controlHeight) * 1px);
         color: white;
 
         .add-shortcut & {
-            background: #f0f0f0;
-            color: #666;
+            background: var(--colorFillTertiary);
+            color: var(--colorTextSecondary);
         }
     }
 
@@ -225,7 +223,7 @@ $iconWidth: calc(var(--controlHeight) * 1px);
         white-space: nowrap; //溢出不换行
 
         .add-shortcut & {
-            color: #666;
+            color: var(--colorTextSecondary);
         }
     }
 
@@ -237,6 +235,27 @@ $iconWidth: calc(var(--controlHeight) * 1px);
 
         button {
             font-size: 12px;
+        }
+    }
+}
+
+@media (hover: none), (max-width: 767px) {
+    .shortcut-item {
+        padding: 8px 6px;
+
+        .shortcut-icon {
+            margin-bottom: 6px;
+        }
+
+        .shortcut-title {
+            font-size: 12px;
+        }
+
+        .shortcut-actions {
+            top: 2px;
+            right: 2px;
+            display: block;
+            opacity: 0.72;
         }
     }
 }

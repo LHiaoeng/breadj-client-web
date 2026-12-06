@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { h, ref } from 'vue'
+import { computed, h, ref } from 'vue'
+import { useBreakpoint } from 'antdv-next'
+import type { CollapseProps } from 'antdv-next'
 import {
     BgColorsOutlined,
     PictureOutlined,
@@ -7,7 +9,7 @@ import {
     QuestionCircleOutlined,
     SoundOutlined,
     DatabaseOutlined
-} from '@ant-design/icons-vue'
+} from '@antdv-next/icons'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import BackgroundSetting from '@/components/SettingDrawer/components/BackgroundSetting.vue'
 import AppearanceSetting from '@/components/SettingDrawer/components/AppearanceSetting.vue'
@@ -15,22 +17,26 @@ import TTSSetting from '@/components/SettingDrawer/components/TTSSetting.vue'
 import HomeSetting from '@/components/SettingDrawer/components/HomeSetting.vue'
 import PreferenceManagement from '@/components/SettingDrawer/components/PreferenceManagement.vue'
 import SponsorCard from '@/components/SettingDrawer/components/SponsorCard.vue'
-import type { CollapseProps } from 'ant-design-vue'
 
 const systemStore = useSystemStore()
+const screens = useBreakpoint()
 
 const open = ref(false)
 const activeKey = ref(['5', '6', '8', '12', '13', '14'])
-const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
+const expandIconPlacement = ref<CollapseProps['expandIconPlacement']>('end')
+
+const drawerWidth = computed(() => {
+    if (screens.value.lg) return 378
+    if (screens.value.md) return 360
+    return 'min(92vw, 340px)'
+})
 
 // 重新开启引导
 const restartTour = () => {
     systemStore.setShowTour(true)
-    // 关闭设置抽屉
     open.value = false
 }
 
-// 导出 open 属性
 defineExpose({
     open
 })
@@ -38,8 +44,14 @@ defineExpose({
 
 <template>
     <div class="setting-drawer">
-        <a-drawer v-model:open="open" title="偏好设置" placement="right">
-            <a-collapse v-model:activeKey="activeKey" :expand-icon-position="expandIconPosition">
+        <a-drawer
+            v-model:open="open"
+            title="偏好设置"
+            placement="right"
+            :width="drawerWidth"
+            :styles="{ body: { paddingBottom: 'calc(24px + env(safe-area-inset-bottom, 0px))' } }"
+        >
+            <a-collapse v-model:activeKey="activeKey" :expand-icon-placement="expandIconPlacement">
                 <!-- 页面引导面板 -->
                 <a-collapse-panel key="12" header="页面引导">
                     <a-button type="primary" :icon="h(QuestionCircleOutlined)" @click="restartTour">

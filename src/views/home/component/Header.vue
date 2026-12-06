@@ -1,51 +1,74 @@
 <script setup lang="ts">
-import { MenuOutlined, ShopOutlined, BgColorsOutlined } from '@ant-design/icons-vue'
+import { h, ref } from 'vue'
+import { useRouter } from 'vue-router'
+import type { MenuProps } from 'antdv-next'
+import { MenuOutlined, ShopOutlined, BgColorsOutlined } from '@antdv-next/icons'
 import SettingDrawer from '@/components/SettingDrawer'
-import { ref } from 'vue'
 import LogoSvg from '@/components/common/LogoSvg.vue'
 import { projectTitle, projectSlogan } from '@/config'
-import { useRouter } from 'vue-router'
 
-const settingDrawerRef = ref(null)
+const settingDrawerRef = ref<{ open: boolean } | null>(null)
 const router = useRouter()
 
 const showSettingDrawer = () => {
-    settingDrawerRef.value.open = true
+    if (settingDrawerRef.value) {
+        settingDrawerRef.value.open = true
+    }
 }
 
-const handleClick = ({ key }: { key: string }) => {
+const handleMenuClick: MenuProps['onClick'] = ({ key }) => {
     const routeData = router.resolve({
-        name: key
+        name: String(key)
     })
     window.open(routeData.href, '_blank')
+}
+
+const lolDropdownMenu: MenuProps = {
+    items: [
+        {
+            key: 'LolMythicShop',
+            icon: () => h(ShopOutlined),
+            label: '神话商店'
+        },
+        {
+            key: 'LolPrestigeChromaHub',
+            icon: () => h(BgColorsOutlined),
+            label: '臻彩藏馆'
+        }
+    ],
+    onClick: handleMenuClick
 }
 </script>
 
 <template>
     <header class="header">
-        <a-flex>
-            <a-flex flex="1" gap="middle" class="left-content">
+        <a-flex align="center">
+            <a-flex flex="1" gap="middle" align="center" class="left-content">
                 <a
+                    class="logo-link"
                     target="_blank"
                     href="https://www.breadj.com/"
                     :title="`${projectTitle} - ${projectSlogan}`"
                 >
                     <LogoSvg class="logo" />
                 </a>
-                <a-dropdown>
-                    <IconFont class="other-icon" type="icon-lol1" />
-                    <template #overlay>
-                        <a-menu @click="handleClick">
-                            <a-menu-item key="LolMythicShop"><ShopOutlined /> 神话商店</a-menu-item>
-                            <a-menu-item key="LolPrestigeChromaHub">
-                                <BgColorsOutlined /> 臻彩藏馆</a-menu-item
-                            >
-                        </a-menu>
-                    </template>
+                <a-dropdown :menu="lolDropdownMenu" :trigger="['hover', 'click']">
+                    <span class="lol-trigger" role="button" tabindex="0" title="英雄联盟专题">
+                        <IconFont class="other-icon" type="icon-lol1" />
+                    </span>
                 </a-dropdown>
             </a-flex>
             <a-flex justify="center" class="setting_wrapper">
-                <a-button type="text" @click="showSettingDrawer"><MenuOutlined /></a-button>
+                <a-tooltip title="偏好设置" placement="bottomRight">
+                    <a-button
+                        type="text"
+                        class="setting-btn"
+                        aria-label="打开偏好设置"
+                        @click="showSettingDrawer"
+                    >
+                        <MenuOutlined />
+                    </a-button>
+                </a-tooltip>
             </a-flex>
         </a-flex>
 
@@ -59,24 +82,65 @@ const handleClick = ({ key }: { key: string }) => {
     top: 0;
     left: 0;
     z-index: $header-zIndex;
-    padding: 10px 24px;
     width: 100%;
+    padding: 10px 24px;
 
     .left-content {
+        .logo-link {
+            display: inline-flex;
+            align-items: center;
+            height: calc(var(--controlHeight, 32) * 1px);
+        }
+
         .logo {
             width: auto;
             height: 100%;
         }
 
+        .lol-trigger {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+        }
+
         .other-icon {
-            font-size: calc(var(--fontSize) * 2px);
+            font-size: calc(var(--fontSize, 14) * 2px);
+            cursor: pointer;
         }
     }
 
     .setting_wrapper {
         width: fit-content;
         background-color: var(--colorBgContainer);
+        border: 1px solid var(--colorBorderSecondary);
         border-radius: calc(var(--borderRadiusLG) * 1px);
+        backdrop-filter: blur(12px) saturate(140%);
+
+        .setting-btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
+    }
+}
+
+@media (max-width: 991px) {
+    .header {
+        padding: 10px 16px;
+    }
+}
+
+@media (max-width: 767px) {
+    .header {
+        padding: 8px 12px;
+
+        .setting_wrapper {
+            .setting-btn {
+                min-width: 36px;
+                min-height: 36px;
+            }
+        }
     }
 }
 </style>

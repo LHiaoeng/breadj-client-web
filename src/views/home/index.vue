@@ -1,22 +1,19 @@
 <script setup lang="ts">
+import { onMounted, onUnmounted, ref, watchEffect } from 'vue'
+import { storeToRefs } from 'pinia'
+import type { TourProps } from 'antdv-next'
 import BackgroundLayer from '@/views/home/layers/BackgroundLayer.vue'
 import MainLayer from '@/views/home/layers/MainLayer.vue'
 import FeedbackLayer from '@/views/home/layers/FeedbackLayer.vue'
-import { computed, onMounted, ref, watchEffect } from 'vue'
 import { useSystemStore } from '@/store/modules/SystemStore'
-import { storeToRefs } from 'pinia'
-import { theme } from 'ant-design-vue'
-import type { TourProps } from 'ant-design-vue'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 
-// Tour步骤常量定义
 const TOUR_STEP = {
     WEBSITE_NAVIGATION: 3,
     BACK_TO_TOP: 4,
     CUSTOM_BG_BUTTON: 6
 } as const
 
-// 滚动位置常量定义
 const SCROLL_POSITION = {
     WEBSITE_SECTION: 200,
     TOP: 0
@@ -28,9 +25,10 @@ const { showTour, isFirstVisit } = storeToRefs(systemStore)
 const backgroundStore = useBackgroundStore()
 const { backgroundModalOpen } = storeToRefs(backgroundStore)
 
-// Tour相关
 const tourOpen = ref<boolean>(false)
 const showFirstVisitModal = ref<boolean>(false)
+let tourStartTimer: ReturnType<typeof setTimeout> | null = null
+
 const tourSteps: TourProps['steps'] = [
     {
         title: '搜索框',
@@ -57,7 +55,6 @@ const tourSteps: TourProps['steps'] = [
         title: '设置面板',
         description: '点击这里可以打开设置面板，自定义您的主页',
         placement: 'left',
-
         target: () => document.querySelector('.setting_wrapper') as HTMLElement
     },
     {
@@ -82,27 +79,18 @@ const tourSteps: TourProps['steps'] = [
     }
 ]
 
-// 在页面加载完成后计算首屏时间
-window.addEventListener('load', () => {
-    const performanceEntries = performance.getEntriesByType('paint')
-    const fcpEntry = performanceEntries.find((entry) => entry.name === 'first-contentful-paint')
-    if (fcpEntry) {
-        const fcpTime = fcpEntry.startTime
-        console.log('首屏时间 (FCP):', fcpTime, '毫秒')
-    } else {
-        console.warn('无法获取首屏时间')
+const checkFirstVisit = () => {
+    if (!isFirstVisit.value) return
+    // 移动端不自动弹出首次引导弹窗，避免小屏遮挡
+    if (window.innerWidth < 768) {
+        systemStore.setIsFirstVisit(false)
+        systemStore.setShowTour(false)
+        return
     }
+    showFirstVisitModal.value = true
+}
 
-    // 检查是否是首次访问
-    if (isFirstVisit.value) {
-        // 首次访问，显示提示框
-        showFirstVisitModal.value = true
-    }
-})
-
-// 监听引导状态
 watchEffect(() => {
-    // 判断是否显示引导
     if (showTour.value && !isFirstVisit.value) {
         tourOpen.value = true
     }
@@ -113,22 +101,14 @@ const handleTourOpen = (val: boolean): void => {
     systemStore.setShowTour(val)
 }
 
-// Tour结束时更新状态
 const onTourFinish = () => {
     systemStore.setShowTour(false)
-    // 关闭自定义背景弹窗
     backgroundModalOpen.value = false
 }
 
-/**
- * 处理Tour步骤变化
- * @param current 当前步骤索引
- */
 const handleTourChange = (current: number) => {
-    // 缓存DOM查询结果，避免重复查询
     const scrollElement = document.querySelector('.scrollCont') as HTMLElement | null
 
-    // 滚动到网站导航部分
     if (current === TOUR_STEP.WEBSITE_NAVIGATION && scrollElement) {
         scrollElement.scrollTo({
             top: SCROLL_POSITION.WEBSITE_SECTION,
@@ -137,7 +117,6 @@ const handleTourChange = (current: number) => {
         return
     }
 
-    // 滚动回到顶部
     if (current === TOUR_STEP.BACK_TO_TOP && scrollElement) {
         scrollElement.scrollTo({
             top: SCROLL_POSITION.TOP,
@@ -146,38 +125,45 @@ const handleTourChange = (current: number) => {
         return
     }
 
-    // 点击自定义背景按钮
     if (current === TOUR_STEP.CUSTOM_BG_BUTTON) {
         const customBgBtn = document.querySelector('.customBgBtn') as HTMLElement | null
-        if (customBgBtn) {
-            customBgBtn.click()
-        }
+        customBgBtn?.click()
     }
 }
 
-// 处理首次访问模态框的确认操作
 const handleFirstVisitConfirm = () => {
-    // 记录用户已经访问过
     systemStore.setIsFirstVisit(false)
-    // 关闭模态框
     showFirstVisitModal.value = false
-    // 启动引导
-    setTimeout(() => {
+    if (tourStartTimer) {
+        clearTimeout(tourStartTimer)
+    }
+    tourStartTimer = setTimeout(() => {
         tourOpen.value = true
+        tourStartTimer = null
     }, 500)
 }
 
-// 处理首次访问模态框的取消操作
 const handleFirstVisitCancel = () => {
-    // 记录用户已经访问过
     systemStore.setIsFirstVisit(false)
-    // 关闭模态框
     showFirstVisitModal.value = false
-    // 设置不显示引导
     systemStore.setShowTour(false)
 }
 
-onMounted(() => {})
+onMounted(() => {
+    if (document.readyState === 'complete') {
+        checkFirstVisit()
+    } else {
+        window.addEventListener('load', checkFirstVisit, { once: true })
+    }
+})
+
+onUnmounted(() => {
+    window.removeEventListener('load', checkFirstVisit)
+    if (tourStartTimer) {
+        clearTimeout(tourStartTimer)
+        tourStartTimer = null
+    }
+})
 </script>
 
 <template>
@@ -195,8 +181,10 @@ onMounted(() => {})
         <a-modal
             v-model:open="showFirstVisitModal"
             title="欢迎使用"
+            centered
+            width="min(460px, calc(100vw - 24px))"
             :closable="false"
-            :maskClosable="false"
+            :mask-closable="false"
             @ok="handleFirstVisitConfirm"
             @cancel="handleFirstVisitCancel"
         >
@@ -213,11 +201,12 @@ onMounted(() => {})
 
 <style scoped lang="scss">
 .home-page {
+    width: 100%;
+    height: 100vh;
+    height: 100dvh;
     margin: 0;
     padding: 0;
-    background-color: var(--bg-color);
     overflow: hidden;
-    width: 100%;
-    height: 100%;
+    background-color: var(--bg-color);
 }
 </style>
