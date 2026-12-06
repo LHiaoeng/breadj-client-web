@@ -47,8 +47,8 @@ onBeforeUnmount(() => {
 
             <div class="lcu-export-inner">
                 <div class="lcu-export-header">
-                    <h2 class="lcu-export-title">{{ section.label }}</h2>
-                    <div v-if="section.timerText" class="lcu-export-timer">
+                    <h2 class="lcu-export-title" data-export-auto-size>{{ section.label }}</h2>
+                    <div v-if="section.timerText" class="lcu-export-timer" data-export-auto-size>
                         <svg
                             viewBox="0 0 24 24"
                             fill="none"
@@ -60,7 +60,7 @@ onBeforeUnmount(() => {
                             <circle cx="12" cy="12" r="9.5" />
                             <polyline points="12 6.5 12 12 15.5 14.2" />
                         </svg>
-                        <span>该分区将在{{ section.timerText }}内刷新</span>
+                        <span data-export-auto-size>该分区将在{{ section.timerText }}内刷新</span>
                     </div>
                 </div>
 
@@ -89,14 +89,20 @@ onBeforeUnmount(() => {
                     <div class="brand-card-info">
                         <div class="brand-card-heading">
                             <span class="brand-card-emblem" aria-hidden="true" />
-                            <span class="brand-card-title">英雄联盟神话商城</span>
-                            <span class="brand-card-section-badge">{{ section.label }}</span>
+                            <span class="brand-card-title" data-export-auto-size>
+                                英雄联盟神话商城
+                            </span>
+                            <span class="brand-card-section-badge" data-export-auto-size>
+                                {{ section.label }}
+                            </span>
                         </div>
                         <div class="brand-card-meta">
-                            <span class="brand-card-domain">breadj.com/lol/mythic-shop</span>
+                            <span class="brand-card-domain" data-export-auto-size>
+                                breadj.com/lol/mythic-shop
+                            </span>
                             <template v-if="updateTime">
                                 <span class="brand-card-dot" aria-hidden="true">·</span>
-                                <span>更新于 {{ updateTime }}</span>
+                                <span data-export-auto-size>更新于 {{ updateTime }}</span>
                             </template>
                         </div>
                     </div>
@@ -116,18 +122,24 @@ onBeforeUnmount(() => {
 
                         <div class="brand-card-mini-text">
                             <div class="brand-card-mini-title-row">
-                                <span class="brand-card-mini-name">轮换先知</span>
-                                <span class="brand-card-tag">微信小程序</span>
+                                <span class="brand-card-mini-name" data-export-auto-size>
+                                    轮换先知
+                                </span>
+                                <span class="brand-card-tag" data-export-auto-size>
+                                    微信小程序
+                                </span>
                             </div>
-                            <div class="brand-card-guide">微信扫码 · 实时查轮换与历史记录</div>
+                            <div class="brand-card-guide" data-export-auto-size>
+                                微信扫码 · 实时查轮换与历史记录
+                            </div>
                         </div>
                     </div>
                 </div>
 
                 <!-- 关闭小程序码时回退极简单行水印 -->
                 <div v-else class="lcu-export-footer">
-                    <span>英雄联盟神话商城 · {{ section.label }}</span>
-                    <span>
+                    <span data-export-auto-size>英雄联盟神话商城 · {{ section.label }}</span>
+                    <span data-export-auto-size>
                         breadj.com/lol/mythic-shop
                         <template v-if="updateTime"> · 更新于 {{ updateTime }}</template>
                     </span>
@@ -147,8 +159,9 @@ onBeforeUnmount(() => {
 }
 
 .lcu-export-stage {
-    --font-display: 'LoL Display', 'LoL Display CN', 'Microsoft YaHei', 'Times New Roman', serif;
-    --font-body: 'LoL Body', 'LoL Body CN', 'Microsoft YaHei', arial, sans-serif;
+    --font-display: 'LoL Display', 'LoL Display CN', 'PingFang SC', 'Microsoft YaHei',
+        'Times New Roman', serif;
+    --font-body: 'LoL Body', 'LoL Body CN', 'PingFang SC', 'Microsoft YaHei', arial, sans-serif;
 
     position: relative;
     box-sizing: border-box;
@@ -197,6 +210,7 @@ onBeforeUnmount(() => {
 }
 
 .lcu-export-title {
+    flex-shrink: 0;
     margin: 0;
     color: #ccc4b3;
     font-weight: 700;
@@ -204,10 +218,12 @@ onBeforeUnmount(() => {
     font-family: var(--font-display);
     line-height: 22px;
     letter-spacing: 0.05em;
+    white-space: nowrap;
 }
 
 .lcu-export-timer {
     display: inline-flex;
+    flex-shrink: 0;
     gap: 8px;
     align-items: center;
     margin: -2px 0 0 1px;
@@ -218,6 +234,7 @@ onBeforeUnmount(() => {
     font-family: var(--font-body);
     line-height: 14px;
     letter-spacing: 0.025em;
+    white-space: nowrap;
 
     svg {
         flex-shrink: 0;
@@ -325,20 +342,23 @@ onBeforeUnmount(() => {
     width: 6px;
     height: 6px;
     background: linear-gradient(135deg, #f0e6d2, #c89b3c);
-    transform: rotate(45deg);
     box-shadow: 0 0 8px rgb(200 155 60 / 45%);
+    transform: rotate(45deg);
 }
 
 .brand-card-title {
+    flex-shrink: 0;
     color: #f0e6d2;
     font-weight: 700;
     font-size: 14px;
     font-family: var(--font-display);
     line-height: 20px;
     letter-spacing: 0.05em;
+    white-space: nowrap;
 }
 
 .brand-card-section-badge {
+    flex-shrink: 0;
     padding: 0 7px;
     color: #cdbe91;
     font-weight: 600;
@@ -346,6 +366,7 @@ onBeforeUnmount(() => {
     font-family: var(--font-display);
     line-height: 18px;
     letter-spacing: 0.04em;
+    white-space: nowrap;
     background: rgb(200 155 60 / 12%);
     border: 1px solid rgb(200 170 110 / 34%);
     border-radius: 2px;
@@ -353,7 +374,6 @@ onBeforeUnmount(() => {
 
 .brand-card-meta {
     display: flex;
-    flex-wrap: wrap;
     gap: 6px;
     align-items: center;
     padding-left: 14px;
@@ -363,6 +383,7 @@ onBeforeUnmount(() => {
     font-family: var(--font-body);
     line-height: 16px;
     letter-spacing: 0.02em;
+    white-space: nowrap;
 }
 
 .brand-card-domain {
@@ -421,33 +442,39 @@ onBeforeUnmount(() => {
 }
 
 .brand-card-mini-name {
+    flex-shrink: 0;
     color: #f0e6d2;
     font-weight: 700;
     font-size: 14px;
     font-family: var(--font-display);
     line-height: 20px;
     letter-spacing: 0.06em;
+    white-space: nowrap;
 }
 
 .brand-card-tag {
+    flex-shrink: 0;
     padding: 0 6px;
     color: #c8aa6e;
     font-weight: 600;
     font-size: 11px;
     line-height: 17px;
     letter-spacing: 0.04em;
+    white-space: nowrap;
     background: rgb(200 155 60 / 14%);
     border: 1px solid rgb(200 170 110 / 42%);
     border-radius: 2px;
 }
 
 .brand-card-guide {
+    flex-shrink: 0;
     color: #cdbe91;
     font-weight: 400;
     font-size: 12px;
     font-family: var(--font-body);
     line-height: 16px;
     letter-spacing: 0.025em;
+    white-space: nowrap;
 }
 
 .lcu-export-footer {
@@ -458,6 +485,7 @@ onBeforeUnmount(() => {
     padding-top: 10px;
     color: rgb(160 155 140 / 78%);
     font-size: 12px;
+    white-space: nowrap;
     border-top: 1px solid rgb(200 170 110 / 16%);
 }
 </style>

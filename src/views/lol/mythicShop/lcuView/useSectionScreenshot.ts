@@ -272,6 +272,14 @@ export function useSectionScreenshot() {
                 scale: 2,
                 type: 'image/png',
                 backgroundColor: '#010a13',
+                onCloneEachNode: (cloned) => {
+                    if (!(cloned instanceof HTMLElement)) return
+                    if (!cloned.hasAttribute('data-export-auto-size')) return
+                    cloned.style.setProperty('width', 'auto')
+                    cloned.style.setProperty('height', 'auto')
+                    cloned.style.setProperty('inline-size', 'auto')
+                    cloned.style.setProperty('block-size', 'auto')
+                },
                 fetch: {
                     requestInit: {
                         mode: 'cors',
