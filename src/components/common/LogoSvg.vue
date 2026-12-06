@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { theme } from 'ant-design-vue'
+import { theme } from 'antdv-next'
 
 const { useToken } = theme
 const { token } = useToken()

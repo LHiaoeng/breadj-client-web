@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import type { AnchorProps } from 'ant-design-vue'
+import type { AnchorProps } from 'antdv-next'
 import { getCategoryAnchorId, getCategoryName } from '../helpers'
 import { MYTHIC_SHOP_GROUP_ORDER } from '../constants'
 import type { Item } from '../types'
@@ -27,7 +27,7 @@ export function useAnchorNavigation(filteredGroupedProducts: { value: Record<str
 
         // 添加不在预设顺序中的分组
         const remaining = Object.keys(filteredGroupedProducts.value)
-            .filter((key) => !MYTHIC_SHOP_GROUP_ORDER.includes(key))
+            .filter((key) => !(MYTHIC_SHOP_GROUP_ORDER as readonly string[]).includes(key))
             .map((key) => ({
                 key,
                 href: `#${getCategoryAnchorId(key)}`,

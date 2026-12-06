@@ -3,8 +3,8 @@ import { ref, watch, computed, onUnmounted } from 'vue'
 import GlobalTTSService from '@/services/tts'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { storeToRefs } from 'pinia'
-import { LoadingOutlined, DownloadOutlined, SoundOutlined } from '@ant-design/icons-vue'
-import { theme } from 'ant-design-vue'
+import { LoadingOutlined, DownloadOutlined, SoundOutlined } from '@antdv-next/icons'
+import { theme } from 'antdv-next'
 
 interface Props {
     /**

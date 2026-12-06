@@ -15,7 +15,7 @@
             v-if="uniqueColors.length > 0"
             placement="top"
             trigger="hover"
-            overlayClassName="chroma-color-popover"
+            :classes="{ root: 'chroma-color-popover' }"
             :mouseEnterDelay="0.1"
             :mouseLeaveDelay="0.1"
         >
@@ -43,7 +43,7 @@
 
 <script setup lang="ts">
 import { computed } from 'vue'
-import { LoadingOutlined } from '@ant-design/icons-vue'
+import { LoadingOutlined } from '@antdv-next/icons'
 import { getHueFromHex, getChineseColorName } from '@/utils/colorUtil'
 
 const props = defineProps<{

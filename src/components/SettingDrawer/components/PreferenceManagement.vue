@@ -7,9 +7,9 @@ import {
     LockOutlined,
     RollbackOutlined,
     DeleteOutlined
-} from '@ant-design/icons-vue'
-import { message, Modal } from 'ant-design-vue'
-import type { CollapseProps, UploadProps } from 'ant-design-vue'
+} from '@antdv-next/icons'
+import { message, Modal } from 'antdv-next'
+import type { CollapseProps, UploadProps } from 'antdv-next'
 import {
     PREFERENCE_MODULES,
     PreferenceModule,
@@ -27,7 +27,7 @@ import {
     BackupRecord
 } from '@/utils/preferenceIO'
 
-const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
+const expandIconPlacement = ref<CollapseProps['expandIconPlacement']>('end')
 const activeKey = ref(['export', 'import'])
 
 // ==================== 模块选项 ====================
@@ -267,7 +267,7 @@ const handleClearAllBackups = () => {
 </script>
 
 <template>
-    <a-collapse v-model:activeKey="activeKey" :expand-icon-position="expandIconPosition">
+    <a-collapse v-model:activeKey="activeKey" :expand-icon-placement="expandIconPlacement">
         <!-- 导出面板 -->
         <a-collapse-panel key="export" header="导出偏好设置">
             <a-form layout="vertical">

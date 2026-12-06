@@ -8,7 +8,7 @@
  */
 
 import Axios, { AxiosResponse, AxiosRequestConfig } from 'axios'
-import { message } from 'ant-design-vue'
+import { message } from 'antdv-next'
 
 // 接口返回统一格式
 export interface ApiResponse<T> {

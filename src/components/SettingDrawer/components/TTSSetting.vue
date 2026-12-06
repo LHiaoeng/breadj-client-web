@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { ref, reactive, watch } from 'vue'
 import { storeToRefs } from 'pinia'
-import { type CollapseProps } from 'ant-design-vue'
+import { type CollapseProps } from 'antdv-next'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { TTSServiceProviderValues, getTTSProviderOptions } from '@/services/tts/types'
 import { edgeTTSOptions } from '@/services/tts/edge/options'
@@ -11,7 +11,7 @@ const systemStore = useSystemStore()
 
 const { ttsServiceProvider, ttsEdgeBaseUrl, ttsEdgeConfig, ttsDuiConfig } = storeToRefs(systemStore)
 
-const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
+const expandIconPlacement = ref<CollapseProps['expandIconPlacement']>('end')
 const ttsActiveKey = ref(['14', '15', '16'])
 
 // Edge TTS 选项
@@ -49,7 +49,7 @@ const ttsServiceProviders = getTTSProviderOptions()
 </script>
 
 <template>
-    <a-collapse v-model:activeKey="ttsActiveKey" :expand-icon-position="expandIconPosition">
+    <a-collapse v-model:activeKey="ttsActiveKey" :expand-icon-placement="expandIconPlacement">
         <a-collapse-panel key="14" header="服务选择">
             <a-form layout="vertical">
                 <a-form-item label="TTS服务提供商">

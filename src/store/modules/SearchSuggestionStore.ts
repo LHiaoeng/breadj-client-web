@@ -1,5 +1,7 @@
 import { defineStore } from 'pinia'
-import { DefaultOptionType } from 'ant-design-vue/es/select'
+import type { SelectProps } from 'antdv-next'
+
+type DefaultOptionType = NonNullable<SelectProps['options']>[number]
 
 const useSearchSuggestionStore = defineStore('SearchSuggestionStore', {
     state: () => ({

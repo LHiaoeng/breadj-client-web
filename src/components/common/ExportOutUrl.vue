@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { ExportOutlined } from '@ant-design/icons-vue'
+import { ExportOutlined } from '@antdv-next/icons'
 import { computed } from 'vue'
 
 interface Props {

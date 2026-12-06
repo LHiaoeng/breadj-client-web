@@ -1,10 +1,10 @@
 <script setup lang="ts">
 import { h, ref } from 'vue'
-import { CheckOutlined, ExportOutlined, ReloadOutlined } from '@ant-design/icons-vue'
+import { CheckOutlined, ExportOutlined, ReloadOutlined } from '@antdv-next/icons'
 import { storeToRefs } from 'pinia'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
-import type { CollapseProps } from 'ant-design-vue'
+import type { CollapseProps } from 'antdv-next'
 
 const systemStore = useSystemStore()
 const backgroundStore = useBackgroundStore()
@@ -12,7 +12,7 @@ const backgroundStore = useBackgroundStore()
 const { bgOpacity, compactStyle, colorPrimary, themeStyle, useBgColorPrimary, mainContentWidth } =
     storeToRefs(systemStore)
 
-const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
+const expandIconPlacement = ref<CollapseProps['expandIconPlacement']>('end')
 const appearanceActiveKey = ref(['1', '2', '3', '4', '7'])
 
 // 主题颜色列表
@@ -68,7 +68,7 @@ const changeColor = (color: string) => {
 </script>
 
 <template>
-    <a-collapse v-model:activeKey="appearanceActiveKey" :expand-icon-position="expandIconPosition">
+    <a-collapse v-model:activeKey="appearanceActiveKey" :expand-icon-placement="expandIconPlacement">
         <a-collapse-panel key="1" header="整体风格设置">
             <a-space direction="vertical">
                 <a-radio-group v-model:value="themeStyle" :options="themeStyleList" />

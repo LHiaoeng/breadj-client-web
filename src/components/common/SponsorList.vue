@@ -1,9 +1,10 @@
 <script lang="ts" setup>
 import { reactive, ref } from 'vue'
-import { SearchOutlined, CloseOutlined } from '@ant-design/icons-vue'
-import type { TableColumnType } from 'ant-design-vue'
+import { SearchOutlined, CloseOutlined } from '@antdv-next/icons'
+import type { TableColumnType } from 'antdv-next'
 
 interface Sponsor {
+    no: number
     name: string
     sponsorAmount: number
     sponsorTime: string
@@ -24,26 +25,29 @@ const searchInput = ref()
 
 const state = reactive({
     searchText: '',
+    searchedColumn: '',
     currentPage: 1,
     pageSize: 2
 })
 
 const columns: TableColumnType<Sponsor>[] = [
     {
-        state: '序号',
+        title: '序号',
         dataIndex: 'no'
     },
     {
         title: '赞助人',
         dataIndex: 'name',
-        customFilterDropdown: true,
+        filterDropdown: true,
         onFilter: (value, record) =>
-            record.name.toString().toLowerCase().includes(value.toLowerCase()),
-        onFilterDropdownOpenChange: (visible) => {
-            if (visible) {
-                setTimeout(() => {
-                    searchInput.value.focus()
-                }, 100)
+            record.name.toString().toLowerCase().includes(String(value).toLowerCase()),
+        filterDropdownProps: {
+            onOpenChange: (visible) => {
+                if (visible) {
+                    setTimeout(() => {
+                        searchInput.value?.focus()
+                    }, 100)
+                }
             }
         }
     },
@@ -91,7 +95,7 @@ const handleReset = (clearFilters) => {
             rowKey="name"
         >
             <template
-                #customFilterDropdown="{
+                #filterDropdown="{
                     setSelectedKeys,
                     selectedKeys,
                     confirm,
@@ -123,7 +127,7 @@ const handleReset = (clearFilters) => {
                     </a-button>
                 </div>
             </template>
-            <template #customFilterIcon="{ filtered }">
+            <template #filterIcon="{ filtered }">
                 <search-outlined :style="{ color: filtered ? '#108ee9' : undefined }" />
             </template>
             <template #bodyCell="{ text, column }">

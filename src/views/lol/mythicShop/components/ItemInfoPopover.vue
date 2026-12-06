@@ -4,9 +4,9 @@
         @openChange="handlePopoverChange"
         trigger="click"
         placement="top"
-        :overlayInnerStyle="overlayInnerStyle"
-        :overlayStyle="{ zIndex: 900, maxWidth: 'calc(100vw - 24px)' }"
-        :overlayClassName="'item-info-overlay'"
+        :z-index="900"
+        :styles="{ root: { maxWidth: 'calc(100vw - 24px)' }, container: overlayInnerStyle }"
+        :classes="{ root: 'item-info-overlay' }"
     >
         <template #title>
             <div class="popover-title">
@@ -143,8 +143,8 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { InfoCircleOutlined } from '@ant-design/icons-vue'
-import { theme } from 'ant-design-vue'
+import { InfoCircleOutlined } from '@antdv-next/icons'
+import { theme } from 'antdv-next'
 import type { ChromasVO } from '@/types/lol/chromas_vo.d'
 import type { Item } from '../types'
 

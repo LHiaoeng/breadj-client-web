@@ -83,7 +83,7 @@ const getChineseColorName = (hue: number): string => {
 
 const getImgColorPalette = async (imageURL: string): Promise<Set<string>> => {
     return new Promise((resolve, reject) => {
-        const colorThief = new ColorThief()
+        const colorThief = new (ColorThief as any)()
         const img = new Image()
         img.crossOrigin = 'Anonymous'
 

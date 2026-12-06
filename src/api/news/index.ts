@@ -18,4 +18,5 @@ interface newsResponse {
     replies: string // 评论数
 }
 
+export type { newsResponse }
 export default newsResponse

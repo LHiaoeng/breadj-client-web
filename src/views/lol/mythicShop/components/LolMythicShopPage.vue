@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, h, nextTick, onMounted, ref } from 'vue'
-import { FloatButton, Grid, theme } from 'ant-design-vue'
-import type { AnchorProps } from 'ant-design-vue'
+import { BackTop as FloatBackTop, theme, useBreakpoint } from 'antdv-next'
+import type { AnchorProps, MenuProps } from 'antdv-next'
 import {
     BarChartOutlined,
     ClockCircleOutlined,
@@ -10,9 +10,10 @@ import {
     MoreOutlined,
     QuestionCircleOutlined,
     RedoOutlined
-} from '@ant-design/icons-vue'
+} from '@antdv-next/icons'
 import { projectSlogan, projectTitle } from '@/config'
 import LogoSvg from '@/components/common/LogoSvg.vue'
+import IconFont from '@/components/common/IconFont'
 import ChromaColorCircle from '@/components/common/ChromaColorCircle.vue'
 import useMythicShopStore from '@/store/modules/MythicShopStore'
 import type { MythicShopViewMode } from '@/store/modules/MythicShopStore'
@@ -35,12 +36,10 @@ import {
     useShopData
 } from '../composables'
 
-const FloatBackTop = FloatButton.BackTop
-
-// ==================== Ant Design Vue 4 Token & Breakpoint ====================
+// ==================== Antdv Next Token & Breakpoint ====================
 const { useToken } = theme
 const { token } = useToken()
-const screens = Grid.useBreakpoint()
+const screens = useBreakpoint()
 
 const isDesktop = computed(() => Boolean(screens.value.lg))
 const gridColumns = computed(() => {
@@ -109,6 +108,16 @@ const {
 } = itemDetails
 
 const { getFilteredActions, handleAction } = useExternalLinks()
+const getActionMenu = (item: Item, groupName: string): MenuProps => ({
+    items: getFilteredActions(item, groupName).map((action) => ({
+        key: action.key,
+        icon: action.icon ? () => h(IconFont, { type: action.icon }) : undefined,
+        label: h('span', { style: { fontWeight: 'bold' } }, action.label(item.shopItemName))
+    })),
+    onClick: ({ key }) => {
+        handleAction(String(key), item, groupName)
+    }
+})
 const { setupTimeUpdateTimer } = useAutoRefresh(forceTimeUpdate)
 const imagePreview = useImagePreview()
 
@@ -272,7 +281,7 @@ onMounted(async () => {
         <!-- 首次加载骨架屏（1:1 贴合真实双栏、工具栏、分组与商品卡片结构） -->
         <div v-if="loading && !shopDataRef" class="shop-content">
             <aside v-if="isDesktop" class="anchor-wrapper">
-                <a-card size="small" class="anchor-card" :bordered="false">
+                <a-card size="small" class="anchor-card" variant="borderless">
                     <div class="skeleton-anchor-list">
                         <a-skeleton-input
                             v-for="n in 4"
@@ -286,7 +295,7 @@ onMounted(async () => {
             </aside>
 
             <main class="content-wrapper">
-                <a-card size="small" class="toolbar-card" :bordered="false">
+                <a-card size="small" class="toolbar-card" variant="borderless">
                     <div class="toolbar-top">
                         <a-skeleton-input active class="skeleton-search" />
                         <div class="toolbar-sort">
@@ -305,7 +314,7 @@ onMounted(async () => {
                     </div>
                 </a-card>
 
-                <a-card :bordered="false" class="section-card">
+                <a-card variant="borderless" class="section-card">
                     <template #title>
                         <div class="section-title-wrap">
                             <a-skeleton-input active size="small" class="skeleton-section-title" />
@@ -349,7 +358,7 @@ onMounted(async () => {
         <div v-else-if="shopDataRef" class="shop-content">
             <!-- 左侧锚点导航（桌面端） -->
             <aside v-if="isDesktop && hasVisibleItems" class="anchor-wrapper">
-                <a-card size="small" class="anchor-card" :bordered="false">
+                <a-card size="small" class="anchor-card" variant="borderless">
                     <a-anchor :items="anchorItemsWithCount" :target-offset="116" />
                 </a-card>
             </aside>
@@ -357,7 +366,7 @@ onMounted(async () => {
             <!-- 主内容区 -->
             <main class="content-wrapper">
                 <!-- 合并式紧凑工具栏（搜索 + 排序 + 类型胶囊筛选） -->
-                <a-card size="small" class="toolbar-card" :bordered="false">
+                <a-card size="small" class="toolbar-card" variant="borderless">
                     <div class="toolbar-top">
                         <a-input-search
                             v-model:value="searchQuery"
@@ -416,7 +425,7 @@ onMounted(async () => {
                 </a-card>
 
                 <!-- 筛选/搜索无结果空状态 -->
-                <a-card v-if="!hasVisibleItems" class="empty-card" :bordered="false">
+                <a-card v-if="!hasVisibleItems" class="empty-card" variant="borderless">
                     <a-empty description="没有找到符合条件的神话商店道具">
                         <a-button type="primary" @click="resetFilters">重置搜索与筛选</a-button>
                     </a-empty>
@@ -427,7 +436,7 @@ onMounted(async () => {
                     v-for="(items, groupName) in displayGroupedProducts"
                     :id="getCategoryAnchorId(groupName as string)"
                     :key="groupName"
-                    :bordered="false"
+                    variant="borderless"
                     class="section-card"
                 >
                     <template #title>
@@ -443,7 +452,7 @@ onMounted(async () => {
                         <a-tag
                             v-if="groupTimeInfo[groupName] && groupTimeConsistency[groupName]"
                             color="processing"
-                            :bordered="false"
+                            variant="filled"
                             class="section-timer-tag"
                         >
                             <template #icon>
@@ -639,35 +648,11 @@ onMounted(async () => {
                                 />
 
                                 <!-- 更多操作 -->
-                                <a-dropdown :trigger="['hover']">
+                                <a-dropdown
+                                    :trigger="['hover', 'click']"
+                                    :menu="getActionMenu(item, groupName as string)"
+                                >
                                     <MoreOutlined aria-label="更多操作" />
-                                    <template #overlay>
-                                        <a-menu>
-                                            <a-menu-item
-                                                v-for="action in getFilteredActions(
-                                                    item,
-                                                    groupName as string
-                                                )"
-                                                :key="action.key"
-                                                @click="
-                                                    handleAction(
-                                                        action.key,
-                                                        item,
-                                                        groupName as string
-                                                    )
-                                                "
-                                            >
-                                                <icon-font
-                                                    v-if="action.icon"
-                                                    :type="action.icon"
-                                                    style="margin-right: 8px"
-                                                />
-                                                <span style="font-weight: bold">
-                                                    {{ action.label(item.shopItemName) }}
-                                                </span>
-                                            </a-menu-item>
-                                        </a-menu>
-                                    </template>
                                 </a-dropdown>
                             </template>
 

@@ -15,7 +15,7 @@ import {
     DownloadOutlined,
     LoadingOutlined,
     SettingOutlined
-} from '@ant-design/icons-vue'
+} from '@antdv-next/icons'
 import LogoSvg from '@/components/common/LogoSvg.vue'
 import useMythicShopStore from '@/store/modules/MythicShopStore'
 import type { MythicShopViewMode } from '@/store/modules/MythicShopStore'

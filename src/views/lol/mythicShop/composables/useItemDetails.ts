@@ -1,5 +1,5 @@
 import { ref } from 'vue'
-import { message } from 'ant-design-vue'
+import { message } from 'antdv-next'
 import { getTencentChromasInfo, queryMythicShopByInstanceId } from '@/api/lol/mythicShop'
 import { getPbeChampionInfo, getWallpaperByInstanceId } from '@/api/lol/baseInfo'
 import type { ApiResponse } from '@/utils/request'

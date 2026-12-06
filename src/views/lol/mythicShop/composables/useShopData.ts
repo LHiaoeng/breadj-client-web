@@ -1,5 +1,5 @@
 import { computed, ref } from 'vue'
-import { message } from 'ant-design-vue'
+import { message } from 'antdv-next'
 import dayjs from 'dayjs'
 import { getMythicShopV2 } from '@/api/lol/mythicShop'
 import useMythicShopStore from '@/store/modules/MythicShopStore'

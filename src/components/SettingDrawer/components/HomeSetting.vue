@@ -1,12 +1,12 @@
 <script setup lang="ts">
 import { h, ref } from 'vue'
-import { DeleteOutlined } from '@ant-design/icons-vue'
+import { DeleteOutlined } from '@antdv-next/icons'
 import { storeToRefs } from 'pinia'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import useCustomShortcutStore from '@/store/modules/CustomShortcutStore'
 import { searchEngines } from '@/views/home/homeSettingConfig'
-import type { CollapseProps } from 'ant-design-vue'
+import type { CollapseProps } from 'antdv-next'
 
 const systemStore = useSystemStore()
 const mainLayoutStore = useMainLayoutStore()
@@ -17,11 +17,11 @@ const { isShowNewsCard, isShowSearchComponent } = storeToRefs(mainLayoutStore)
 const { isShowCustomShortcuts } = storeToRefs(customShortcutStore)
 
 const homeActiveKey = ref(['9', '10', '11'])
-const expandIconPosition = ref<CollapseProps['expandIconPosition']>('end')
+const expandIconPlacement = ref<CollapseProps['expandIconPlacement']>('end')
 </script>
 
 <template>
-    <a-collapse v-model:activeKey="homeActiveKey" :expand-icon-position="expandIconPosition">
+    <a-collapse v-model:activeKey="homeActiveKey" :expand-icon-placement="expandIconPlacement">
         <a-collapse-panel key="10" header="搜索组件">
             <a-form layout="vertical">
                 <a-form-item label="显示搜索组件">

@@ -1,5 +1,5 @@
 import { h, nextTick, ref } from 'vue'
-import { message } from 'ant-design-vue'
+import { message } from 'antdv-next'
 import dayjs from 'dayjs'
 import { domToBlob } from 'modern-screenshot'
 import type { LcuDisplayItem, LcuSectionKey } from './lcuHelpers'

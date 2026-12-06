@@ -13,9 +13,9 @@
         "lint": "prettier --write src/**/*.{vue,css,scss,json,js,ts,jsx,tsx} && npm run lint:js && npm run lint:css"
     },
     "dependencies": {
-        "@ant-design/icons-vue": "^7.0.1",
+        "@antdv-next/icons": "^1.1.2",
         "@rollup/plugin-commonjs": "^25.0.7",
-        "ant-design-vue": "^4.2.6",
+        "antdv-next": "^1.8.4",
         "axios": "1.11.0",
         "colorthief": "^2.6.0",
         "crypto-js": "^4.2.0",
@@ -27,12 +27,13 @@
         "pinia-plugin-persistedstate": "^3.2.1",
         "vite-plugin-importer": "^0.2.5",
         "vite-plugin-require-transform": "^1.0.21",
-        "vue": "^3.4.21",
+        "vue": "^3.5.47",
         "vue-demi": "^0.14.7",
         "vue-router": "^4.3.0",
         "vue3-lazyload": "^0.3.8"
     },
     "devDependencies": {
+        "@antdv-next/auto-import-resolver": "^1.2.0",
         "@types/lodash": "^4.17.5",
         "@types/node": "^18.0.0",
         "@typescript-eslint/eslint-plugin": "^5.10.1",
@@ -56,8 +57,8 @@
         "stylelint-config-recommended-vue": "^1.1.0",
         "stylelint-config-standard-scss": "^3.0.0",
         "stylelint-order": "^5.0.0",
-        "typescript": "^4.4.4",
-        "unplugin-vue-components": "^0.26.0",
+        "typescript": "^5.9.3",
+        "unplugin-vue-components": "^32.1.0",
         "vite": "^8.0.2",
         "vite-plugin-cdn-import": "^1.0.1",
         "vite-plugin-compression": "^0.4.0",

@@ -3,7 +3,7 @@ import vue from '@vitejs/plugin-vue'
 import { resolve } from 'node:path'
 import viteCompression from 'vite-plugin-compression'
 import Components from 'unplugin-vue-components/vite'
-import { AntDesignVueResolver } from 'unplugin-vue-components/resolvers'
+import { AntdvNextResolver } from '@antdv-next/auto-import-resolver'
 import { visualizer } from 'rollup-plugin-visualizer'
 
 // https://vitejs.dev/config/
@@ -20,7 +20,7 @@ export default defineConfig(({ mode, command }) => {
         ? '光影背景网，记录桌面壁纸、屏幕背景和日常搭配心得。'
         : '光影导航，英雄联盟玩家自己的导航站。收集了英雄联盟所有的皮肤高清原画和动态壁纸。背景图也可设置英雄联盟手游，金铲铲之战、必应、Windows聚焦、王者荣耀,原神、阴阳师、哆啦A梦等壁纸'
     const homeLoadingText = reviewMode ? blogTitle : appEnv.VITE_APP_SLOGAN
-    const serverAddress = 'http://127.0.0.1:8080'
+    const serverAddress = 'http://127.0.0.1:9527'
 
     let plugins: (PluginOption | PluginOption[])[] = [
         vue(),
@@ -35,11 +35,7 @@ export default defineConfig(({ mode, command }) => {
         },
         visualizer({ open: true }),
         Components({
-            resolvers: [
-                AntDesignVueResolver({
-                    importStyle: false // css in js
-                })
-            ]
+            resolvers: [AntdvNextResolver()]
         })
     ]
 
@@ -95,11 +91,16 @@ export default defineConfig(({ mode, command }) => {
             // 请求代理
             proxy: {
                 '/rest': {
-                    // target: 'http://localhost:8080',
+                    // target: 'http://localhost:9527',
                     target: 'https://www.breadj.com',
                     changeOrigin: true
                     // secure: false
                     // rewrite: (path) => path.replace(/^\/api/, '')
+                },
+                '/proxy/gtimg': {
+                    target: 'https://game.gtimg.cn',
+                    changeOrigin: true,
+                    rewrite: (path) => path.replace(/^\/proxy\/gtimg/, '')
                 },
                 '^/api': {
                     target: serverAddress,

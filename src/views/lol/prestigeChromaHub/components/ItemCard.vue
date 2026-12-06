@@ -2,7 +2,7 @@
 import { ref, computed } from 'vue'
 import { PrestigeChroma } from '@/types/lol/prestige-chroma.d'
 import usePrestigeChromaHubStore from '@/store/modules/PrestigeChromaHubStore'
-import { PictureOutlined } from '@ant-design/icons-vue'
+import { PictureOutlined } from '@antdv-next/icons'
 
 interface Props {
     item: PrestigeChroma
