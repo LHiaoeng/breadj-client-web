@@ -78,6 +78,15 @@ const handleExport = () => {
     }
 }
 
+// ==================== 备份管理 ====================
+
+const backupList = ref<BackupRecord[]>(getBackupList())
+
+/** 刷新备份列表 */
+const refreshBackupList = () => {
+    backupList.value = getBackupList()
+}
+
 // ==================== 导入 ====================
 
 const importLoading = ref(false)
@@ -86,6 +95,74 @@ const importPassword = ref('')
 const importFileContent = ref('')
 const importPreviewData = ref<ReturnType<typeof summarize> | null>(null)
 const importIsEncrypted = ref(false)
+
+/** 执行实际导入 */
+const doImport = () => {
+    importLoading.value = true
+    try {
+        const result = importPreferences(importFileContent.value, {
+            password: importIsEncrypted.value ? importPassword.value : undefined
+        })
+        message.success(`导入成功，已恢复 ${result.importedModules.length} 个模块的配置`)
+        if (result.backupKey) {
+            // eslint-disable-next-line no-console
+            console.info(`[偏好导入] 旧配置已备份到 localStorage: ${result.backupKey}`)
+        }
+        // 清理状态
+        importFileContent.value = ''
+        importPassword.value = ''
+        importPreviewData.value = null
+        // 刷新备份列表
+        refreshBackupList()
+    } catch (err: any) {
+        message.error(`导入失败：${err.message || '未知错误'}`)
+    } finally {
+        importLoading.value = false
+    }
+}
+
+/** 预览导入数据并二次确认 */
+const previewAndConfirm = () => {
+    try {
+        const { data } = parseImportFile(
+            importFileContent.value,
+            importIsEncrypted.value ? importPassword.value : undefined
+        )
+        importPreviewData.value = summarize(data)
+
+        const summary = importPreviewData.value
+        Modal.confirm({
+            title: '确认导入偏好设置？',
+            content: h('div', {}, [
+                h('p', { style: 'margin: 0 0 8px' }, '将导入以下内容（覆盖当前配置）：'),
+                summary.themeStyle
+                    ? h('p', { style: 'margin: 0' }, `· 主题风格：${summary.themeStyle}`)
+                    : null,
+                summary.colorPrimary
+                    ? h('p', { style: 'margin: 0' }, `· 主色：${summary.colorPrimary}`)
+                    : null,
+                h('p', { style: 'margin: 0' }, `· 自定义快捷方式：${summary.shortcutCount} 个`),
+                summary.hasBackground
+                    ? h(
+                          'p',
+                          { style: 'margin: 0' },
+                          `· 壁纸：${summary.backgroundTitle || '已包含'}`
+                      )
+                    : null,
+                h(
+                    'p',
+                    { style: 'margin: 8px 0 0; color: #faad14' },
+                    '提示：当前配置会自动备份，可在控制台查看备份键。'
+                )
+            ]),
+            okText: '确认导入',
+            cancelText: '取消',
+            onOk: () => doImport()
+        })
+    } catch (err: any) {
+        message.error(`文件校验失败：${err.message || '未知错误'}`)
+    }
+}
 
 /** 处理用户选择的文件 */
 const beforeUpload: UploadProps['beforeUpload'] = (file) => {
@@ -118,49 +195,6 @@ const beforeUpload: UploadProps['beforeUpload'] = (file) => {
     return false
 }
 
-/** 预览导入数据并二次确认 */
-const previewAndConfirm = () => {
-    try {
-        const { data } = parseImportFile(
-            importFileContent.value,
-            importIsEncrypted.value ? importPassword.value : undefined
-        )
-        importPreviewData.value = summarize(data)
-
-        const summary = importPreviewData.value
-        Modal.confirm({
-            title: '确认导入偏好设置？',
-            content: h('div', {}, [
-                h('p', { style: 'margin: 0 0 8px' }, '将导入以下内容（覆盖当前配置）：'),
-                summary.themeStyle
-                    ? h('p', { style: 'margin: 0' }, `· 主题风格：${summary.themeStyle}`)
-                    : null,
-                summary.colorPrimary
-                    ? h('p', { style: 'margin: 0' }, `· 主色：${summary.colorPrimary}`)
-                    : null,
-                h(
-                    'p',
-                    { style: 'margin: 0' },
-                    `· 自定义快捷方式：${summary.shortcutCount} 个`
-                ),
-                summary.hasBackground
-                    ? h('p', { style: 'margin: 0' }, `· 壁纸：${summary.backgroundTitle || '已包含'}`)
-                    : null,
-                h(
-                    'p',
-                    { style: 'margin: 8px 0 0; color: #faad14' },
-                    '提示：当前配置会自动备份，可在控制台查看备份键。'
-                )
-            ]),
-            okText: '确认导入',
-            cancelText: '取消',
-            onOk: () => doImport()
-        })
-    } catch (err: any) {
-        message.error(`文件校验失败：${err.message || '未知错误'}`)
-    }
-}
-
 /** 加密文件密码确认 */
 const handlePasswordConfirm = () => {
     if (!importPassword.value) {
@@ -171,34 +205,14 @@ const handlePasswordConfirm = () => {
     previewAndConfirm()
 }
 
-/** 执行实际导入 */
-const doImport = () => {
-    importLoading.value = true
-    try {
-        const result = importPreferences(importFileContent.value, {
-            password: importIsEncrypted.value ? importPassword.value : undefined
-        })
-        message.success(
-            `导入成功，已恢复 ${result.importedModules.length} 个模块的配置`
-        )
-        if (result.backupKey) {
-            // eslint-disable-next-line no-console
-            console.info(`[偏好导入] 旧配置已备份到 localStorage: ${result.backupKey}`)
-        }
-        // 清理状态
-        importFileContent.value = ''
-        importPassword.value = ''
-        importPreviewData.value = null
-        // 刷新备份列表
-        refreshBackupList()
-    } catch (err: any) {
-        message.error(`导入失败：${err.message || '未知错误'}`)
-    } finally {
-        importLoading.value = false
-    }
-}
-
 // ==================== 重置 ====================
+
+const PREFERENCE_STORAGE_KEYS = [
+    'SystemStore',
+    'BackgroundStore',
+    'CustomShortcutStore',
+    'MainLayoutStore'
+]
 
 const handleReset = () => {
     Modal.confirm({
@@ -208,28 +222,13 @@ const handleReset = () => {
         okButtonProps: { danger: true },
         cancelText: '取消',
         onOk: () => {
-            // 清空 BreadJ 相关的 localStorage 数据
-            const keys: string[] = []
-            for (let i = 0; i < localStorage.length; i += 1) {
-                const key = localStorage.key(i)
-                if (key && !key.startsWith('breadj/preferences-backup-')) {
-                    keys.push(key)
-                }
-            }
-            keys.forEach((key) => localStorage.removeItem(key))
+            PREFERENCE_STORAGE_KEYS.forEach((storageKey) => {
+                localStorage.removeItem(storageKey)
+            })
             message.success('已重置为默认设置，即将刷新页面')
             setTimeout(() => window.location.reload(), 800)
         }
     })
-}
-
-// ==================== 备份管理 ====================
-
-const backupList = ref<BackupRecord[]>(getBackupList())
-
-/** 刷新备份列表 */
-const refreshBackupList = () => {
-    backupList.value = getBackupList()
 }
 
 /** 恢复指定备份 */
@@ -281,7 +280,9 @@ const handleClearAllBackups = () => {
                 <a-form-item>
                     <a-checkbox v-model:checked="exportIncludeSensitive">
                         包含敏感配置
-                        <a-tooltip title="如自定义 TTS 服务地址，可能含内网信息，导出后请谨慎保管文件">
+                        <a-tooltip
+                            title="如自定义 TTS 服务地址，可能含内网信息，导出后请谨慎保管文件"
+                        >
                             <span style="color: #faad14; margin-left: 4px">(?)</span>
                         </a-tooltip>
                     </a-checkbox>
@@ -307,15 +308,13 @@ const handleClearAllBackups = () => {
                             placeholder="再次输入密码"
                             autocomplete="new-password"
                         />
-                        <div
-                            v-if="
-                                exportPasswordConfirm &&
-                                exportPassword !== exportPasswordConfirm
-                            "
-                            style="color: #ff4d4f; font-size: 12px; margin-top: 4px"
+                        <a-typography-text
+                            v-if="exportPasswordConfirm && exportPassword !== exportPasswordConfirm"
+                            type="danger"
+                            style="display: block; margin-top: 4px; font-size: 12px"
                         >
                             两次密码不一致
-                        </div>
+                        </a-typography-text>
                     </a-form-item>
                 </template>
 
@@ -347,7 +346,7 @@ const handleClearAllBackups = () => {
                             选择 JSON 文件
                         </a-button>
                     </a-upload>
-                    <div style="color: rgba(0, 0, 0, 0.45); font-size: 12px; margin-top: 4px">
+                    <div class="import-hint">
                         支持加密和非加密配置文件，导入前会自动备份当前配置
                     </div>
                 </a-form-item>
@@ -370,18 +369,19 @@ const handleClearAllBackups = () => {
                     </a-button>
                 </a-form-item>
                 <a-form-item v-if="backupList.length === 0">
-                    <a-empty description="暂无备份记录" :image-style="{ height: '40px' }" />
+                    <a-empty description="暂无备份记录" :styles="{ image: { height: '40px' } }" />
                 </a-form-item>
-                <a-list
+                <a-listy
                     v-else
-                    size="small"
-                    :data-source="backupList"
-                    :style="{ maxHeight: '200px', overflowY: 'auto' }"
+                    :items="backupList"
+                    :row-key="(item: BackupRecord) => item.key"
+                    :height="200"
+                    :styles="{ item: { paddingBlock: '6px', paddingInline: '8px' } }"
                 >
-                    <template #renderItem="{ item }">
-                        <a-list-item>
-                            <span>{{ item.date }}</span>
-                            <template #actions>
+                    <template #itemRender="item">
+                        <a-flex align="center" justify="space-between" gap="small">
+                            <span class="backup-date">{{ item.date }}</span>
+                            <a-space size="small">
                                 <a-popconfirm
                                     :title="`恢复到 ${item.date} 的配置？`"
                                     ok-text="确认恢复"
@@ -411,10 +411,10 @@ const handleClearAllBackups = () => {
                                         />
                                     </a-tooltip>
                                 </a-popconfirm>
-                            </template>
-                        </a-list-item>
+                            </a-space>
+                        </a-flex>
                     </template>
-                </a-list>
+                </a-listy>
             </a-form>
         </a-collapse-panel>
 
@@ -434,6 +434,8 @@ const handleClearAllBackups = () => {
     <a-modal
         v-model:open="importPasswordModalOpen"
         title="该文件已加密"
+        centered
+        width="min(420px, calc(100vw - 24px))"
         ok-text="确认"
         cancel-text="取消"
         @ok="handlePasswordConfirm"
@@ -451,4 +453,15 @@ const handleClearAllBackups = () => {
     </a-modal>
 </template>
 
-<style scoped lang="scss"></style>
+<style scoped lang="scss">
+.import-hint {
+    margin-top: 4px;
+    color: var(--colorTextSecondary);
+    font-size: 12px;
+}
+
+.backup-date {
+    color: var(--colorText);
+    font-size: 13px;
+}
+</style>

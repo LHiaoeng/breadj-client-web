@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, ref, reactive, watchEffect } from 'vue'
+import { reactive, ref, watch } from 'vue'
 import { VideoCameraOutlined, ReloadOutlined } from '@antdv-next/icons'
 import type { SelectProps } from 'antdv-next'
 import { useBackgroundStore, Wallpaper } from '@/store/modules/BackgroundStore'
@@ -89,12 +89,17 @@ const onSourceChange = () => {
     currentPage.value = 1
 }
 
+const hasLoaded = ref(false)
+
 const initGallery = debounce(() => {
     loading.value = true
-    getWallpaperPage(wallpaperPageRequest).then((res) => {
-        loading.value = false
-        Object.assign(backgroundPageData, res.data)
-    })
+    getWallpaperPage(wallpaperPageRequest)
+        .then((res) => {
+            Object.assign(backgroundPageData, res.data)
+        })
+        .finally(() => {
+            loading.value = false
+        })
 }, 300)
 
 const reset = () => {
@@ -116,17 +121,14 @@ const processDictList = (dictCode: string) => {
     try {
         const targetDicList: DictItem[] = getDictItemsByCode(sysDictList.value, dictCode)
 
-        // 确保返回值是一个数组
         if (Array.isArray(targetDicList)) {
             targetList = targetDicList.map((item: DictItem) => ({
                 value: item.value,
                 label: item.name
             }))
-        } else {
-            console.warn('Invalid return type from dictFetcher, expected an array.')
         }
-    } catch (error) {
-        console.error('Error processing dictionary list:', error)
+    } catch {
+        return []
     }
 
     return targetList
@@ -140,7 +142,7 @@ const getBackgroundTypeList = () => {
     backgroundTypeList.value = processDictList(dictConfig.wallpaperType.code)
 }
 
-watchEffect(() => {
+const syncWallpaperRequest = () => {
     Object.assign(wallpaperPageRequest, {
         page: currentPage.value,
         size: currentPageSize.value,
@@ -150,7 +152,30 @@ watchEffect(() => {
         sourceList: [],
         typeList: []
     })
+}
 
+watch(
+    () => props.modalOpen,
+    (open) => {
+        if (!open) return
+        if (background.value) {
+            selectedBackground.value = background.value
+            selectedBackgroundIndex.value = background.value.id
+        }
+        if (!hasLoaded.value) {
+            hasLoaded.value = true
+            getBackgroundSourceList()
+            getBackgroundTypeList()
+            syncWallpaperRequest()
+            initGallery()
+        }
+    },
+    { immediate: true }
+)
+
+watch([currentPage, currentPageSize, keyword, currentType, currentSource], () => {
+    if (!hasLoaded.value) return
+    syncWallpaperRequest()
     initGallery()
 })
 
@@ -174,13 +199,6 @@ const getImageSrc = (wallpaper: Wallpaper) => {
     )
 }
 
-onMounted(() => {
-    initGallery()
-
-    getBackgroundSourceList()
-    getBackgroundTypeList()
-})
-
 const selectImage = (index: number) => {
     selectedBackgroundIndex.value = index
     selectedBackground.value = backgroundPageData.records.find(({ id }) => id === index)
@@ -189,12 +207,6 @@ const selectImage = (index: number) => {
 const handleImageLoad = () => {
     // 图片加载成功处理函数
 }
-
-watchEffect(() => {
-    if (props.modalOpen) {
-        selectedBackground.value = background.value
-    }
-})
 </script>
 
 <template>

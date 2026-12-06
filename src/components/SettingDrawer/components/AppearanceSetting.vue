@@ -68,9 +68,12 @@ const changeColor = (color: string) => {
 </script>
 
 <template>
-    <a-collapse v-model:activeKey="appearanceActiveKey" :expand-icon-placement="expandIconPlacement">
+    <a-collapse
+        v-model:activeKey="appearanceActiveKey"
+        :expand-icon-placement="expandIconPlacement"
+    >
         <a-collapse-panel key="1" header="整体风格设置">
-            <a-space direction="vertical">
+            <a-space orientation="vertical">
                 <a-radio-group v-model:value="themeStyle" :options="themeStyleList" />
             </a-space>
         </a-collapse-panel>
@@ -112,6 +115,7 @@ const changeColor = (color: string) => {
                         </template>
                         <a-tag
                             class="theme-color-block"
+                            variant="solid"
                             :color="item.color"
                             @click="changeColor(item.color)"
                         >
@@ -132,7 +136,7 @@ const changeColor = (color: string) => {
                     </a-form-item>
                     <a-divider />
                     <a-form-item label="当前背景图">
-                        <a-space warp
+                        <a-space wrap
                             ><a
                                 v-if="backgroundStore.background.url"
                                 :href="backgroundStore.background.url"
@@ -159,6 +163,7 @@ const changeColor = (color: string) => {
                         <a-form-item label="主色">
                             <a-tag
                                 class="theme-color-block"
+                                variant="solid"
                                 v-if="backgroundStore.background.dominantColor"
                                 :color="backgroundStore.background.dominantColor"
                                 @click="changeColor(backgroundStore.background.dominantColor)"
@@ -174,6 +179,7 @@ const changeColor = (color: string) => {
                                     v-for="(item, index) in backgroundStore.background.palette"
                                     :key="index"
                                     class="theme-color-block"
+                                    variant="solid"
                                     :color="item"
                                     @click="changeColor(item)"
                                 >
@@ -196,5 +202,12 @@ const changeColor = (color: string) => {
     cursor: pointer;
     align-items: center;
     justify-content: center;
+}
+
+@media (max-width: 767px) {
+    .theme-color-block {
+        width: 28px;
+        height: 28px;
+    }
 }
 </style>

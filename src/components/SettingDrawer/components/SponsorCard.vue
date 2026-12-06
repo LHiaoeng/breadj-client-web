@@ -48,7 +48,7 @@ const showSponsorModal = () => {
         >
             <SponsorList />
         </a-modal>
-        <a-space class="gift_header" direction="vertical">
+        <a-space class="gift_header" orientation="vertical">
             <span>
                 如果您觉得本网站不错，可以请站长喝杯<a-tooltip title="了解一下咖啡">
                     <span class="coffee-emoji" @click="showCoffeeModal">咖啡☕</span>

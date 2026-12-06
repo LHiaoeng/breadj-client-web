@@ -151,7 +151,7 @@ const handleVisibleChange = (bool: boolean) => {
 </template>
 
 <style scoped lang="scss">
-$borderDefaultColor: #d9d9d9;
+$borderDefaultColor: var(--colorBorderSecondary);
 $iconWidth: calc(var(--controlHeight) * 1px);
 
 .shortcut-item {

@@ -80,12 +80,13 @@ const handleOk = () => {
 
 <template>
     <a-modal
-        :visible="visible"
+        :open="visible"
         :title="shortcut ? '编辑快捷方式' : '添加快捷方式'"
         :confirm-loading="false"
+        centered
+        width="min(500px, calc(100vw - 24px))"
         @ok="handleOk"
         @cancel="handleCancel"
-        width="500px"
     >
         <a-form ref="formRef" :model="formState" :rules="rules" layout="vertical">
             <a-form-item label="标题" name="title">

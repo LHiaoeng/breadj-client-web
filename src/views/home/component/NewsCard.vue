@@ -1,5 +1,7 @@
 <script setup lang="ts">
-import { h, onMounted, reactive, ref, watchEffect } from 'vue'
+import { computed, h, onMounted, reactive, ref } from 'vue'
+import { Empty, useBreakpoint } from 'antdv-next'
+import type { ListyRef } from 'antdv-next'
 import { ArrowsAltOutlined, ReloadOutlined, VerticalAlignTopOutlined } from '@antdv-next/icons'
 import IconFont from '@/components/common/IconFont'
 import getWeiboHot from '@/api/news/weibo'
@@ -22,7 +24,7 @@ import getHupuLolNews from '@/api/news/hupu'
 const mainLayoutStore = useMainLayoutStore()
 const router = useRouter()
 
-const { isShowNewsCard, scrollPosition } = storeToRefs(mainLayoutStore)
+const { isShowNewsCard } = storeToRefs(mainLayoutStore)
 
 // 抽象新闻平台配置
 const newsPlatforms = [
@@ -70,11 +72,20 @@ const newsPlatforms = [
     }
 ]
 
-const scrollElement = ref<HTMLElement | null>(null)
-const isScrollShow = ref<boolean>(true)
+const screens = useBreakpoint()
+const isMobile = computed(() => !screens.value.md)
+const listHeight = computed(() => (isMobile.value ? 124 : 136))
+const listyStyles = computed(() => ({
+    item: {
+        paddingBlock: '6px',
+        paddingInline: isMobile.value ? '10px' : '14px'
+    }
+}))
+
+const listyRef = ref<ListyRef | null>(null)
 
 const backTop = () => {
-    scrollElement.value?.scrollTo({ top: 0, behavior: 'smooth' })
+    listyRef.value?.scrollTo({ top: 0 })
 }
 
 // 动态生成 tabList
@@ -88,6 +99,27 @@ const contentList = reactive<Record<string, any[]>>({})
 
 const key = ref(newsPlatforms[0].key)
 const loading = ref(false)
+let requestSeq = 0
+const simpleEmptyImage = Empty.PRESENTED_IMAGE_SIMPLE
+
+const currentItems = computed(() => {
+    const rawList = contentList[key.value] || []
+    const list =
+        key.value === 'lolMythicShop' ? rawList.filter((entry) => entry.type === 'item') : rawList
+    return list.map((item, idx) => ({
+        ...item,
+        _rank: idx + 1
+    }))
+})
+
+const getRowKey = (item: any, index: number) => item.anchorId || item.id || item.url || index
+
+const getRankClass = (rank: number) => {
+    if (rank === 1) return 'rank-top-1'
+    if (rank === 2) return 'rank-top-2'
+    if (rank === 3) return 'rank-top-3'
+    return ''
+}
 
 /**
  * 新闻类型数据存放
@@ -164,12 +196,18 @@ const fetchNews = async (platformKey: string) => {
     const platform = newsPlatforms.find((p) => p.key === platformKey)
     if (!platform) return
 
-    loading.value = true
+    requestSeq += 1
+    const currentSeq = requestSeq
+    if (key.value === platformKey) {
+        loading.value = true
+    }
     try {
         const ret = await platform.fetchMethod()
+        if (currentSeq !== requestSeq) return
 
+        let nextItems: any[] = []
         if (platformKey === 'lol' && Array.isArray(ret.data)) {
-            ret.data = ret.data.map((tempOne) => {
+            nextItems = ret.data.map((tempOne) => {
                 // 计算tag样式,遍历查找sTagIds数组里的id
                 let backKey = lolTagIdsTagsKey.ndefault
 
@@ -202,16 +240,19 @@ const fetchNews = async (platformKey: string) => {
 
                 return newItem
             })
+        } else if (platformKey === 'lolMythicShop') {
+            nextItems = formatMythicShopDataForNewsCard(ret.data as any)
+        } else {
+            nextItems = Array.isArray(ret.data) ? ret.data : []
         }
 
-        // 处理神话商店数据
-        if (platformKey === 'lolMythicShop') {
-            contentList[platformKey] = formatMythicShopDataForNewsCard(ret.data as any)
-        } else {
-            contentList[platformKey] = Array.isArray(ret.data) ? ret.data : []
+        if (currentSeq === requestSeq) {
+            contentList[platformKey] = nextItems
         }
     } finally {
-        loading.value = false
+        if (currentSeq === requestSeq) {
+            loading.value = false
+        }
     }
 }
 
@@ -237,72 +278,85 @@ const onTabChange = (value: string, type: string) => {
     backTop()
 }
 
-watchEffect(() => {
-    // 监听scrollPosition 不等于 0 时，news-card隐藏
-    if (isShowNewsCard) {
-        isScrollShow.value = scrollPosition.value === 0
-    }
-})
-
 onMounted(() => {
-    scrollElement.value = document.querySelector('.ant-card-body')
-
-    // 初始化加载所有平台的新闻数据
-    // newsPlatforms.forEach((platform) => fetchNews(platform.key))
     fetchNews(key.value)
 })
 </script>
 
 <template>
-    <div class="news-card" v-if="isShowNewsCard">
+    <div v-if="isShowNewsCard" class="news-card">
         <a-card
             variant="borderless"
             class="news-card-inner"
             :tab-list="tabList"
             :active-tab-key="key"
             :loading="loading"
-            :styles="{ body: { height: '128px', overflowY: 'auto', position: 'relative' } }"
+            :styles="{ body: { padding: 0, position: 'relative' } }"
             size="small"
-            @tabChange="(key) => onTabChange(key, 'key')"
+            @tabChange="(tabKey) => onTabChange(tabKey, 'key')"
         >
             <template #tabBarExtraContent>
-                <a-space warp>
+                <a-space :size="2" class="news-card-actions">
                     <a-button
-                        type="text"
                         v-if="key === 'lolMythicShop'"
+                        type="text"
                         size="small"
                         title="打开神话商店页面"
+                        aria-label="打开神话商店页面"
                         @click="goToMythicShop('', router)"
-                        ><ArrowsAltOutlined
-                    /></a-button>
-                    <a-button type="text" size="small" title="刷新" @click="refreshNew"
-                        ><ReloadOutlined
-                    /></a-button>
-                    <a-button type="text" size="small" title="回到顶部" @click="backTop"
-                        ><VerticalAlignTopOutlined
-                    /></a-button>
+                    >
+                        <ArrowsAltOutlined />
+                    </a-button>
+                    <a-button
+                        type="text"
+                        size="small"
+                        title="刷新"
+                        aria-label="刷新"
+                        @click="refreshNew"
+                    >
+                        <ReloadOutlined />
+                    </a-button>
+                    <a-button
+                        type="text"
+                        size="small"
+                        title="回到顶部"
+                        aria-label="回到顶部"
+                        @click="backTop"
+                    >
+                        <VerticalAlignTopOutlined />
+                    </a-button>
                 </a-space>
             </template>
 
-            <a-list size="small" :key="key" :data-source="contentList[key]">
-                <template #renderItem="{ item, index }">
-                    <a-list-item v-if="key === 'lolMythicShop' && item.type === 'item'">
-                        <template #actions>
-                            <span :title="item.price + '神话精粹'">
-                                <div class="icon">
-                                    <img
-                                        class="lolMythicEssence"
-                                        src="http://oss.breadj.com/lol/currency/icons/mythic.svg"
-                                        :alt="item.price + '神话精粹'"
-                                    />
-                                </div>
-                                {{ item.price }}
-                            </span>
-                            <span>剩余 {{ item.timeUntilRefresh }}</span>
-                        </template>
-                        <a-flex justify="center" class="item-content">
-                            <span class="rank">{{ index + 1 }}</span>
+            <a-empty
+                v-if="!loading && currentItems.length === 0"
+                :image="simpleEmptyImage"
+                description="暂无资讯数据"
+                class="news-empty"
+            />
+            <a-listy
+                v-else
+                ref="listyRef"
+                :key="key"
+                :items="currentItems"
+                :row-key="getRowKey"
+                :height="listHeight"
+                :styles="listyStyles"
+            >
+                <template #itemRender="item">
+                    <a-flex
+                        v-if="key === 'lolMythicShop'"
+                        align="center"
+                        justify="space-between"
+                        gap="small"
+                        class="news-row"
+                    >
+                        <a-flex align="center" class="item-content">
+                            <span class="rank" :class="getRankClass(item._rank)">{{
+                                item._rank
+                            }}</span>
                             <a-tag
+                                class="news-tag"
                                 :color="
                                     item.groupName === '每日轮换'
                                         ? 'orange'
@@ -321,59 +375,111 @@ onMounted(() => {
                                     item.isChromas
                                 )"
                                 :key="tagIndex"
+                                class="news-tag"
                                 :color="tag.color"
                             >
                                 {{ tag.text }}
                             </a-tag>
                             <a
-                                target="_blank"
-                                @click="goToMythicShop(item.anchorId, router)"
+                                href="javascript:void(0)"
+                                class="news-title-link"
                                 :title="item.title"
+                                @click.prevent="goToMythicShop(item.anchorId, router)"
                             >
                                 {{ item.title }}
                             </a>
                         </a-flex>
-                    </a-list-item>
-                    <a-list-item v-else>
-                        <template #actions>
-                            <span>{{ item.replies ? item.replies + ' / ' : '' }}{{ item.num }}</span
-                            ><span v-if="item.timestamp">{{ formatTime(item.timestamp) }}</span>
-                        </template>
-                        <a-flex justify="center" class="item-content">
-                            <span class="rank">{{ index + 1 }}</span>
+                        <a-space :size="10" class="news-item-actions">
+                            <span class="meta-item mythic-price" :title="`${item.price}神话精粹`">
+                                <span class="icon">
+                                    <img
+                                        class="lolMythicEssence"
+                                        src="https://oss.breadj.com/lol/currency/icons/mythic.svg"
+                                        :alt="`${item.price}神话精粹`"
+                                    />
+                                </span>
+                                <span>{{ item.price }}</span>
+                            </span>
+                            <span class="meta-item">剩余 {{ item.timeUntilRefresh }}</span>
+                        </a-space>
+                    </a-flex>
+                    <a-flex
+                        v-else
+                        align="center"
+                        justify="space-between"
+                        gap="small"
+                        class="news-row"
+                    >
+                        <a-flex align="center" class="item-content">
+                            <span class="rank" :class="getRankClass(item._rank)">{{
+                                item._rank
+                            }}</span>
+                            <a-tag
+                                v-if="key === 'lol' && item.tag"
+                                class="news-tag"
+                                :color="
+                                    item.tag === '视频'
+                                        ? 'orange'
+                                        : item.tag === '新闻'
+                                        ? 'green'
+                                        : 'blue'
+                                "
+                            >
+                                {{ item.tag }}
+                            </a-tag>
                             <a-popover
-                                :title="item.title"
                                 v-if="key === 'zhihu'"
+                                :title="item.title"
                                 :styles="{
                                     root: { maxWidth: 'min(520px, calc(100vw - 24px))' },
                                     container: { maxHeight: '300px', overflow: 'auto' }
                                 }"
-
                             >
                                 <template #content>
                                     {{ item.excerpt || '暂无摘要' }}
                                 </template>
-                                <a target="_blank" :href="item.url"> {{ item.title }}</a>
+                                <a
+                                    class="news-title-link"
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    :href="item.url"
+                                    :title="item.title"
+                                >
+                                    {{ item.title }}
+                                </a>
                             </a-popover>
-                            <a target="_blank" v-else :href="item.url" :title="item.title">
-                                <span v-if="key === 'lol'">
-                                    <a-tag color="orange" v-if="item.tag === '视频'">视频</a-tag>
-                                    <a-tag color="green" v-else-if="item.tag === '新闻'"
-                                        >新闻</a-tag
-                                    >
-                                    <a-tag color="blue" v-else>{{ item.tag }}</a-tag>
-                                </span>
-                                {{ item.title }}</a
+                            <a
+                                v-else
+                                class="news-title-link"
+                                target="_blank"
+                                rel="noopener noreferrer"
+                                :href="item.url"
+                                :title="item.title"
                             >
-                            <div class="icon" :class="key" v-if="item.extra?.icon?.url">
+                                {{ item.title }}
+                            </a>
+                            <span v-if="item.extra?.icon?.url" class="hot-badge-icon" :class="key">
                                 <img
                                     :src="`/rest/proxy/proxy-image?url=${item.extra?.icon?.url}`"
+                                    alt=""
                                 />
-                            </div>
+                            </span>
                         </a-flex>
-                    </a-list-item>
+                        <a-space
+                            v-if="item.replies || item.num || item.timestamp"
+                            :size="8"
+                            class="news-item-actions"
+                        >
+                            <span v-if="item.replies || item.num" class="meta-item">
+                                {{ item.replies ? `${item.replies} / ` : '' }}{{ item.num }}
+                            </span>
+                            <span v-if="item.timestamp" class="meta-item">
+                                {{ formatTime(item.timestamp) }}
+                            </span>
+                        </a-space>
+                    </a-flex>
                 </template>
-            </a-list>
+            </a-listy>
         </a-card>
     </div>
 </template>
@@ -384,120 +490,180 @@ onMounted(() => {
         background: var(--colorBgContainer);
         border: 1px solid var(--colorBorderSecondary);
         border-radius: calc(var(--borderRadiusLG, 8) * 1px);
+        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.08);
         backdrop-filter: blur(12px) saturate(140%);
+
+        :deep(.ant-card-head) {
+            min-height: 42px;
+            padding-inline: 14px;
+            border-bottom-color: var(--colorBorderSecondary);
+        }
+
+        :deep(.ant-card-head-tabs) {
+            margin-bottom: -1px;
+        }
+
+        :deep(.ant-tabs-tab) {
+            padding-block: 10px;
+            font-size: 13px;
+        }
     }
+
+    .news-card-actions {
+        flex-shrink: 0;
+    }
+
+    .news-empty {
+        margin-block: 24px;
+    }
+
+    .news-row {
+        min-width: 0;
+    }
+
     .item-content {
-        .news-popover {
-            width: var(--mainContentWidth) !important;
-        }
-
-        .news-inner {
-            max-height: 100px;
-            overflow: auto;
-        }
-
-        &:deep(.anticon) {
-            margin-right: 4px;
-        }
-
-        .anticon {
-            margin-right: 4px;
-        }
+        flex: 1;
+        gap: 6px;
+        min-width: 0;
 
         .rank {
-            display: inline-block;
-            width: 20px;
+            display: inline-flex;
             flex-shrink: 0;
-            margin-right: 6px;
+            align-items: center;
+            justify-content: center;
+            width: 20px;
+            height: 20px;
+            color: var(--colorTextSecondary);
             font-weight: 600;
-            text-align: center;
-            color: #ff8200;
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+            border-radius: 5px;
+
+            &.rank-top-1 {
+                color: #ff4d4f;
+                background: rgba(255, 77, 79, 0.12);
+            }
+
+            &.rank-top-2 {
+                color: #fa8c16;
+                background: rgba(250, 140, 22, 0.14);
+            }
+
+            &.rank-top-3 {
+                color: #d48806;
+                background: rgba(250, 173, 20, 0.16);
+            }
         }
 
-        a {
-            color: inherit;
+        .news-tag {
+            flex-shrink: 0;
+            margin-inline-end: 0;
+            padding-inline: 6px;
+            font-size: 11px;
+            line-height: 18px;
+        }
+
+        .news-title-link {
+            flex: 0 1 auto;
+            min-width: 0;
+            overflow: hidden;
+            color: var(--colorText);
+            font-size: 13px;
+            line-height: 1.45;
+            white-space: nowrap;
+            text-overflow: ellipsis;
+            cursor: pointer;
+            transition: color 0.18s ease;
 
             &:hover {
-                color: #eb7350;
+                color: var(--primaryColor);
             }
         }
 
-        .icon {
-            margin-left: 4px;
-            margin-top: -2px;
-            display: inline-block;
-            height: 24px;
+        .hot-badge-icon {
+            display: inline-flex;
+            flex-shrink: 0;
+            align-items: center;
+            height: 16px;
 
             img {
-                transition: transform 0.3s ease-in-out;
+                display: block;
+                width: auto;
                 height: 100%;
+                object-fit: contain;
             }
-        }
-
-        .bilibili {
-            transform: scale(0.6);
-        }
-
-        .zhihu {
-            transform: scale(0.7);
         }
     }
 
-    .ant-list-item-action {
+    .news-item-actions {
+        flex-shrink: 0;
+        color: var(--colorTextSecondary);
+        font-size: 12px;
+        font-variant-numeric: tabular-nums;
+        white-space: nowrap;
+
+        .meta-item {
+            display: inline-flex;
+            gap: 4px;
+            align-items: center;
+        }
+
+        .mythic-price {
+            color: var(--colorText);
+            font-weight: 500;
+        }
+
         .icon {
-            display: inline-block;
+            display: inline-flex;
+            align-items: center;
+            height: 15px;
 
             img {
-                transition: transform 0.3s ease-in-out;
+                display: block;
                 height: 100%;
-            }
-
-            .lolMythicEssence {
-                margin-top: -6px;
-                transform: scale(0.9);
             }
         }
     }
 }
+
 @media (max-width: 767px) {
     .news-card {
-        :deep(.ant-card-head) {
-            padding-inline: 10px;
+        .news-card-inner {
+            :deep(.ant-card-head) {
+                min-height: 38px;
+                padding-inline: 10px;
+            }
+
+            :deep(.ant-tabs-tab) {
+                padding-block: 8px;
+                font-size: 12px;
+            }
         }
 
-        :deep(.ant-card-body) {
-            padding: 6px 10px;
-        }
-
-        :deep(.ant-list-item) {
+        .news-row {
             flex-wrap: wrap;
-            gap: 4px 8px;
-            padding-inline: 2px;
-        }
-
-        :deep(.ant-list-item-action) {
-            margin-inline-start: auto;
-            font-size: 12px;
+            gap: 2px 8px;
         }
 
         .item-content {
-            flex: 1;
-            min-width: 0;
-            align-items: center;
+            flex: 1 1 100%;
             max-width: 100%;
 
             .rank {
                 width: 18px;
-                margin-right: 4px;
-                font-size: 12px;
+                height: 18px;
+                font-size: 11px;
             }
 
-            a {
+            .news-title-link {
                 font-size: 13px;
-                overflow: hidden;
-                text-overflow: ellipsis;
-                white-space: nowrap;
             }
+        }
+
+        .news-item-actions {
+            margin-inline-start: auto;
+            padding-left: 24px;
+            font-size: 11px;
         }
     }
 }

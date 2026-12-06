@@ -19,30 +19,43 @@ const { voices, speeds, pitches, styles } = edgeTTSOptions
 
 // DUI TTS 选项
 const duiVoices = ref<any[]>([])
+const duiVoicesLoading = ref(false)
+let hasLoadedDuiVoices = false
 const duiAudioTypes = reactive([
     { value: 'wav', label: 'WAV格式' },
     { value: 'mp3', label: 'MP3格式' }
 ])
 
-// 加载DUI语音选项
-const loadDuiVoiceOptions = async () => {
+// 按需加载 DUI 语音选项
+const loadDuiVoiceOptions = async (force = false) => {
+    if (hasLoadedDuiVoices && !force) return
+    hasLoadedDuiVoices = true
+    duiVoicesLoading.value = true
     try {
         const options = await DuiTtsService.fetchVoiceOptions()
         duiVoices.value = options.map((option) => ({
             value: option.voiceId,
             label: `${option.displayName} (${option.description})`
         }))
-    } catch (error) {
-        console.error('获取DUI语音选项失败:', error)
-        // 设置一些默认选项以防API失败
+    } catch {
+        // 接口失败时保留默认语音选项兜底
         duiVoices.value = [
             { value: 'qiumum_0gushi', label: '精品秋木 活泼开朗 (适合有声读物等场景)' }
         ]
+    } finally {
+        duiVoicesLoading.value = false
     }
 }
 
-// 初始化时加载DUI语音选项
-loadDuiVoiceOptions()
+watch(
+    ttsServiceProvider,
+    (provider) => {
+        if (provider === TTSServiceProviderValues.DUI) {
+            loadDuiVoiceOptions()
+        }
+    },
+    { immediate: true }
+)
 
 // TTS服务提供商选项 - 通过函数获取
 const ttsServiceProviders = getTTSProviderOptions()
@@ -68,6 +81,7 @@ const ttsServiceProviders = getTTSProviderOptions()
                     <a-select
                         v-model:value="ttsDuiConfig.voiceId"
                         :options="duiVoices"
+                        :loading="duiVoicesLoading"
                         show-search
                         option-filter-prop="label"
                         placeholder="请选择语音角色"
@@ -115,12 +129,13 @@ const ttsServiceProviders = getTTSProviderOptions()
                         v-model:value="ttsEdgeBaseUrl"
                         placeholder="请输入Edge TTS服务基础URL（必填）"
                     />
-                    <div
+                    <a-typography-text
                         v-if="!ttsEdgeBaseUrl || ttsEdgeBaseUrl.trim() === ''"
-                        style="color: red; margin-top: 5px"
+                        type="danger"
+                        style="display: block; margin-top: 4px; font-size: 12px"
                     >
                         请输入有效的 BaseURL，否则 Edge TTS 服务将无法工作
-                    </div>
+                    </a-typography-text>
                 </a-form-item>
 
                 <a-divider />

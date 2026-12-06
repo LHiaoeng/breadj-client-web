@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive } from 'vue'
+import { reactive, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import useDictStore from '@/store/modules/DictStore'
@@ -13,24 +13,16 @@ const { isDailyBackground, backgroundSourceSelectedList, backgroundTypeSelectedL
     storeToRefs(backgroundStore)
 const { sysDictList } = storeToRefs(dictStore)
 
-// 定义标签数据和选择状态
-const wallpaperSourceTagData = reactive<DictItem[]>(
-    getDictItemsByCode(sysDictList.value, dictConfig.wallpaperSource.code)
-)
-const selectedWallpaperSourceTags = reactive(
-    Array.from({ length: wallpaperSourceTagData.length }, () => false)
-)
-const wallpaperTypeTagData = reactive<DictItem[]>(
-    getDictItemsByCode(sysDictList.value, dictConfig.wallpaperType.code)
-)
-const selectedWallpaperTypeTags = reactive(
-    Array.from({ length: wallpaperTypeTagData.length }, () => false)
-)
+// 响应式字典标签数据与选中状态
+const wallpaperSourceTagData = reactive<DictItem[]>([])
+const selectedWallpaperSourceTags = reactive<boolean[]>([])
+const wallpaperTypeTagData = reactive<DictItem[]>([])
+const selectedWallpaperTypeTags = reactive<boolean[]>([])
 
-// 配置对象，用于管理不同标签的差异部分
 const tagConfig = {
     wallpaperType: {
         label: '背景图片类型',
+        dictCode: dictConfig.wallpaperType.code,
         selectedList: backgroundTypeSelectedList,
         selectTags: selectedWallpaperTypeTags,
         tagData: wallpaperTypeTagData,
@@ -38,41 +30,61 @@ const tagConfig = {
     },
     wallpaperSource: {
         label: '背景图片来源',
+        dictCode: dictConfig.wallpaperSource.code,
         selectedList: backgroundSourceSelectedList,
         selectTags: selectedWallpaperSourceTags,
         tagData: wallpaperSourceTagData,
         setter: backgroundStore.setBackgroundSourceSelectedList
     }
+} as const
+
+type TagName = keyof typeof tagConfig
+
+const syncTagGroup = (tagName: TagName) => {
+    const { dictCode, selectedList, selectTags, tagData, setter } = tagConfig[tagName]
+    const nextItems = getDictItemsByCode(sysDictList.value, dictCode)
+    const items = Array.isArray(nextItems) ? nextItems : []
+
+    if (items.length === 0) {
+        tagData.splice(0, tagData.length)
+        selectTags.splice(0, selectTags.length)
+        return
+    }
+
+    tagData.splice(0, tagData.length, ...items)
+
+    const validValues = new Set(
+        items.map((item) => parseInt(item.value, 10)).filter((n) => !Number.isNaN(n))
+    )
+    const nextSelectedSet = new Set(
+        (selectedList.value || []).map(Number).filter((n) => validValues.has(n))
+    )
+
+    selectTags.splice(
+        0,
+        selectTags.length,
+        ...items.map((item) => nextSelectedSet.has(parseInt(item.value, 10)))
+    )
+
+    setter(Array.from(nextSelectedSet))
 }
 
-// 初始化标签选择状态
-const initTags = (tagName: string) => {
-    const { selectedList, selectTags, tagData, setter } = tagConfig[tagName]
-    const selectedSet = new Set(selectedList.value.map(Number))
+watch(
+    sysDictList,
+    () => {
+        ;(Object.keys(tagConfig) as TagName[]).forEach((tagName) => {
+            syncTagGroup(tagName)
+        })
+    },
+    { immediate: true, deep: true }
+)
 
-    selectTags.forEach((_, i) => {
-        selectTags[i] = selectedSet.has(parseInt(tagData[i].value, 10))
-    })
-
-    // 清理无效值
-    const validValues = tagData.map(({ value }) => parseInt(value, 10))
-
-    // 删除selectedSet不存在validValues中的值
-    selectedSet.forEach((value) => {
-        if (!validValues.includes(value)) {
-            selectedSet.delete(value)
-        }
-    })
-
-    setter(Array.from(selectedSet))
-}
-
-// 处理标签变化
-const handleTagChange = (value: string, checked: boolean, tagName: string) => {
+const handleTagChange = (value: string, checked: boolean, tagName: TagName) => {
     const { selectedList, setter } = tagConfig[tagName]
     const number = parseInt(value, 10)
-    const selectedSet: Set<number> = new Set(selectedList.value)
+    if (Number.isNaN(number)) return
 
+    const selectedSet: Set<number> = new Set(selectedList.value)
     if (checked) {
         selectedSet.add(number)
     } else {
@@ -81,11 +93,6 @@ const handleTagChange = (value: string, checked: boolean, tagName: string) => {
 
     setter(Array.from(selectedSet))
 }
-
-onMounted(() => {
-    // 初始化所有标签
-    Object.keys(tagConfig).forEach((key) => initTags(key))
-})
 </script>
 
 <template>
@@ -101,9 +108,9 @@ onMounted(() => {
             <a-space :size="[0, 8]" wrap>
                 <a-checkable-tag
                     v-for="({ name, value }, index) in config.tagData"
-                    :key="index"
+                    :key="value || index"
                     v-model:checked="config.selectTags[index]"
-                    @change="(checked) => handleTagChange(value, checked, tagName)"
+                    @change="(checked) => handleTagChange(value, checked, tagName as TagName)"
                 >
                     {{ name }}
                 </a-checkable-tag>
