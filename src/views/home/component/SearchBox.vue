@@ -1,7 +1,7 @@
 <script setup lang="ts">
-import { computed, ref, watch } from 'vue'
-import type { SizeType } from 'antdv-next'
-import { GlobalOutlined } from '@antdv-next/icons'
+import { computed, h, ref, watch } from 'vue'
+import type { SelectProps, SizeType } from 'antdv-next'
+import { GlobalOutlined, SearchOutlined } from '@antdv-next/icons'
 import { storeToRefs } from 'pinia'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 import { useSystemStore } from '@/store/modules/SystemStore'
@@ -22,10 +22,38 @@ const selectedEngine = ref<string>(defaultSearchEngine.value)
 const searchInputSize = ref<SizeType>('large')
 const showShadow = ref(false)
 const searchInputRef = ref<{ blur?: () => void } | null>(null)
+let skipNextEnterSearch = false
+
+const engineMap = new Map(searchEngines.map((engine) => [engine.id, engine]))
+const getEngineById = (id: unknown) => engineMap.get(String(id ?? ''))
+
+const engineOptions: SelectProps['options'] = searchEngines.map((engine) => ({
+    value: engine.id,
+    label: engine.name,
+    icon: engine.icon,
+    disabled: !engine.available
+}))
 
 watch(defaultSearchEngine, (newEngine) => {
-    selectedEngine.value = newEngine
+    if (newEngine && newEngine !== selectedEngine.value) {
+        selectedEngine.value = newEngine
+    }
 })
+
+const handleEngineChange: SelectProps['onChange'] = async (value) => {
+    const nextEngine = String(value ?? '')
+    if (!nextEngine) return
+
+    if (nextEngine !== defaultSearchEngine.value) {
+        systemStore.setDefaultSearchEngine(nextEngine)
+    }
+
+    if (keyword.value.trim()) {
+        await getSuggestionService(nextEngine, keyword.value)
+    } else {
+        suggestionStore.setSuggestions([])
+    }
+}
 
 const searchInputFocus = () => {
     showShadow.value = true
@@ -41,19 +69,40 @@ const handleDimmerClick = () => {
 }
 
 const searchInputChange = debounceRef(async () => {
+    if (!keyword.value.trim()) {
+        suggestionStore.setSuggestions([])
+        return
+    }
     await getSuggestionService(selectedEngine.value, keyword.value)
 }, 200)
 
-const onSearch = (searchValue: string, e?: MouseEvent) => {
-    if (e && e.type === 'click' && e.target instanceof HTMLInputElement) {
-        return
-    }
+const handleClear = () => {
+    suggestionStore.setSuggestions([])
+}
 
-    const usrEngine = searchEngines.find((engine) => engine.id === selectedEngine.value)
+const onSearch = (searchValue: string) => {
+    const usrEngine = getEngineById(selectedEngine.value)
     if (usrEngine) {
-        const url = `${usrEngine.url}${encodeURIComponent(searchValue)}`
+        const url = `${usrEngine.url}${encodeURIComponent(searchValue ?? '')}`
         window.open(url, '_blank')
     }
+}
+
+const handleSelect = (value: string) => {
+    skipNextEnterSearch = true
+    queueMicrotask(() => {
+        skipNextEnterSearch = false
+    })
+    onSearch(String(value ?? ''))
+}
+
+const handleKeydown = (e: KeyboardEvent) => {
+    if (e.key !== 'Enter' || e.isComposing) return
+    if (skipNextEnterSearch) {
+        skipNextEnterSearch = false
+        return
+    }
+    onSearch(keyword.value)
 }
 
 const scrollProgress = computed(() => Math.min(Math.max(scrollPosition.value, 0), 200) / 200)
@@ -71,41 +120,61 @@ const searchBoxStyle = computed(() => ({
                 <a-select
                     v-model:value="selectedEngine"
                     class="engine-select"
+                    :options="engineOptions"
+                    :classes="{ popup: { root: 'engine-select-popup' } }"
                     :popup-match-select-width="false"
+                    @change="handleEngineChange"
                 >
-                    <a-select-option
-                        v-for="engine in searchEngines"
-                        :key="engine.id"
-                        :value="engine.id"
-                        :disabled="!engine.available"
-                    >
+                    <template #labelRender="{ value, label }">
                         <span class="engine-option">
-                            <IconFont v-if="engine.icon" class="icon" :type="engine.icon" />
+                            <IconFont
+                                v-if="getEngineById(value)?.icon"
+                                class="icon"
+                                :type="getEngineById(value)!.icon!"
+                            />
                             <GlobalOutlined v-else class="icon" />
-                            <span class="engine-name">{{ engine.name }}</span>
+                            <span class="engine-name">{{
+                                getEngineById(value)?.name ?? label
+                            }}</span>
                         </span>
-                    </a-select-option>
+                    </template>
+                    <template #optionRender="{ option }">
+                        <span class="engine-option">
+                            <IconFont
+                                v-if="getEngineById(option.value)?.icon"
+                                class="icon"
+                                :type="getEngineById(option.value)!.icon!"
+                            />
+                            <GlobalOutlined v-else class="icon" />
+                            <span class="engine-name">{{
+                                getEngineById(option.value)?.name ?? option.label
+                            }}</span>
+                        </span>
+                    </template>
                 </a-select>
                 <a-auto-complete
                     ref="searchInputRef"
                     v-model:value="keyword"
+                    class="search-auto-complete"
+                    placeholder="搜索全网内容..."
+                    allow-clear
                     :options="suggestionStore.suggestions"
                     :backfill="true"
                     :default-active-first-option="false"
-                    style="width: 100%"
                     @focus="searchInputFocus"
                     @blur="searchInputBlur"
                     @change="searchInputChange"
-                    @select="onSearch"
-                >
-                    <a-input-search
-                        allow-clear
-                        enter-button
-                        placeholder="搜索全网内容..."
-                        :size="searchInputSize"
-                        @search="onSearch"
-                    />
-                </a-auto-complete>
+                    @clear="handleClear"
+                    @select="handleSelect"
+                    @keydown="handleKeydown"
+                />
+                <a-button
+                    type="primary"
+                    class="search-submit-btn"
+                    :icon="h(SearchOutlined)"
+                    aria-label="搜索"
+                    @click="onSearch(keyword)"
+                />
             </a-space-compact>
         </div>
     </div>
@@ -151,16 +220,36 @@ const searchBoxStyle = computed(() => ({
             flex: 0 0 auto;
         }
 
+        .search-auto-complete {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .search-submit-btn {
+            flex: 0 0 auto;
+        }
+
         .engine-option {
-            display: inline-flex;
-            gap: 4px;
+            display: flex;
+            gap: calc(var(--marginXS, 8) * 1px);
             align-items: center;
+            line-height: inherit;
         }
 
         .icon {
             flex-shrink: 0;
         }
     }
+}
+
+:global(.engine-select-popup .engine-option) {
+    display: inline-flex;
+    gap: calc(var(--marginXS, 8) * 1px);
+    align-items: center;
+}
+
+:global(.engine-select-popup .engine-option .icon) {
+    flex-shrink: 0;
 }
 
 @media (max-width: 767px) {
@@ -174,6 +263,10 @@ const searchBoxStyle = computed(() => ({
                 :deep(.ant-select-content),
                 :deep(.ant-select-selection-item) {
                     padding-inline-end: 16px;
+
+                    .engine-option {
+                        gap: 0;
+                    }
 
                     .engine-name {
                         display: none;

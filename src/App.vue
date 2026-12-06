@@ -49,6 +49,7 @@ const themeVariables = computed<Record<string, string | number>>(() => {
         '--controlHeight': t.controlHeight,
         '--controlHeightLG': t.controlHeightLG,
         '--margin': t.margin,
+        '--marginXS': t.marginXS,
         '--marginLG': t.marginLG,
         '--padding': t.padding,
         '--colorBgContainer': t.colorBgContainer,
