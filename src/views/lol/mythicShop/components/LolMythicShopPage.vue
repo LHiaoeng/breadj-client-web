@@ -662,8 +662,9 @@ onMounted(async () => {
                                     <a-typography-text
                                         class="product-name-text"
                                         :ellipsis="{ tooltip: item.shopItemName }"
-                                        :content="item.shopItemName"
-                                    />
+                                    >
+                                        {{ item.shopItemName }}
+                                    </a-typography-text>
                                     <a-popover
                                         v-if="hasSameSeriesChromas(item)"
                                         placement="top"

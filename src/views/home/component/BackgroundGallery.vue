@@ -228,8 +228,9 @@ watchEffect(() => {
                 <a-typography-paragraph
                     class="attribution"
                     :ellipsis="{ rows: 3, tooltip: selectedBackground.description }"
-                    :content="selectedBackground.description"
-                />
+                >
+                    {{ selectedBackground.description }}
+                </a-typography-paragraph>
 
                 <div class="copyright ellipsisContent">
                     <a-space>

@@ -1,15 +1,12 @@
 <script setup lang="ts">
 import { ref, computed } from 'vue'
 import { PrestigeChroma } from '@/types/lol/prestige-chroma.d'
-import usePrestigeChromaHubStore from '@/store/modules/PrestigeChromaHubStore'
-import { PictureOutlined } from '@antdv-next/icons'
 
 interface Props {
     item: PrestigeChroma
 }
 
 const props = defineProps<Props>()
-const prestigeChromaStore = usePrestigeChromaHubStore()
 
 const visible = ref(false)
 
@@ -24,10 +21,6 @@ const handlePreviewChange = (vis: boolean) => {
 const getBigImageUrl = computed(() => {
     return `https://game.gtimg.cn/images/lol/act/a20230715chromahub/skin/site3-${props.item.instanceId}.jpg`
 })
-
-const setBackground = () => {
-    prestigeChromaStore.setBackgroundUrl(getBigImageUrl.value)
-}
 </script>
 
 <template>
@@ -59,11 +52,10 @@ const setBackground = () => {
             <template #title>
                 <a-typography-paragraph
                     style="min-height: 44px; margin: 0"
-                    :ellipsis="{
-                        rows: 2
-                    }"
-                    :content="item.itemName"
-                />
+                    :ellipsis="{ rows: 2, tooltip: item.itemName }"
+                >
+                    {{ item.itemName }}
+                </a-typography-paragraph>
             </template>
         </a-card-meta>
         <!--        <template #actions>-->
@@ -76,8 +68,8 @@ const setBackground = () => {
         :style="{ display: 'none' }"
         :src="getBigImageUrl"
         :preview="{
-            visible: visible,
-            onVisibleChange: handlePreviewChange
+            open: visible,
+            onOpenChange: handlePreviewChange
         }"
     />
 </template>
