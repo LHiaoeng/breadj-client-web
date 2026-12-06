@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import { onMounted, computed } from 'vue'
 import { getList } from '@/api/lol/prestigeChroma'
-import { message } from 'ant-design-vue'
+import { message } from 'antdv-next'
 import usePrestigeChromaHubStore from '@/store/modules/PrestigeChromaHubStore'
-import { InfoCircleOutlined } from '@ant-design/icons-vue'
+import type { PrestigeChroma } from '@/types/lol/prestige-chroma.d'
+import { InfoCircleOutlined } from '@antdv-next/icons'
 import ItemCard from './ItemCard.vue'
 import ItemCardSkeleton from './ItemCardSkeleton.vue'
 
@@ -52,27 +53,27 @@ const isGroupedByUniverse = computed(() => {
 })
 
 // 获取当前分组数据
-const currentGroupedData = computed(() => {
+const currentGroupedData = computed<Array<[number, PrestigeChroma[]]>>(() => {
     if (prestigeChromaStore.sortType === 'heroDesc' || prestigeChromaStore.sortType === 'heroAsc') {
-        return prestigeChromaStore.sortedByHeroCount
+        return prestigeChromaStore.sortedByHeroCount as Array<[number, PrestigeChroma[]]>
     }
     if (
         prestigeChromaStore.sortType === 'heroIdAsc' ||
         prestigeChromaStore.sortType === 'heroIdDesc'
     ) {
-        return prestigeChromaStore.sortedByHeroId
+        return prestigeChromaStore.sortedByHeroId as Array<[number, PrestigeChroma[]]>
     }
     if (
         prestigeChromaStore.sortType === 'skinLineDesc' ||
         prestigeChromaStore.sortType === 'skinLineAsc'
     ) {
-        return prestigeChromaStore.sortedBySkinLine
+        return prestigeChromaStore.sortedBySkinLine as Array<[number, PrestigeChroma[]]>
     }
     if (
         prestigeChromaStore.sortType === 'universeDesc' ||
         prestigeChromaStore.sortType === 'universeAsc'
     ) {
-        return prestigeChromaStore.sortedByUniverse
+        return prestigeChromaStore.sortedByUniverse as Array<[number, PrestigeChroma[]]>
     }
     return []
 })
@@ -183,7 +184,9 @@ onMounted(() => {
                                 "
                                 trigger="hover"
                             >
-                                <InfoCircleOutlined style="color: #1890ff; margin-left: 2px" />
+                                <InfoCircleOutlined
+                                    style="color: var(--primaryColor, #1890ff); margin-left: 2px"
+                                />
                             </a-popover>
                             ({{ chromas.length }}个臻彩)
                         </span>
@@ -245,7 +248,9 @@ onMounted(() => {
                                 "
                                 trigger="hover"
                             >
-                                <InfoCircleOutlined style="color: #1890ff; margin-left: 2px" />
+                                <InfoCircleOutlined
+                                    style="color: var(--primaryColor, #1890ff); margin-left: 2px"
+                                />
                             </a-popover>
 
                             ({{ chromas.length }}个臻彩)

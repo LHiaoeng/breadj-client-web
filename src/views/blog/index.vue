@@ -49,13 +49,26 @@
 
 <style scoped>
 .blog {
+    --blog-bg: #f8f7f3;
+    --blog-text: #242824;
+    --blog-muted: #545d53;
+    --blog-border: #dadfd7;
+
     display: block;
     min-height: 100%;
     padding: clamp(28px, 6vw, 68px) 20px 24px;
-    color: #242824;
+    color: var(--blog-text);
     font-size: 16px;
     line-height: 1.75;
-    background: #f8f7f3;
+    background: var(--blog-bg);
+    transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+:global([data-theme='dark']) .blog {
+    --blog-bg: #141414;
+    --blog-text: rgba(255, 255, 255, 0.88);
+    --blog-muted: rgba(255, 255, 255, 0.65);
+    --blog-border: rgba(255, 255, 255, 0.12);
 }
 
 .blog > * {
@@ -75,12 +88,12 @@
 
 .blog-header p {
     margin: 12px 0 0;
-    color: #545d53;
+    color: var(--blog-muted);
 }
 
 .blog article {
     padding-block: 22px;
-    border-top: 1px solid #dadfd7;
+    border-top: 1px solid var(--blog-border);
 }
 
 .blog article h2 {
@@ -102,9 +115,9 @@
     flex-wrap: wrap;
     gap: 4px 16px;
     padding-top: 18px;
-    color: #545d53;
+    color: var(--blog-muted);
     font-size: 13px;
-    border-top: 1px solid #dadfd7;
+    border-top: 1px solid var(--blog-border);
 }
 
 .blog-footer a {

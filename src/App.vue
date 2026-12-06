@@ -1,56 +1,118 @@
 <script setup lang="ts">
-// This starter template is using Vue 3 <script setup> SFCs
-// Check out https://v3.vuejs.org/api/sfc-script-setup.html#sfc-script-setup
-import { computed, ref } from 'vue'
-import type { Locale } from 'ant-design-vue/es/locale-provider'
-import zhCN from 'ant-design-vue/es/locale/zh_CN'
+import { computed, onMounted, onUnmounted, ref, watchEffect } from 'vue'
+import type { ConfigProviderProps } from 'antdv-next'
+import zhCN from 'antdv-next/locale/zh_CN'
 import { useSystemStore } from '@/store/modules/SystemStore'
-import { theme } from 'ant-design-vue'
+import { theme, useBreakpoint } from 'antdv-next'
 import { storeToRefs } from 'pinia'
 
-const locale = ref<Locale>(zhCN)
+const locale = ref<ConfigProviderProps['locale']>(zhCN)
 
 const systemStore = useSystemStore()
-const { mainContentWidth, bgOpacity, showTour, isFirstVisit } = storeToRefs(systemStore)
+const { mainContentWidth, bgOpacity, themeStyle, systemPrefersDark, colorPrimary, compactStyle } =
+    storeToRefs(systemStore)
 
-const { useToken } = theme
-const { token } = useToken()
+const screens = useBreakpoint()
 
-const themeVariables = computed(() => {
+const isDarkMode = computed(() => {
+    if (themeStyle.value === 'dark') return true
+    if (themeStyle.value === 'auto') return systemPrefersDark.value
+    return false
+})
+
+const handleSystemThemeChange = (event: MediaQueryListEvent) => {
+    systemStore.setSystemPrefersDark(event.matches)
+}
+
+const configProviderTheme = computed<ConfigProviderProps['theme']>(() => ({
+    algorithm: systemStore.getAlgorithm,
+    token: {
+        colorPrimary: colorPrimary.value
+    }
+}))
+
+const activeToken = computed(() => theme.getDesignToken(configProviderTheme.value))
+
+const responsiveMainContentWidth = computed(() => {
+    if (screens.value.lg) {
+        return `clamp(760px, ${mainContentWidth.value}vw, 1400px)`
+    }
+    if (screens.value.md) {
+        return 'min(92vw, 900px)'
+    }
+    return 'calc(100vw - 24px)'
+})
+
+const themeVariables = computed<Record<string, string | number>>(() => {
+    const t = activeToken.value
     return {
-        '--controlHeight': token.value.controlHeight,
-        '--controlHeightLG': token.value.controlHeightLG,
-        '--margin': token.value.margin,
-        '--marginLG': token.value.marginLG,
-        '--padding': token.value.padding,
-        '--colorBgContainer': token.value.colorBgContainer,
-        '--borderRadius': token.value.borderRadius,
-        '--borderRadiusLG': token.value.borderRadiusLG,
-        '--colorText': token.value.colorText,
-        '--primaryColor': token.value.colorPrimary,
-        '--mainContentWidth': `${mainContentWidth.value}%`,
+        '--controlHeight': t.controlHeight,
+        '--controlHeightLG': t.controlHeightLG,
+        '--margin': t.margin,
+        '--marginLG': t.marginLG,
+        '--padding': t.padding,
+        '--colorBgContainer': t.colorBgContainer,
+        '--colorBgElevated': t.colorBgElevated,
+        '--colorBgLayout': t.colorBgLayout,
+        '--colorBorderSecondary': t.colorBorderSecondary,
+        '--colorFillTertiary': t.colorFillTertiary,
+        '--borderRadius': t.borderRadius,
+        '--borderRadiusLG': t.borderRadiusLG,
+        '--colorText': t.colorText,
+        '--colorTextSecondary': t.colorTextSecondary,
+        '--primaryColor': t.colorPrimary,
+        '--mainContentWidth': responsiveMainContentWidth.value,
         '--bgOpacity': bgOpacity.value,
-        '--colorPrimaryBorder': token.value.colorPrimaryBorder,
-        '--colorPrimaryBorderHover': token.value.colorPrimaryBorderHover,
-        '--fontSize': token.value.fontSize,
-        '--boxShadow': token.value.boxShadow,
-        '--sizeXL': token.value.sizeXL,
-        '--fontSizeHeading3': token.value.fontSizeHeading3
+        '--colorPrimaryBorder': t.colorPrimaryBorder,
+        '--colorPrimaryBorderHover': t.colorPrimaryBorderHover,
+        '--fontSize': t.fontSize,
+        '--boxShadow': t.boxShadow,
+        '--sizeXL': t.sizeXL,
+        '--fontSizeHeading3': t.fontSizeHeading3,
+        '--is-dark': isDarkMode.value ? '1' : '0',
+        '--is-compact': compactStyle.value ? '1' : '0'
+    }
+})
+
+watchEffect(() => {
+    if (typeof document === 'undefined') return
+    const root = document.documentElement
+    root.dataset.theme = isDarkMode.value ? 'dark' : 'light'
+    root.style.colorScheme = isDarkMode.value ? 'dark' : 'light'
+    Object.entries(themeVariables.value).forEach(([key, value]) => {
+        root.style.setProperty(key, String(value))
+    })
+})
+
+let mediaQueryList: MediaQueryList | null = null
+
+onMounted(() => {
+    if (typeof window !== 'undefined' && typeof window.matchMedia === 'function') {
+        mediaQueryList = window.matchMedia('(prefers-color-scheme: dark)')
+        systemStore.setSystemPrefersDark(mediaQueryList.matches)
+        if (typeof mediaQueryList.addEventListener === 'function') {
+            mediaQueryList.addEventListener('change', handleSystemThemeChange)
+        } else if (typeof mediaQueryList.addListener === 'function') {
+            mediaQueryList.addListener(handleSystemThemeChange)
+        }
+    }
+})
+
+onUnmounted(() => {
+    if (mediaQueryList) {
+        if (typeof mediaQueryList.removeEventListener === 'function') {
+            mediaQueryList.removeEventListener('change', handleSystemThemeChange)
+        } else if (typeof mediaQueryList.removeListener === 'function') {
+            mediaQueryList.removeListener(handleSystemThemeChange)
+        }
+        mediaQueryList = null
     }
 })
 </script>
 
 <template>
-    <a-config-provider
-        :locale="locale"
-        :theme="{
-            algorithm: systemStore.getAlgorithm,
-            token: {
-                colorPrimary: systemStore.colorPrimary
-            }
-        }"
-    >
-        <router-view :style="themeVariables" />
+    <a-config-provider :locale="locale" :theme="configProviderTheme">
+        <router-view :style="themeVariables" :data-theme="isDarkMode ? 'dark' : 'light'" />
     </a-config-provider>
 </template>
 

@@ -1,5 +1,5 @@
 import { defineStore } from 'pinia'
-import { theme } from 'ant-design-vue'
+import { theme } from 'antdv-next'
 import { defaultBgOpacity, defaultColorPrimary } from '@/config'
 import { TTSServiceProviderValues } from '@/services/tts/types'
 import { EdgeTtsConfig } from '@/services/tts/edge/types'
@@ -7,6 +7,7 @@ import { DuiTtsConfig } from '@/services/tts/dui/types'
 
 export interface SystemStateType {
     themeStyle: string
+    systemPrefersDark: boolean
     useBgColorPrimary: boolean
     colorPrimary: string
     bgOpacity: number
@@ -24,11 +25,10 @@ export interface SystemStateType {
     ttsDuiConfig: DuiTtsConfig // DUI TTS配置
 }
 
-function computeAlgorithm(themeStyle: string, compactStyle: boolean) {
+function computeAlgorithm(themeStyle: string, compactStyle: boolean, systemPrefersDark: boolean) {
     const algorithm = []
     if (themeStyle === 'auto') {
-        const isDarkMode = window.matchMedia('(prefers-color-scheme: dark)').matches
-        algorithm.push(isDarkMode ? theme.darkAlgorithm : theme.defaultAlgorithm)
+        algorithm.push(systemPrefersDark ? theme.darkAlgorithm : theme.defaultAlgorithm)
     } else if (themeStyle === 'dark') {
         algorithm.push(theme.darkAlgorithm)
     } else if (themeStyle === 'light') {
@@ -47,6 +47,9 @@ export const useSystemStore = defineStore('SystemStore', {
         title: '面包街',
         isShowMainLayout: true,
         themeStyle: 'light',
+        systemPrefersDark:
+            typeof window !== 'undefined' &&
+            window.matchMedia('(prefers-color-scheme: dark)').matches,
         useBgColorPrimary: false,
         colorPrimary: defaultColorPrimary,
         bgOpacity: defaultBgOpacity,
@@ -75,6 +78,9 @@ export const useSystemStore = defineStore('SystemStore', {
     actions: {
         setThemeStyle(themeStyle: string) {
             this.themeStyle = themeStyle
+        },
+        setSystemPrefersDark(systemPrefersDark: boolean) {
+            this.systemPrefersDark = systemPrefersDark
         },
         setColorPrimary(colorPrimary: string) {
             this.colorPrimary = colorPrimary
@@ -113,7 +119,7 @@ export const useSystemStore = defineStore('SystemStore', {
     },
     getters: {
         getAlgorithm: (state) => {
-            return computeAlgorithm(state.themeStyle, state.compactStyle)
+            return computeAlgorithm(state.themeStyle, state.compactStyle, state.systemPrefersDark)
         }
     },
     persist: {
