@@ -123,17 +123,19 @@ const handleSelect = () => {
 
         <!-- 精选独立倒计时胶囊 -->
         <div v-if="countdownText" class="countdown-pill">
-            <svg
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="1.8"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                aria-hidden="true"
-            >
-                <circle cx="12" cy="12" r="9.5" />
-                <polyline points="12 6.5 12 12 15.5 14.2" />
+            <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                <path
+                    fill-rule="evenodd"
+                    clip-rule="evenodd"
+                    d="M6.99961 13.5896C10.5342 13.5896 13.3996 10.7242 13.3996 7.18955C13.3996 3.65493 10.5342 0.789551 6.99961 0.789551C3.46499 0.789551 0.599609 3.65493 0.599609 7.18955C0.599609 10.7242 3.46499 13.5896 6.99961 13.5896ZM6.99961 11.761C9.52434 11.761 11.571 9.71428 11.571 7.18955C11.571 4.66482 9.52434 2.61812 6.99961 2.61812C4.47488 2.61812 2.42818 4.66482 2.42818 7.18955C2.42818 9.71428 4.47488 11.761 6.99961 11.761Z"
+                    fill="currentColor"
+                />
+                <path
+                    fill-rule="evenodd"
+                    clip-rule="evenodd"
+                    d="M6.08496 4.44678H6.99925L7.54783 6.64108L9.7421 7.18965V8.10393H6.99925L6.69447 7.49439L6.08496 7.18964V6.27537L6.08496 6.27536L6.08496 6.27536V4.44678Z"
+                    fill="currentColor"
+                />
             </svg>
             <span>{{ countdownText }}</span>
         </div>
@@ -355,7 +357,7 @@ const handleSelect = () => {
 .card-meta {
     position: absolute;
     right: 0;
-    bottom: 11px;
+    bottom: 12px;
     left: 0;
     z-index: 3;
     display: flex;
@@ -382,6 +384,7 @@ const handleSelect = () => {
     gap: 4px;
     align-items: center;
     justify-content: center;
+    height: 16px;
     margin-top: 4px;
     color: #c8aa6e;
     font-weight: 400;
@@ -395,10 +398,6 @@ const handleSelect = () => {
         display: block;
         width: 13px;
         height: 13px;
-    }
-
-    span {
-        line-height: 1;
     }
 }
 

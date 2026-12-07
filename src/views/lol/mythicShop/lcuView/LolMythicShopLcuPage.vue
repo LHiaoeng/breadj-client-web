@@ -537,17 +537,19 @@ onBeforeUnmount(() => {
                                 <div class="lcu-section-header">
                                     <h2 class="lcu-section-title">{{ sec.label }}</h2>
                                     <div v-if="sec.refreshAt" class="lcu-section-timer">
-                                        <svg
-                                            viewBox="0 0 24 24"
-                                            fill="none"
-                                            stroke="currentColor"
-                                            stroke-width="1.8"
-                                            stroke-linecap="round"
-                                            stroke-linejoin="round"
-                                            aria-hidden="true"
-                                        >
-                                            <circle cx="12" cy="12" r="9.5" />
-                                            <polyline points="12 6.5 12 12 15.5 14.2" />
+                                        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                                            <path
+                                                fill-rule="evenodd"
+                                                clip-rule="evenodd"
+                                                d="M6.99961 13.5896C10.5342 13.5896 13.3996 10.7242 13.3996 7.18955C13.3996 3.65493 10.5342 0.789551 6.99961 0.789551C3.46499 0.789551 0.599609 3.65493 0.599609 7.18955C0.599609 10.7242 3.46499 13.5896 6.99961 13.5896ZM6.99961 11.761C9.52434 11.761 11.571 9.71428 11.571 7.18955C11.571 4.66482 9.52434 2.61812 6.99961 2.61812C4.47488 2.61812 2.42818 4.66482 2.42818 7.18955C2.42818 9.71428 4.47488 11.761 6.99961 11.761Z"
+                                                fill="currentColor"
+                                            />
+                                            <path
+                                                fill-rule="evenodd"
+                                                clip-rule="evenodd"
+                                                d="M6.08496 4.44678H6.99925L7.54783 6.64108L9.7421 7.18965V8.10393H6.99925L6.69447 7.49439L6.08496 7.18964V6.27537L6.08496 6.27536L6.08496 6.27536V4.44678Z"
+                                                fill="currentColor"
+                                            />
                                         </svg>
                                         <span>
                                             该分区将在{{ getSectionTimerText(sec.refreshAt) }}内刷新
@@ -912,6 +914,8 @@ onBeforeUnmount(() => {
     }
 
     &.is-fixed {
+        --lcu-grid-width: 800px;
+
         width: 1055px;
         max-width: 100%;
         height: min(639px, 100%);
@@ -979,16 +983,17 @@ onBeforeUnmount(() => {
     }
 }
 
-/* 顶部 49px 二级子导航 */
+/* 顶部 36px 二级子导航（对齐 Riot .shoppefront-header: 6px padding-top + 30px 内容区） */
 .lcu-sub-header {
     position: relative;
     z-index: 10;
     display: flex;
     flex-shrink: 0;
-    align-items: flex-start;
+    align-items: center;
     justify-content: space-between;
-    height: 49px;
-    padding: 12px 23px 0 30px;
+    box-sizing: border-box;
+    height: 36px;
+    padding: 6px 23px 0 30px;
 }
 
 .sub-nav-tabs {
@@ -1221,7 +1226,7 @@ onBeforeUnmount(() => {
     font-family: var(--font-body);
 }
 
-/* 右侧内容滚动区（精确 1055px 对齐 + 7px 底部留白 + 原生边缘羽化） */
+/* 右侧内容滚动区（精确 1055px 对齐：216 + 16 + 800 + 12 + 11 = 1055px，596px 净高 + 7px 底部留白） */
 .lcu-content {
     flex: 1;
     min-width: 0;
@@ -1294,8 +1299,8 @@ onBeforeUnmount(() => {
     scroll-margin-top: 8px;
 
     &:first-child .lcu-section-header {
-        margin-top: 15px;
-        margin-bottom: 15px;
+        margin-top: 12px;
+        margin-bottom: 14px;
     }
 
     &:last-child {
@@ -1318,8 +1323,8 @@ onBeforeUnmount(() => {
     display: inline-flex;
     gap: 6px;
     align-items: center;
-    margin: 1px 0 0 1px;
-    padding: 3px 15px;
+    margin: 0 0 0 1px;
+    padding: 6px 10px 6px 11px;
     color: #a09b8c;
     font-weight: 400;
     font-size: 12px;
@@ -1410,6 +1415,7 @@ onBeforeUnmount(() => {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     gap: 16px;
+    width: var(--lcu-grid-width, auto);
 }
 
 .lcu-empty-state {
@@ -1449,6 +1455,8 @@ onBeforeUnmount(() => {
 
     .lol-mythic-lcu.is-fixed,
     .lol-mythic-lcu.is-fluid {
+        --lcu-grid-width: auto;
+
         width: 100%;
         height: auto;
         min-height: 560px;

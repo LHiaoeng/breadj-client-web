@@ -49,16 +49,19 @@ onBeforeUnmount(() => {
                 <div class="lcu-export-header">
                     <h2 class="lcu-export-title" data-export-auto-size>{{ section.label }}</h2>
                     <div v-if="section.timerText" class="lcu-export-timer" data-export-auto-size>
-                        <svg
-                            viewBox="0 0 24 24"
-                            fill="none"
-                            stroke="currentColor"
-                            stroke-width="1.8"
-                            stroke-linecap="round"
-                            stroke-linejoin="round"
-                        >
-                            <circle cx="12" cy="12" r="9.5" />
-                            <polyline points="12 6.5 12 12 15.5 14.2" />
+                        <svg viewBox="0 0 14 14" fill="none" aria-hidden="true">
+                            <path
+                                fill-rule="evenodd"
+                                clip-rule="evenodd"
+                                d="M6.99961 13.5896C10.5342 13.5896 13.3996 10.7242 13.3996 7.18955C13.3996 3.65493 10.5342 0.789551 6.99961 0.789551C3.46499 0.789551 0.599609 3.65493 0.599609 7.18955C0.599609 10.7242 3.46499 13.5896 6.99961 13.5896ZM6.99961 11.761C9.52434 11.761 11.571 9.71428 11.571 7.18955C11.571 4.66482 9.52434 2.61812 6.99961 2.61812C4.47488 2.61812 2.42818 4.66482 2.42818 7.18955C2.42818 9.71428 4.47488 11.761 6.99961 11.761Z"
+                                fill="currentColor"
+                            />
+                            <path
+                                fill-rule="evenodd"
+                                clip-rule="evenodd"
+                                d="M6.08496 4.44678H6.99925L7.54783 6.64108L9.7421 7.18965V8.10393H6.99925L6.69447 7.49439L6.08496 7.18964V6.27537L6.08496 6.27536L6.08496 6.27536V4.44678Z"
+                                fill="currentColor"
+                            />
                         </svg>
                         <span data-export-auto-size>该分区将在{{ section.timerText }}内刷新</span>
                     </div>
@@ -226,8 +229,8 @@ onBeforeUnmount(() => {
     flex-shrink: 0;
     gap: 6px;
     align-items: center;
-    margin: 1px 0 0 1px;
-    padding: 3px 15px;
+    margin: 0 0 0 1px;
+    padding: 6px 10px 6px 11px;
     color: #a09b8c;
     font-weight: 400;
     font-size: 12px;
