@@ -156,18 +156,21 @@ const filteredSections = computed<LcuSection[]>(() => {
     return allSections.value
         .map((sec) => ({
             ...sec,
-            items: sec.items.filter((d) => {
-                const name = (d.displayName || '').toLowerCase()
-                const hero = (d.item.heroInfo?.name || '').toLowerCase()
-                const alias = (d.item.heroInfo?.alias || '').toLowerCase()
-                const keywords = (d.item.heroInfo?.keywords || '').toLowerCase()
-                return (
-                    name.includes(q) ||
-                    hero.includes(q) ||
-                    alias.includes(q) ||
-                    keywords.includes(q)
-                )
-            })
+            items: sec.items
+                .filter((d) => {
+                    const name = (d.displayName || '').toLowerCase()
+                    const hero = (d.item.heroInfo?.name || '').toLowerCase()
+                    const alias = (d.item.heroInfo?.alias || '').toLowerCase()
+                    const keywords = (d.item.heroInfo?.keywords || '').toLowerCase()
+                    return (
+                        name.includes(q) ||
+                        hero.includes(q) ||
+                        alias.includes(q) ||
+                        keywords.includes(q)
+                    )
+                })
+                // 对齐 Riot 搜索态行为：搜索时取消大卡尺寸覆写，统一回退为默认 188×188 方格
+                .map((d) => (d.tileSize === 'default' ? d : { ...d, tileSize: 'default' as const }))
         }))
         .filter((sec) => sec.items.length > 0)
 })
@@ -1120,7 +1123,7 @@ onBeforeUnmount(() => {
 .lcu-search-wrap {
     position: relative;
     width: 200px;
-    margin: 0 0 11px 16px;
+    margin: 12px 0 10px 15px;
 }
 
 .lcu-search-icon {
@@ -1313,15 +1316,15 @@ onBeforeUnmount(() => {
 
 .lcu-section-timer {
     display: inline-flex;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
-    margin: -2px 0 0 1px;
-    padding: 6px 15px;
+    margin: 1px 0 0 1px;
+    padding: 3px 15px;
     color: #a09b8c;
     font-weight: 400;
-    font-size: 14px;
+    font-size: 12px;
     font-family: var(--font-body);
-    line-height: 14px;
+    line-height: 16px;
     letter-spacing: 0.025em;
     -webkit-font-smoothing: subpixel-antialiased;
 
@@ -1329,7 +1332,7 @@ onBeforeUnmount(() => {
         flex-shrink: 0;
         width: 13px;
         height: 13px;
-        margin: 2px 0 2px -2px;
+        margin: 0 2px 0 -2px;
         color: #cdbe91;
     }
 }

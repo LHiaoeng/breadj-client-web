@@ -224,15 +224,15 @@ onBeforeUnmount(() => {
 .lcu-export-timer {
     display: inline-flex;
     flex-shrink: 0;
-    gap: 8px;
+    gap: 6px;
     align-items: center;
-    margin: -2px 0 0 1px;
-    padding: 6px 15px;
+    margin: 1px 0 0 1px;
+    padding: 3px 15px;
     color: #a09b8c;
     font-weight: 400;
-    font-size: 14px;
+    font-size: 12px;
     font-family: var(--font-body);
-    line-height: 14px;
+    line-height: 16px;
     letter-spacing: 0.025em;
     white-space: nowrap;
 
@@ -240,7 +240,7 @@ onBeforeUnmount(() => {
         flex-shrink: 0;
         width: 13px;
         height: 13px;
-        margin: 2px 0 2px -2px;
+        margin: 0 2px 0 -2px;
         color: #cdbe91;
     }
 }

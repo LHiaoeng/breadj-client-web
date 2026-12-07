@@ -57,28 +57,18 @@ const countdownText = computed(() => {
 
 const cardClass = computed(() => {
     const { sectionKey, tileSize, isChroma, isIcon, isEmote, isWard } = props.displayItem
-    if (sectionKey === 'featured') {
-        return [
-            'lcu-card',
-            'is-featured',
-            `tile-${tileSize}`,
-            {
-                'is-icon-tile': isIcon,
-                'is-emote-tile': !isIcon && isEmote,
-                'is-contain': !isIcon && !isEmote && (isChroma || isWard),
-                'is-unaffordable': isUnaffordable.value,
-                'is-export-card': props.useCorsProxy
-            }
-        ]
+    const isIconLike = isIcon || isWard
+    const mediaState = {
+        'is-icon-tile': isIconLike,
+        'is-emote-tile': !isIconLike && isEmote,
+        'is-contain': !isIconLike && !isEmote && isChroma,
+        'is-unaffordable': isUnaffordable.value,
+        'is-export-card': props.useCorsProxy
     }
-    return [
-        'lcu-card',
-        `variant-${sectionKey}`,
-        {
-            'is-unaffordable': isUnaffordable.value,
-            'is-export-card': props.useCorsProxy
-        }
-    ]
+    if (sectionKey === 'featured') {
+        return ['lcu-card', 'is-featured', `tile-${tileSize}`, mediaState]
+    }
+    return ['lcu-card', `variant-${sectionKey}`, mediaState]
 })
 
 const handleImageError = () => {
@@ -119,37 +109,8 @@ const handleSelect = () => {
         @keydown.enter.prevent="handleSelect"
         @keydown.space.prevent="handleSelect"
     >
-        <!-- 每日图标卡独立居中容器 -->
-        <div v-if="displayItem.sectionKey === 'daily'" class="daily-icon-box">
-            <img
-                class="card-img"
-                :src="imgSrc"
-                :alt="displayItem.item.shopItemName"
-                :crossorigin="useCorsProxy ? 'anonymous' : undefined"
-                referrerpolicy="no-referrer"
-                :loading="eager ? 'eager' : 'lazy'"
-                decoding="async"
-                @error="handleImageError"
-            />
-        </div>
-
-        <!-- 每周炫彩卡容器 -->
-        <div v-else-if="displayItem.sectionKey === 'weekly'" class="weekly-media-box">
-            <img
-                class="card-img"
-                :src="imgSrc"
-                :alt="displayItem.item.shopItemName"
-                :crossorigin="useCorsProxy ? 'anonymous' : undefined"
-                referrerpolicy="no-referrer"
-                :loading="eager ? 'eager' : 'lazy'"
-                decoding="async"
-                @error="handleImageError"
-            />
-        </div>
-
-        <!-- 精选与每双周直接铺满 -->
+        <!-- 卡片主图（按道具类型统一控制尺寸与裁切，对齐 Riot shoppefront） -->
         <img
-            v-else
             class="card-img"
             :src="imgSrc"
             :alt="displayItem.item.shopItemName"
@@ -231,7 +192,7 @@ const handleSelect = () => {
     background-size: contain;
     transform: translate(-50%, -50%);
     opacity: 0;
-    transition: opacity 280ms ease;
+    transition: opacity 400ms ease-in;
     pointer-events: none;
 }
 
@@ -268,7 +229,7 @@ const handleSelect = () => {
         outline: none;
 
         .hover-unlock-badge {
-            opacity: 0.85;
+            opacity: 0.7;
         }
 
         .card-title {
@@ -276,68 +237,38 @@ const handleSelect = () => {
         }
     }
 
+    .card-img {
+        display: block;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        object-position: 50% 20%;
+    }
+
     &.variant-biweekly {
         aspect-ratio: 188 / 392;
-
-        .card-img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center top;
-        }
     }
 
     &.variant-weekly {
         aspect-ratio: 1 / 1;
 
-        .weekly-media-box {
-            width: 100%;
-            height: 100%;
-        }
-
         .card-img {
-            display: block;
-            width: 100%;
-            height: 100%;
             object-fit: contain;
-            object-position: center top;
+            object-position: center;
         }
     }
 
     &.variant-daily {
-        display: flex;
-        align-items: flex-start;
-        justify-content: center;
         aspect-ratio: 1 / 1;
-        padding-top: 19px;
-
-        .daily-icon-box {
-            width: 50%;
-            aspect-ratio: 1 / 1;
-            overflow: hidden;
-            background: transparent;
-        }
 
         .card-img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center 20%;
+            object-fit: contain;
+            object-position: center;
         }
     }
 
     &.is-featured {
         aspect-ratio: 1 / 1;
-
-        .card-img {
-            display: block;
-            width: 100%;
-            height: 100%;
-            object-fit: cover;
-            object-position: center top;
-        }
 
         &.tile-large-square {
             grid-row: span 2;
@@ -354,40 +285,28 @@ const handleSelect = () => {
             grid-row: span 2;
             aspect-ratio: 188 / 392;
         }
+    }
 
-        &.is-contain .card-img {
+    &.is-contain .card-img {
+        object-fit: contain;
+        object-position: center;
+    }
+
+    &.is-emote-tile .card-img {
+        object-fit: contain;
+        object-position: center;
+    }
+
+    &.is-icon-tile {
+        display: flex;
+        align-items: stretch;
+        justify-content: center;
+
+        .card-img {
+            width: 50%;
+            height: 100%;
             object-fit: contain;
-            object-position: center top;
-        }
-
-        &.is-emote-tile {
-            display: flex;
-            align-items: flex-start;
-            justify-content: center;
-            padding-top: 14px;
-
-            .card-img {
-                width: 62%;
-                height: auto;
-                max-height: 64%;
-                object-fit: contain;
-                object-position: center 20%;
-            }
-        }
-
-        &.is-icon-tile {
-            display: flex;
-            align-items: flex-start;
-            justify-content: center;
-            padding-top: 19px;
-
-            .card-img {
-                width: 50%;
-                height: auto;
-                aspect-ratio: 1 / 1;
-                object-fit: cover;
-                object-position: center 20%;
-            }
+            object-position: center 20%;
         }
     }
 }
@@ -460,7 +379,7 @@ const handleSelect = () => {
 
 .card-price {
     display: inline-flex;
-    gap: 2px;
+    gap: 4px;
     align-items: center;
     justify-content: center;
     margin-top: 4px;
@@ -476,7 +395,6 @@ const handleSelect = () => {
         display: block;
         width: 13px;
         height: 13px;
-        transform: translateY(-1px);
     }
 
     span {
@@ -486,7 +404,7 @@ const handleSelect = () => {
 
 .card-insufficient {
     display: none;
-    margin-top: 4px;
+    margin-top: 0;
     padding: 0 12px;
     color: #ff2345;
     font-weight: 400;

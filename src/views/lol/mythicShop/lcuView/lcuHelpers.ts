@@ -180,6 +180,34 @@ export function buildLcuDisplayItem(
     }
 }
 
+const VALID_OVERRIDE_TILE_SIZES = new Set<LcuTileSize>(['large-square', 'long-tile', 'tall-tile'])
+const CDRAGON_HOST_RE =
+    /^(https?:\/\/(?:communitydragon\.buguoguo\.cn|raw\.communitydragon\.org|communitydragon\.breadj\.com))(\/[^?#]*)(.*)$/i
+
+/**
+ * CommunityDragon 静态资源路径严格全小写；buguoguo 接口中部分炫彩预览图（ASSETS/Characters/...）
+ * 返回大写路径会 404，统一将路径部分转为全小写以直接命中客户端原图。
+ */
+export function normalizeCdragonAssetUrl(url?: string): string | undefined {
+    if (!url) return undefined
+    const match = url.match(CDRAGON_HOST_RE)
+    if (!match) return url
+    return `${match[1].toLowerCase()}${match[2].toLowerCase()}${match[3]}`
+}
+
+function getNumericStoreOrder(catalog: any): number | undefined {
+    const raw = catalog?.displayMetadata?.shoppefront?.storeOrder ?? catalog?.storeOrder
+    if (raw === null || raw === undefined || raw === '') return undefined
+    const num = Number(raw)
+    return Number.isNaN(num) ? undefined : num
+}
+
+function normalizeTileSize(raw: unknown): LcuTileSize {
+    return typeof raw === 'string' && VALID_OVERRIDE_TILE_SIZES.has(raw as LcuTileSize)
+        ? (raw as LcuTileSize)
+        : 'default'
+}
+
 /**
  * 可选拉取 Riot 原生 shoppefront 元数据（storeOrder + overrideTileSize + 官方贴图），
  * 失败时返回空 Map，自动降级至 breadj-client-web 自身数据，不影响渲染。
@@ -193,20 +221,28 @@ export async function fetchBuguoguoLayoutMeta(): Promise<Map<string, LcuItemMeta
         const catalogs = json?.body?.data
         if (!Array.isArray(catalogs)) return metaMap
 
-        const sortedCatalogs = [...catalogs].sort(
-            (a, b) =>
-                (Number(a?.displayMetadata?.shoppefront?.storeOrder ?? a?.storeOrder) || 99) -
-                (Number(b?.displayMetadata?.shoppefront?.storeOrder ?? b?.storeOrder) || 99)
-        )
+        // 严格对齐 Riot getSortedStores：storeOrder 升序（含 0），未定义排后，并列按 id 排序
+        const sortedCatalogs = [...catalogs].sort((a, b) => {
+            const orderA = getNumericStoreOrder(a)
+            const orderB = getNumericStoreOrder(b)
+            if (orderA === undefined && orderB === undefined) {
+                return String(a?.id || '').localeCompare(String(b?.id || ''))
+            }
+            if (orderA === undefined) return 1
+            if (orderB === undefined) return -1
+            return orderA - orderB
+        })
 
         let globalOrder = 0
         sortedCatalogs.forEach((catalog) => {
-            const rowMeta =
+            const fallbackRowMeta =
                 catalog?.displayMetadata?.rowMetadata ||
                 catalog?.displayMetadata?.shoppefront?.rowMetadata ||
                 {}
-            const defaultSize = (catalog?.displayMetadata?.shoppefront?.defaultTileSize ||
-                'default') as LcuTileSize
+            const catalogDefaultSize =
+                catalog?.displayMetadata?.shoppefront?.overrideTileSize ||
+                catalog?.displayMetadata?.shoppefront?.defaultTileSize ||
+                'default'
             let entries: any[] = []
             if (Array.isArray(catalog?.catalogEntries)) {
                 entries = catalog.catalogEntries
@@ -216,18 +252,22 @@ export async function fetchBuguoguoLayoutMeta(): Promise<Map<string, LcuItemMeta
                 entries = catalog.entries
             }
 
-            entries.forEach((entry: any) => {
+            entries.forEach((entry: any, entryIdx: number) => {
                 const fulfillment = entry?.purchaseUnits?.[0]?.fulfillment
                 const itemId = String(fulfillment?.itemId || '')
                 const entryId = String(entry?.id || '')
                 if (!itemId && !entryId) return
-                const overrideSize = (rowMeta?.[entry.id]?.overrideTileSize ||
-                    defaultSize ||
-                    'default') as LcuTileSize
+                const entryRowMeta =
+                    catalog?.displayMetadata?.slotMetadata?.[entryIdx]?.rowMetadata ||
+                    fallbackRowMeta
+                const overrideSize = normalizeTileSize(
+                    entryRowMeta?.[entry.id]?.overrideTileSize || catalogDefaultSize
+                )
+                const rawAssetUrl = fulfillment?.AssetsUrl || fulfillment?.assetsUrl || undefined
                 const meta: LcuItemMeta = {
                     tileSize: overrideSize,
                     orderIndex: globalOrder,
-                    assetUrl: fulfillment?.AssetsUrl || fulfillment?.assetsUrl || undefined
+                    assetUrl: normalizeCdragonAssetUrl(rawAssetUrl)
                 }
                 if (itemId) metaMap.set(itemId, meta)
                 if (entryId && !metaMap.has(entryId)) metaMap.set(entryId, meta)
