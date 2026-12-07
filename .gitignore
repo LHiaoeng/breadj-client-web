@@ -6,3 +6,11 @@ dist-ssr
 .idea
 .kiro
 docs
+# Track the agent skill setup docs while keeping other docs ignored.
+!docs/
+docs/*
+!docs/agents/
+docs/agents/*
+!docs/agents/issue-tracker.md
+!docs/agents/triage-labels.md
+!docs/agents/domain.md
