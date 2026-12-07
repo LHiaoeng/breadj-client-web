@@ -501,6 +501,14 @@ onMounted(() => {
 
         :deep(.ant-card-head-tabs) {
             margin-bottom: -1px;
+
+            > .ant-tabs-nav {
+                margin-bottom: 0;
+
+                &::before {
+                    display: none;
+                }
+            }
         }
 
         :deep(.ant-tabs-tab) {

@@ -106,6 +106,7 @@ const handleKeydown = (e: KeyboardEvent) => {
 }
 
 const scrollProgress = computed(() => Math.min(Math.max(scrollPosition.value, 0), 200) / 200)
+const isScrolled = computed(() => scrollProgress.value > 0.35)
 
 const searchBoxStyle = computed(() => ({
     '--scroll-progress': String(scrollProgress.value)
@@ -115,7 +116,7 @@ const searchBoxStyle = computed(() => ({
 <template>
     <div v-if="isShowSearchComponent" class="searchBox-container">
         <div class="dimmer" :class="{ dim: showShadow }" @click="handleDimmerClick"></div>
-        <div class="searchBox" :style="searchBoxStyle">
+        <div class="searchBox" :class="{ 'is-scrolled': isScrolled }" :style="searchBoxStyle">
             <a-space-compact block :size="searchInputSize">
                 <a-select
                     v-model:value="selectedEngine"
@@ -214,7 +215,11 @@ const searchBoxStyle = computed(() => ({
         box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
         transform: translateY(0);
         opacity: var(--bgOpacity);
-        transition: top 0.2s ease-out, opacity 0.2s ease-out;
+        transition: top 0.2s ease-out, opacity 0.2s ease-out, box-shadow 0.25s ease-out;
+
+        &.is-scrolled {
+            box-shadow: 0 12px 28px -4px rgba(0, 0, 0, 0.28), 0 4px 10px -2px rgba(0, 0, 0, 0.16);
+        }
 
         .engine-select {
             flex: 0 0 auto;

@@ -105,6 +105,7 @@ const EXPORT_WHITELIST: Record<PreferenceModule, string[]> = {
         'colorPrimary',
         'compactStyle',
         'happyWorkTheme',
+        'snowEffect',
         'bgOpacity',
         'useBgColorPrimary',
         'mainContentWidth',

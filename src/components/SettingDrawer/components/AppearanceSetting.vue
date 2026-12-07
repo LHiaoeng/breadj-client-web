@@ -1,8 +1,9 @@
 <script setup lang="ts">
-import { h, ref } from 'vue'
+import { computed, h, ref } from 'vue'
 import { CheckOutlined, ExportOutlined, ReloadOutlined } from '@antdv-next/icons'
 import { storeToRefs } from 'pinia'
-import { useSystemStore } from '@/store/modules/SystemStore'
+import { DEFAULT_SNOW_EFFECT_CONFIG, useSystemStore } from '@/store/modules/SystemStore'
+import type { SnowEffectConfig } from '@/store/modules/SystemStore'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import type { CollapseProps } from 'antdv-next'
 
@@ -20,7 +21,75 @@ const {
 } = storeToRefs(systemStore)
 
 const expandIconPlacement = ref<CollapseProps['expandIconPlacement']>('end')
-const appearanceActiveKey = ref(['1', '2', '3', '4', '7', '8'])
+const appearanceActiveKey = ref(['1', '2', '3', '4', '7', '8', '9'])
+
+const snowConfig = computed<SnowEffectConfig>(() => systemStore.getSnowEffect)
+
+const snowPresets: Array<{ label: string; config: Partial<SnowEffectConfig> }> = [
+    {
+        label: '轻雪',
+        config: { density: 40, speed: 0.7, size: 0.8, wind: 0, opacity: 0.65 }
+    },
+    {
+        label: '标准',
+        config: { ...DEFAULT_SNOW_EFFECT_CONFIG }
+    },
+    {
+        label: '漫雪',
+        config: { density: 130, speed: 1.2, size: 1.2, wind: 0.4, opacity: 0.85 }
+    },
+    {
+        label: '暴风雪',
+        config: { density: 190, speed: 1.9, size: 1.3, wind: 1.4, opacity: 0.9 }
+    }
+]
+
+const updateSnow = (patch: Partial<SnowEffectConfig>) => {
+    systemStore.setSnowEffect(patch)
+}
+
+const resetSnow = () => {
+    systemStore.resetSnowEffect()
+}
+
+const applySnowPreset = (presetConfig: Partial<SnowEffectConfig>) => {
+    updateSnow({ ...presetConfig, enabled: true })
+}
+
+const snowEnabled = computed<boolean>({
+    get: () => snowConfig.value.enabled,
+    set: (val) => updateSnow({ enabled: Boolean(val) })
+})
+
+const snowDensity = computed<number>({
+    get: () => snowConfig.value.density,
+    set: (val) => updateSnow({ density: Number(val) })
+})
+
+const snowSpeed = computed<number>({
+    get: () => snowConfig.value.speed,
+    set: (val) => updateSnow({ speed: Number(val) })
+})
+
+const snowSize = computed<number>({
+    get: () => snowConfig.value.size,
+    set: (val) => updateSnow({ size: Number(val) })
+})
+
+const snowWind = computed<number>({
+    get: () => snowConfig.value.wind,
+    set: (val) => updateSnow({ wind: Number(val) })
+})
+
+const snowOpacity = computed<number>({
+    get: () => snowConfig.value.opacity,
+    set: (val) => updateSnow({ opacity: Number(val) })
+})
+
+const snowInteractive = computed<boolean>({
+    get: () => snowConfig.value.interactive,
+    set: (val) => updateSnow({ interactive: Boolean(val) })
+})
 
 // 主题颜色列表
 const colorList = [
@@ -97,6 +166,97 @@ const changeColor = (color: string) => {
                 checked-children="开"
                 un-checked-children="关"
             />
+        </a-collapse-panel>
+        <a-collapse-panel key="9" header="飘雪特效">
+            <a-flex vertical :gap="12">
+                <a-flex justify="space-between" align="center">
+                    <a-switch
+                        v-model:checked="snowEnabled"
+                        checked-children="开"
+                        un-checked-children="关"
+                    />
+                    <a-button
+                        v-if="snowEnabled"
+                        type="link"
+                        size="small"
+                        class="snow-reset-btn"
+                        @click="resetSnow"
+                    >
+                        恢复默认
+                    </a-button>
+                </a-flex>
+
+                <template v-if="snowEnabled">
+                    <a-space wrap size="small">
+                        <a-button
+                            v-for="preset in snowPresets"
+                            :key="preset.label"
+                            size="small"
+                            @click="applySnowPreset(preset.config)"
+                        >
+                            {{ preset.label }}
+                        </a-button>
+                    </a-space>
+
+                    <div class="snow-control-item">
+                        <div class="snow-control-header">
+                            <span>雪花数量</span>
+                            <span class="snow-control-value">{{ snowDensity }}</span>
+                        </div>
+                        <a-slider v-model:value="snowDensity" :min="20" :max="200" :step="10" />
+                    </div>
+
+                    <div class="snow-control-item">
+                        <div class="snow-control-header">
+                            <span>飘落速度</span>
+                            <span class="snow-control-value">{{ snowSpeed.toFixed(1) }}x</span>
+                        </div>
+                        <a-slider v-model:value="snowSpeed" :min="0.4" :max="2.5" :step="0.1" />
+                    </div>
+
+                    <div class="snow-control-item">
+                        <div class="snow-control-header">
+                            <span>雪花大小</span>
+                            <span class="snow-control-value">{{ snowSize.toFixed(1) }}x</span>
+                        </div>
+                        <a-slider v-model:value="snowSize" :min="0.6" :max="2" :step="0.1" />
+                    </div>
+
+                    <div class="snow-control-item">
+                        <div class="snow-control-header">
+                            <span>风力风向</span>
+                            <span class="snow-control-value">{{ snowWind.toFixed(1) }}</span>
+                        </div>
+                        <a-slider
+                            v-model:value="snowWind"
+                            :min="-2"
+                            :max="2"
+                            :step="0.2"
+                            :marks="{ '-2': '左风', 0: '无风', 2: '右风' }"
+                        />
+                    </div>
+
+                    <div class="snow-control-item">
+                        <div class="snow-control-header">
+                            <span>透明度</span>
+                            <span class="snow-control-value">
+                                {{ Math.round(snowOpacity * 100) }}%
+                            </span>
+                        </div>
+                        <a-slider v-model:value="snowOpacity" :min="0.2" :max="1" :step="0.05" />
+                    </div>
+
+                    <a-flex justify="space-between" align="center" class="snow-interactive-row">
+                        <span>鼠标拂雪交互</span>
+                        <a-switch
+                            v-model:checked="snowInteractive"
+                            size="small"
+                            checked-children="开"
+                            un-checked-children="关"
+                        />
+                    </a-flex>
+                </template>
+            </a-flex>
         </a-collapse-panel>
         <a-collapse-panel key="4" header="透明度">
             <a-slider
@@ -216,6 +376,38 @@ const changeColor = (color: string) => {
     cursor: pointer;
     align-items: center;
     justify-content: center;
+}
+
+.snow-reset-btn {
+    height: auto;
+    padding: 0 4px;
+}
+
+.snow-control-item {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+
+    :deep(.ant-slider) {
+        margin: 4px 6px 8px;
+    }
+}
+
+.snow-control-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 13px;
+}
+
+.snow-control-value {
+    color: var(--colorTextSecondary);
+    font-size: 12px;
+    font-variant-numeric: tabular-nums;
+}
+
+.snow-interactive-row {
+    font-size: 13px;
 }
 
 @media (max-width: 767px) {

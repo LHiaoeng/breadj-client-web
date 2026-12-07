@@ -1,9 +1,29 @@
-import { defineStore } from 'pinia'
+import { acceptHMRUpdate, defineStore } from 'pinia'
 import { theme } from 'antdv-next'
 import { defaultBgOpacity, defaultColorPrimary } from '@/config'
 import { TTSServiceProviderValues } from '@/services/tts/types'
 import { EdgeTtsConfig } from '@/services/tts/edge/types'
 import { DuiTtsConfig } from '@/services/tts/dui/types'
+
+export interface SnowEffectConfig {
+    enabled: boolean
+    density: number
+    speed: number
+    size: number
+    wind: number
+    opacity: number
+    interactive: boolean
+}
+
+export const DEFAULT_SNOW_EFFECT_CONFIG: SnowEffectConfig = {
+    enabled: true,
+    density: 80,
+    speed: 1,
+    size: 1,
+    wind: 0.2,
+    opacity: 0.8,
+    interactive: true
+}
 
 export interface SystemStateType {
     themeStyle: string
@@ -15,6 +35,7 @@ export interface SystemStateType {
     title: string
     compactStyle: boolean // 紧凑风格
     happyWorkTheme: boolean // 快乐工作特效
+    snowEffect: SnowEffectConfig // 首页全屏飘雪特效
     mainContentWidth: number
     showTour: boolean // 引导状态
     isFirstVisit: boolean // 是否首次访问
@@ -56,6 +77,7 @@ export const useSystemStore = defineStore('SystemStore', {
         bgOpacity: defaultBgOpacity,
         compactStyle: false,
         happyWorkTheme: true,
+        snowEffect: { ...DEFAULT_SNOW_EFFECT_CONFIG },
         mainContentWidth: 60,
         showTour: true, // 默认显示引导
         isFirstVisit: true,
@@ -96,6 +118,16 @@ export const useSystemStore = defineStore('SystemStore', {
         setHappyWorkTheme(happyWorkTheme: boolean) {
             this.happyWorkTheme = happyWorkTheme
         },
+        setSnowEffect(config: Partial<SnowEffectConfig>) {
+            this.snowEffect = {
+                ...DEFAULT_SNOW_EFFECT_CONFIG,
+                ...this.snowEffect,
+                ...config
+            }
+        },
+        resetSnowEffect() {
+            this.snowEffect = { ...DEFAULT_SNOW_EFFECT_CONFIG }
+        },
         // 添加设置引导显示状态的方法
         setShowTour(show: boolean) {
             this.showTour = show
@@ -125,7 +157,11 @@ export const useSystemStore = defineStore('SystemStore', {
     getters: {
         getAlgorithm: (state) => {
             return computeAlgorithm(state.themeStyle, state.compactStyle, state.systemPrefersDark)
-        }
+        },
+        getSnowEffect: (state): SnowEffectConfig => ({
+            ...DEFAULT_SNOW_EFFECT_CONFIG,
+            ...state.snowEffect
+        })
     },
     persist: {
         // key: 'system-store',
@@ -135,6 +171,7 @@ export const useSystemStore = defineStore('SystemStore', {
             'colorPrimary',
             'compactStyle',
             'happyWorkTheme',
+            'snowEffect',
             'bgOpacity',
             'useBgColorPrimary',
             'mainContentWidth',
@@ -148,3 +185,7 @@ export const useSystemStore = defineStore('SystemStore', {
         ]
     }
 })
+
+if (import.meta.hot) {
+    import.meta.hot.accept(acceptHMRUpdate(useSystemStore, import.meta.hot))
+}

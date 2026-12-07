@@ -1,16 +1,17 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { storeToRefs } from 'pinia'
 import { useBreakpoint } from 'antdv-next'
 import type { SizeType } from 'antdv-next'
 import { DownOutlined, UpOutlined } from '@antdv-next/icons'
 import Website from '@/views/home/component/Website.vue'
-import Footer from '@/views/home/component/Footer.vue'
 import FloatButtonGroup from '@/views/home/component/FloatButtonGroup.vue'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 
 const backgroundStore = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
+const { isShowSearchComponent } = storeToRefs(mainLayoutStore)
 
 const screens = useBreakpoint()
 const isMobile = computed(() => !screens.value.md)
@@ -55,7 +56,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="content">
+    <div class="content" :class="{ 'is-search-hidden': !isShowSearchComponent }">
         <div ref="scrollElement" class="scrollCont" tabindex="-1" @scroll="handleScroll">
             <div class="vs_cont">
                 <div class="mc_caro">
@@ -79,7 +80,6 @@ onMounted(() => {
                 <div class="vs">
                     <Website />
                 </div>
-                <Footer />
             </div>
         </div>
         <a-float-back-top :visibility-height="200" :target="getBackTopTarget" />
@@ -89,18 +89,18 @@ onMounted(() => {
 <style scoped lang="scss">
 .content {
     position: absolute;
-    top: 120px;
+    top: calc(64px + (var(--controlHeightLG, 40) * 1px) + (var(--margin, 16) * 1px));
     bottom: 0;
     z-index: $mainContent-zIndex;
     display: block;
     width: 100%;
     overflow: hidden;
 
-    .scrollCont {
-        --scroll-fade-stop-1: 16px;
-        --scroll-fade-stop-2: 34px;
-        --scroll-fade-size: 48px;
+    &.is-search-hidden {
+        top: 56px;
+    }
 
+    .scrollCont {
         position: absolute;
         bottom: 0;
         width: 100%;
@@ -109,14 +109,6 @@ onMounted(() => {
         overflow-y: scroll;
         outline: none;
         opacity: var(--bgOpacity);
-        mask-image: linear-gradient(
-            to bottom,
-            transparent 0,
-            rgb(0 0 0 / 35%) var(--scroll-fade-stop-1),
-            rgb(0 0 0 / 82%) var(--scroll-fade-stop-2),
-            #000 var(--scroll-fade-size),
-            #000 100%
-        );
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
         -ms-overflow-style: none;
@@ -126,7 +118,6 @@ onMounted(() => {
             top: calc(100% - (var(--controlHeight, 32) * 1px) - (var(--margin, 16) * 1px));
             width: var(--mainContentWidth);
             margin: auto;
-            padding-bottom: env(safe-area-inset-bottom, 0);
 
             .mc_caro {
                 position: relative;
@@ -178,13 +169,13 @@ onMounted(() => {
 
 @media (max-width: 767px) {
     .content {
-        top: 102px;
+        top: calc(56px + (var(--controlHeightLG, 40) * 1px) + 12px);
+
+        &.is-search-hidden {
+            top: 52px;
+        }
 
         .scrollCont {
-            --scroll-fade-stop-1: 10px;
-            --scroll-fade-stop-2: 22px;
-            --scroll-fade-size: 32px;
-
             .vs_cont {
                 top: calc(
                     100% - (var(--controlHeight, 32) * 1px) - 12px -
