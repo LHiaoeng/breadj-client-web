@@ -14,10 +14,13 @@
         <a-popover
             v-if="uniqueColors.length > 0"
             placement="top"
-            trigger="hover"
+            :trigger="isMobile ? 'click' : 'hover'"
+            :arrow="{ pointAtCenter: true }"
+            :z-index="950"
+            :styles="popoverStyles"
             :classes="{ root: 'chroma-color-popover' }"
-            :mouseEnterDelay="0.1"
-            :mouseLeaveDelay="0.1"
+            :mouse-enter-delay="0.1"
+            :mouse-leave-delay="0.1"
         >
             <template #content>
                 <a-flex gap="small" vertical>
@@ -44,12 +47,18 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { LoadingOutlined } from '@antdv-next/icons'
-import { getHueFromHex, getChineseColorName } from '@/utils/colorUtil'
 
 const props = defineProps<{
     colors?: string[] | null
     loading?: boolean
+    isMobile?: boolean
 }>()
+
+const popoverStyles = {
+    root: {
+        maxWidth: 'calc(100vw - 24px)'
+    }
+}
 
 // 去重后的颜色数组
 const uniqueColors = computed(() => {
@@ -87,7 +96,7 @@ const circleStyle = computed(() => {
     const rotationOffset = 45 // 整个圆圈顺时针旋转45度
 
     const stops = []
-    for (let i = 0; i < colorCount; i++) {
+    for (let i = 0; i < colorCount; i += 1) {
         const color = uniqueColors.value[i]
         const startAngle = (i * segmentAngle + rotationOffset) % 360
         let endAngle = ((i + 1) * segmentAngle + rotationOffset) % 360
@@ -115,18 +124,18 @@ const circleStyle = computed(() => {
     position: absolute;
     bottom: 10px;
     left: 50%;
-    transform: translateX(-50%);
+    z-index: 10;
     width: 24px;
     height: 24px;
-    z-index: 10;
+    transform: translateX(-50%);
 
     .color-segments,
     .empty-circle {
         width: 100%;
         height: 100%;
-        border-radius: 50%;
         border: 2px solid #d4af37;
-        box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+        border-radius: 50%;
+        box-shadow: 0 0 4px rgb(0 0 0 / 50%);
     }
 
     .empty-circle {
@@ -137,8 +146,8 @@ const circleStyle = computed(() => {
         position: absolute;
         top: 50%;
         left: 50%;
-        transform: translate(-50%, -50%);
         z-index: 30;
+        transform: translate(-50%, -50%);
     }
 
     .popover-trigger {
@@ -152,8 +161,16 @@ const circleStyle = computed(() => {
     }
 
     .chinese-color-name {
-        font-size: 12px;
         color: #666;
+        font-size: 12px;
+    }
+}
+
+@media (max-width: 767px) {
+    .chroma-color-circle-container {
+        bottom: 6px;
+        width: 20px;
+        height: 20px;
     }
 }
 </style>

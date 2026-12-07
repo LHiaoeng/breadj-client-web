@@ -36,18 +36,26 @@ export function useShopData() {
     // 筛选状态
     const selectedCategoryTypes = ref<string[]>([])
 
-    // 从数据中提取所有可用的商品类型
-    const availableCategoryTypes = computed<string[]>(() => {
-        const types = new Set<string>()
-
+    // 从数据中提取所有可用的商品类型及对应数量
+    const categoryTypeCounts = computed<Record<string, number>>(() => {
+        const counts: Record<string, number> = {}
         if (groupedProducts.value) {
             Object.values(groupedProducts.value).forEach((items) => {
                 items.forEach((item) => {
-                    types.add(item.categoryType)
-                    if (item.isChromas === '1') types.add('CHROMAS')
+                    const key = item.isChromas === '1' ? 'CHROMAS' : item.categoryType
+                    counts[key] = (counts[key] || 0) + 1
                 })
             })
         }
+        return counts
+    })
+
+    const totalItemCount = computed<number>(() =>
+        Object.values(categoryTypeCounts.value).reduce((sum, count) => sum + count, 0)
+    )
+
+    const availableCategoryTypes = computed<string[]>(() => {
+        const types = Object.keys(categoryTypeCounts.value)
 
         // 按预设顺序排序
         const sortOrderMap = new Map(CATEGORY_TYPE_SORT_ORDER.map((type, i) => [type, i]))
@@ -55,13 +63,17 @@ export function useShopData() {
         const skinIndex = sortOrderMap.get('CHAMPION_SKIN') ?? CATEGORY_TYPE_SORT_ORDER.length
         sortOrderMap.set('CHROMAS', skinIndex + 0.5)
 
-        return Array.from(types).sort(
+        return types.sort(
             (a, b) => (sortOrderMap.get(a) ?? Infinity) - (sortOrderMap.get(b) ?? Infinity)
         )
     })
 
-    // 筛选后的商品分组
+    // 筛选后的商品分组（selectedCategoryTypes 为空表示"全部"）
     const filteredGroupedProducts = computed<Record<string, Item[]>>(() => {
+        if (selectedCategoryTypes.value.length === 0) {
+            return groupedProducts.value
+        }
+
         const result: Record<string, Item[]> = {}
 
         Object.entries(groupedProducts.value).forEach(([groupName, items]) => {
@@ -159,8 +171,8 @@ export function useShopData() {
                         .format('YYYY-MM-DD HH:mm')
                 }
 
-                // 初始化筛选器为全选
-                selectedCategoryTypes.value = [...availableCategoryTypes.value]
+                // 默认空数组表示"全部"
+                selectedCategoryTypes.value = []
             } else {
                 message.error('获取神话商店数据失败')
             }
@@ -173,17 +185,12 @@ export function useShopData() {
         }
     }
 
-    // 筛选操作
-    const toggleSelectAll = () => {
-        selectedCategoryTypes.value =
-            selectedCategoryTypes.value.length === availableCategoryTypes.value.length
-                ? []
-                : [...availableCategoryTypes.value]
+    // 筛选操作：点击"全部"重置为空数组
+    const selectAllCategories = () => {
+        selectedCategoryTypes.value = []
     }
 
-    const isAllSelected = computed(
-        () => selectedCategoryTypes.value.length === availableCategoryTypes.value.length
-    )
+    const isAllSelected = computed(() => selectedCategoryTypes.value.length === 0)
 
     return {
         loading,
@@ -193,6 +200,8 @@ export function useShopData() {
         isSortingEnabled,
         selectedCategoryTypes,
         availableCategoryTypes,
+        categoryTypeCounts,
+        totalItemCount,
         filteredGroupedProducts,
         orderedGroupedProducts,
         groupTimeInfo,
@@ -200,7 +209,7 @@ export function useShopData() {
         sortRuleDescription,
         forceTimeUpdate,
         loadShopData,
-        toggleSelectAll,
+        selectAllCategories,
         isAllSelected
     }
 }

@@ -6,13 +6,15 @@ export interface MythicShopState {
     isSortingEnabled: boolean
     viewMode: MythicShopViewMode
     includeMiniProgramQr: boolean
+    showChromaBg: boolean
 }
 
 const useMythicShopStore = defineStore('MythicShopStore', {
     state: (): MythicShopState => ({
         isSortingEnabled: false,
         viewMode: 'default',
-        includeMiniProgramQr: true
+        includeMiniProgramQr: true,
+        showChromaBg: true
     }),
     actions: {
         setIsSortingEnabled(isSortingEnabled: boolean) {
@@ -29,11 +31,15 @@ const useMythicShopStore = defineStore('MythicShopStore', {
 
         setIncludeMiniProgramQr(includeMiniProgramQr: boolean) {
             this.includeMiniProgramQr = includeMiniProgramQr
+        },
+
+        setShowChromaBg(showChromaBg: boolean) {
+            this.showChromaBg = showChromaBg
         }
     },
     persist: {
         storage: localStorage,
-        paths: ['isSortingEnabled', 'viewMode', 'includeMiniProgramQr']
+        paths: ['isSortingEnabled', 'viewMode', 'includeMiniProgramQr', 'showChromaBg']
     }
 })
 

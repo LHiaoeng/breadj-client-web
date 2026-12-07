@@ -135,8 +135,11 @@ export function useItemDetails(groupedProducts: { value: Record<string, Item[]> 
 
     // 获取商品信息（用于 ItemInfoPopover）
     const fetchItemInfo = async (item: Item) => {
-        // 炫彩商品直接使用已有的 tencentChromasInfo
+        // 炫彩商品优先使用已缓存的 tencentChromasInfo，未加载时按需补拉
         if (item.isChromas === '1') {
+            if (!tencentChromasInfo.value[item.itemId]) {
+                await fetchTencentChromasInfo(item)
+            }
             const chromasData = tencentChromasInfo.value[item.itemId]
             if (chromasData) itemInfos.value[item.instanceId] = chromasData
             return
