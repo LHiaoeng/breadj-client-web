@@ -1,51 +1,99 @@
 <script setup lang="ts">
-interface Props {
-    loading?: boolean
+const cardStyles = {
+    body: {
+        padding: 'var(--pch-card-body-padding, 10px 12px)'
+    }
 }
-
-withDefaults(defineProps<Props>(), {
-    loading: true
-})
 </script>
 
 <template>
-    <a-card hoverable class="prestige-chroma-card">
+    <a-card class="skeleton-card" variant="outlined" :styles="cardStyles">
         <template #cover>
-            <a-skeleton-image />
+            <div class="skeleton-cover">
+                <a-skeleton-image active class="skeleton-cover-img" />
+            </div>
         </template>
-        <a-card-meta>
-            <template #title>
-                <a-skeleton :paragraph="{ rows: 2 }" :title="false" active style="margin: 0" />
-            </template>
-        </a-card-meta>
+
+        <div class="skeleton-body">
+            <a-skeleton-input active size="small" class="skeleton-title" />
+            <div class="skeleton-footer">
+                <a-skeleton-input active size="small" class="skeleton-tag" />
+                <div class="skeleton-actions">
+                    <a-skeleton-avatar active :size="20" shape="circle" />
+                    <a-skeleton-avatar active :size="20" shape="circle" />
+                </div>
+            </div>
+        </div>
     </a-card>
 </template>
 
 <style scoped lang="scss">
-.prestige-chroma-card {
-    :deep(.ant-card-cover) {
-        position: relative;
-        overflow: hidden;
-    }
+.skeleton-card {
+    overflow: hidden;
+    border-radius: var(--pch-radius-lg);
+}
 
-    :deep(.ant-skeleton-element) {
-        width: 100%;
-    }
+.skeleton-cover {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 16 / 9;
+    overflow: hidden;
+    background: var(--pch-fill-alter);
+}
+
+.skeleton-cover-img {
+    display: block;
+    width: 100%;
+    height: 100%;
 
     :deep(.ant-skeleton-image) {
-        aspect-ratio: 16 / 9;
-        height: auto;
         width: 100%;
+        height: 100%;
     }
+}
 
-    :deep(.ant-skeleton-node) {
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 60%;
-        height: auto;
-        max-width: 100px;
+.skeleton-body {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+}
+
+.skeleton-title {
+    width: 82%;
+
+    :deep(.ant-skeleton-input) {
+        width: 100%;
+        min-width: 0;
+        height: 20px;
+    }
+}
+
+.skeleton-footer {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.skeleton-tag {
+    width: 56px;
+
+    :deep(.ant-skeleton-input) {
+        width: 56px;
+        min-width: 0;
+        height: 18px;
+        border-radius: 6px;
+    }
+}
+
+.skeleton-actions {
+    display: inline-flex;
+    gap: 4px;
+    align-items: center;
+}
+
+@media (max-width: 767px) {
+    .skeleton-body {
+        gap: 5px;
     }
 }
 </style>
