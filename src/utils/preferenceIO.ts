@@ -104,6 +104,7 @@ const EXPORT_WHITELIST: Record<PreferenceModule, string[]> = {
         'themeStyle',
         'colorPrimary',
         'compactStyle',
+        'happyWorkTheme',
         'bgOpacity',
         'useBgColorPrimary',
         'mainContentWidth',
@@ -166,7 +167,9 @@ function encrypt(plaintext: string, password: string): string {
     })
     const encrypted = CryptoJS.AES.encrypt(plaintext, key, { iv })
     // 格式：salt(hex) + ':' + iv(hex) + ':' + ciphertext(base64)
-    return `${salt.toString(CryptoJS.enc.Hex)}:${iv.toString(CryptoJS.enc.Hex)}:${encrypted.toString()}`
+    return `${salt.toString(CryptoJS.enc.Hex)}:${iv.toString(
+        CryptoJS.enc.Hex
+    )}:${encrypted.toString()}`
 }
 
 /** AES 解密 */
@@ -314,10 +317,7 @@ export function downloadExportFile(file: PreferenceExportFile): void {
     const blob = new Blob([json], { type: 'application/json;charset=utf-8' })
     const url = URL.createObjectURL(blob)
 
-    const timestamp = new Date()
-        .toISOString()
-        .replace(/[-:T]/g, '')
-        .slice(0, 14)
+    const timestamp = new Date().toISOString().replace(/[-:T]/g, '').slice(0, 14)
     const suffix = file.encrypted ? '.encrypted' : ''
     const filename = `breadj-preferences-${timestamp}${suffix}.json`
 
@@ -348,7 +348,9 @@ function validateExportFile(file: any): asserts file is PreferenceExportFile {
         throw new Error(`文件格式不匹配：期望 ${PREFERENCE_SCHEMA_ID}，实际 ${file.$schema}`)
     }
     if (typeof file.version !== 'string' || !isVersionCompatible(file.version)) {
-        throw new Error(`版本不兼容：文件版本 ${file.version}，当前支持 ${PREFERENCE_SCHEMA_VERSION}`)
+        throw new Error(
+            `版本不兼容：文件版本 ${file.version}，当前支持 ${PREFERENCE_SCHEMA_VERSION}`
+        )
     }
     if (typeof file.checksum !== 'string') {
         throw new Error('文件缺少校验和')
@@ -375,7 +377,10 @@ function validateShortcuts(data: PreferenceData): void {
 }
 
 /** 解析导入文件，返回偏好数据 */
-export function parseImportFile(content: string, password?: string): {
+export function parseImportFile(
+    content: string,
+    password?: string
+): {
     file: PreferenceExportFile
     data: PreferenceData
 } {
@@ -428,10 +433,7 @@ export function summarize(data: PreferenceData): ImportResult['summary'] {
 }
 
 /** 执行导入 */
-export function importPreferences(
-    content: string,
-    options: ImportOptions = {}
-): ImportResult {
+export function importPreferences(content: string, options: ImportOptions = {}): ImportResult {
     const { password, modules = [...PREFERENCE_MODULES], backup = true } = options
 
     const { data } = parseImportFile(content, password)
@@ -482,7 +484,7 @@ export function getBackupList(): BackupRecord[] {
         if (key && key.startsWith(BACKUP_KEY_PREFIX)) {
             const timestampStr = key.slice(BACKUP_KEY_PREFIX.length)
             const timestamp = parseInt(timestampStr, 10)
-            if (!isNaN(timestamp)) {
+            if (!Number.isNaN(timestamp)) {
                 records.push({
                     key,
                     timestamp,
@@ -528,4 +530,3 @@ export function clearAllBackups(): void {
     }
     keys.forEach((key) => localStorage.removeItem(key))
 }
-

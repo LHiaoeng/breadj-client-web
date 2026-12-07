@@ -2,6 +2,7 @@
 import { computed, onMounted, onUnmounted, ref, watchEffect } from 'vue'
 import type { ConfigProviderProps } from 'antdv-next'
 import zhCN from 'antdv-next/locale/zh_CN'
+import { HappyProvider } from '@antdv-next/happy-work-theme'
 import { useSystemStore } from '@/store/modules/SystemStore'
 import { theme, useBreakpoint } from 'antdv-next'
 import { storeToRefs } from 'pinia'
@@ -9,8 +10,15 @@ import { storeToRefs } from 'pinia'
 const locale = ref<ConfigProviderProps['locale']>(zhCN)
 
 const systemStore = useSystemStore()
-const { mainContentWidth, bgOpacity, themeStyle, systemPrefersDark, colorPrimary, compactStyle } =
-    storeToRefs(systemStore)
+const {
+    mainContentWidth,
+    bgOpacity,
+    themeStyle,
+    systemPrefersDark,
+    colorPrimary,
+    compactStyle,
+    happyWorkTheme
+} = storeToRefs(systemStore)
 
 const screens = useBreakpoint()
 
@@ -112,9 +120,11 @@ onUnmounted(() => {
 </script>
 
 <template>
-    <a-config-provider :locale="locale" :theme="configProviderTheme">
-        <router-view :style="themeVariables" :data-theme="isDarkMode ? 'dark' : 'light'" />
-    </a-config-provider>
+    <HappyProvider v-slot="{ wave }" :enabled="happyWorkTheme">
+        <a-config-provider :locale="locale" :theme="configProviderTheme" :wave="wave">
+            <router-view :style="themeVariables" :data-theme="isDarkMode ? 'dark' : 'light'" />
+        </a-config-provider>
+    </HappyProvider>
 </template>
 
 <style lang="scss">

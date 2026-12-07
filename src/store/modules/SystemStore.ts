@@ -14,6 +14,7 @@ export interface SystemStateType {
     isShowMainLayout: boolean
     title: string
     compactStyle: boolean // 紧凑风格
+    happyWorkTheme: boolean // 快乐工作特效
     mainContentWidth: number
     showTour: boolean // 引导状态
     isFirstVisit: boolean // 是否首次访问
@@ -54,6 +55,7 @@ export const useSystemStore = defineStore('SystemStore', {
         colorPrimary: defaultColorPrimary,
         bgOpacity: defaultBgOpacity,
         compactStyle: false,
+        happyWorkTheme: true,
         mainContentWidth: 60,
         showTour: true, // 默认显示引导
         isFirstVisit: true,
@@ -90,6 +92,9 @@ export const useSystemStore = defineStore('SystemStore', {
         },
         setUseBgColorPrimary(useBgColorPrimary: boolean) {
             this.useBgColorPrimary = useBgColorPrimary
+        },
+        setHappyWorkTheme(happyWorkTheme: boolean) {
+            this.happyWorkTheme = happyWorkTheme
         },
         // 添加设置引导显示状态的方法
         setShowTour(show: boolean) {
@@ -129,6 +134,7 @@ export const useSystemStore = defineStore('SystemStore', {
             'themeStyle',
             'colorPrimary',
             'compactStyle',
+            'happyWorkTheme',
             'bgOpacity',
             'useBgColorPrimary',
             'mainContentWidth',

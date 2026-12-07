@@ -8,6 +8,9 @@ importers:
 
   .:
     dependencies:
+      '@antdv-next/happy-work-theme':
+        specifier: ^1.0.1
+        version: 1.0.1(antdv-next@1.8.4(vue@3.5.47(typescript@5.9.3)))(vue@3.5.47(typescript@5.9.3))
       '@antdv-next/icons':
         specifier: ^1.1.2
         version: 1.1.2(vue@3.5.47(typescript@5.9.3))
@@ -183,6 +186,12 @@ packages:
     resolution: {integrity: sha512-mKFoVMjX9AwhX9pX3egpRr2Fk8Tap6nQ9TRwvq2JWJfa/ZU47YeghlDt7Me6sm8aGRH+M5rg0gBxF4PlR6rIBw==}
     peerDependencies:
       vue: '>=3.2.0'
+
+  '@antdv-next/happy-work-theme@1.0.1':
+    resolution: {integrity: sha512-2/drzYb6CXriiK6AI/VLYTHYt9KAC5nW6bDAr6/8BQVFMJciFg76Yk3Ob73/R/sZI03OPefZDqPK0iUui3VK0A==}
+    peerDependencies:
+      antdv-next: ^1.0.0
+      vue: ^3.5.0
 
   '@antdv-next/icons@1.1.2':
     resolution: {integrity: sha512-Ul4me4fx72VqA9xPYf9JVjlHq1PXO4JWGJGDtr9vPZfZYowFWDMjd7NeME1APYrJosVTMbJsArRMURbEGwbliA==}
@@ -1641,9 +1650,6 @@ packages:
     resolution: {integrity: sha512-/Tb/JcjK111nNScGob5MNtsntNM1aCNUDipB/TkwZFhyDrrE47SOx/18wF2bbjgc3ZzCSKW1T5nt5EbFoAz/Vg==}
     engines: {node: '>=4'}
     hasBin: true
-
-  csstype@3.2.3:
-    resolution: {integrity: sha512-z1HGKcYy2xA8AGQfwrn0PAy+PB7X/GSj3UVJW9qKyn43xWa+gl5nXmU4qqLMRzWVLFC8KusUX8T/0kCiOYpAIQ==}
 
   csstype@3.2.4:
     resolution: {integrity: sha512-PoKaoPzQapnEoqUSnHx1u6W6ku8CVEgKsnpmmzU3m1nwkidpPBQ8V/Zq2+bWNrsOKoKLwTGdbx6xF7BXP1zLVQ==}
@@ -4331,8 +4337,15 @@ snapshots:
       '@emotion/hash': 0.8.0
       '@emotion/unitless': 0.7.5
       '@v-c/util': 1.4.4(vue@3.5.47(typescript@5.9.3))
-      csstype: 3.2.3
+      csstype: 3.2.4
       stylis: 4.4.0
+      vue: 3.5.47(typescript@5.9.3)
+
+  '@antdv-next/happy-work-theme@1.0.1(antdv-next@1.8.4(vue@3.5.47(typescript@5.9.3)))(vue@3.5.47(typescript@5.9.3))':
+    dependencies:
+      '@ant-design/fast-color': 3.0.1
+      '@antdv-next/cssinjs': 1.2.1(vue@3.5.47(typescript@5.9.3))
+      antdv-next: 1.8.4(vue@3.5.47(typescript@5.9.3))
       vue: 3.5.47(typescript@5.9.3)
 
   '@antdv-next/icons@1.1.2(vue@3.5.47(typescript@5.9.3))':
@@ -5826,8 +5839,6 @@ snapshots:
   css-functions-list@3.3.3: {}
 
   cssesc@3.0.0: {}
-
-  csstype@3.2.3: {}
 
   csstype@3.2.4: {}
 

@@ -13,6 +13,7 @@
         "lint": "prettier --write src/**/*.{vue,css,scss,json,js,ts,jsx,tsx} && npm run lint:js && npm run lint:css"
     },
     "dependencies": {
+        "@antdv-next/happy-work-theme": "^1.0.1",
         "@antdv-next/icons": "^1.1.2",
         "@rollup/plugin-commonjs": "^25.0.7",
         "antdv-next": "^1.8.4",

@@ -9,11 +9,18 @@ import type { CollapseProps } from 'antdv-next'
 const systemStore = useSystemStore()
 const backgroundStore = useBackgroundStore()
 
-const { bgOpacity, compactStyle, colorPrimary, themeStyle, useBgColorPrimary, mainContentWidth } =
-    storeToRefs(systemStore)
+const {
+    bgOpacity,
+    compactStyle,
+    happyWorkTheme,
+    colorPrimary,
+    themeStyle,
+    useBgColorPrimary,
+    mainContentWidth
+} = storeToRefs(systemStore)
 
 const expandIconPlacement = ref<CollapseProps['expandIconPlacement']>('end')
-const appearanceActiveKey = ref(['1', '2', '3', '4', '7'])
+const appearanceActiveKey = ref(['1', '2', '3', '4', '7', '8'])
 
 // 主题颜色列表
 const colorList = [
@@ -80,6 +87,13 @@ const changeColor = (color: string) => {
         <a-collapse-panel key="3" header="紧凑模式">
             <a-switch
                 v-model:checked="compactStyle"
+                checked-children="开"
+                un-checked-children="关"
+            />
+        </a-collapse-panel>
+        <a-collapse-panel key="8" header="快乐工作特效">
+            <a-switch
+                v-model:checked="happyWorkTheme"
                 checked-children="开"
                 un-checked-children="关"
             />
