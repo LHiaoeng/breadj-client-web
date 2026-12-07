@@ -1,5 +1,7 @@
 <script setup lang="ts">
 import { computed, onMounted, ref } from 'vue'
+import { useBreakpoint } from 'antdv-next'
+import type { SizeType } from 'antdv-next'
 import { DownOutlined, UpOutlined } from '@antdv-next/icons'
 import Website from '@/views/home/component/Website.vue'
 import Footer from '@/views/home/component/Footer.vue'
@@ -9,6 +11,10 @@ import { useMainLayoutStore } from '@/store/modules/MainLayoutStore'
 
 const backgroundStore = useBackgroundStore()
 const mainLayoutStore = useMainLayoutStore()
+
+const screens = useBreakpoint()
+const isMobile = computed(() => !screens.value.md)
+const toggleBtnSize = computed<SizeType>(() => (isMobile.value ? 'small' : 'middle'))
 
 const scrollElement = ref<HTMLElement | null>(null)
 
@@ -56,6 +62,7 @@ onMounted(() => {
                     <div class="scrollToggleWrap">
                         <a-button
                             type="text"
+                            :size="toggleBtnSize"
                             class="scrollToggleBtn"
                             :title="isContentRevealed ? '收起内容' : '查看更多内容'"
                             :aria-label="isContentRevealed ? '收起内容' : '查看更多内容'"

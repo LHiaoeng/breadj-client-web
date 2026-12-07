@@ -190,21 +190,20 @@ onMounted(() => {
     top: 0;
     z-index: 5;
     width: 100%;
-    padding: 4px 12px;
-    overflow-x: auto;
+    padding: 6px 12px;
     background: var(--colorBgContainer);
     border: 1px solid var(--colorBorderSecondary);
     border-radius: calc(var(--borderRadiusLG, 8) * 1px);
     backdrop-filter: blur(12px) saturate(140%);
-    scrollbar-width: none;
-
-    &::-webkit-scrollbar {
-        display: none;
-    }
 
     :deep(.ant-anchor-wrapper) {
         margin-block-start: 0;
+        padding-block-start: 0;
         overflow: visible;
+
+        &::before {
+            display: none;
+        }
     }
 
     :deep(.ant-anchor) {
@@ -298,6 +297,12 @@ onMounted(() => {
         flex-direction: column;
     }
 
+    .rightCont {
+        .itemCard :deep(.ant-card-body) {
+            padding: 8px 6px;
+        }
+    }
+
     .website-grid {
         grid-template-columns: repeat(2, minmax(0, 1fr));
         gap: 6px;
@@ -305,7 +310,7 @@ onMounted(() => {
 
     .website-item {
         gap: 8px;
-        padding: 10px;
+        padding: 8px 6px;
 
         .site-icon {
             font-size: 20px;

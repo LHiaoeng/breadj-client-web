@@ -1,12 +1,15 @@
 <script setup lang="ts">
 import { computed } from 'vue'
 import { storeToRefs } from 'pinia'
-import { theme } from 'antdv-next'
+import { theme, useBreakpoint } from 'antdv-next'
 import BackgroundGallery from '@/views/home/component/BackgroundGallery.vue'
 import { useBackgroundStore } from '@/store/modules/BackgroundStore'
 
 const backgroundStore = useBackgroundStore()
 const { backgroundModalOpen } = storeToRefs(backgroundStore)
+
+const screens = useBreakpoint()
+const isMobile = computed(() => !screens.value.md)
 
 const { useToken } = theme
 const { token } = useToken()
@@ -18,6 +21,24 @@ const themeVariables = computed(() => ({
     '--borderRadius': token.value.borderRadius,
     '--primaryColor': token.value.colorPrimary
 }))
+
+const modalStyles = computed(() => ({
+    body: isMobile.value
+        ? {
+              height: '82dvh',
+              overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column' as const,
+              paddingTop: '8px'
+          }
+        : {
+              maxHeight: 'min(82dvh, 680px)',
+              overflow: 'hidden',
+              display: 'flex',
+              flexDirection: 'column' as const,
+              paddingTop: '8px'
+          }
+}))
 </script>
 
 <template>
@@ -25,10 +46,10 @@ const themeVariables = computed(() => ({
         v-model:open="backgroundModalOpen"
         centered
         :footer="null"
-        width="min(830px, calc(100vw - 24px))"
+        :width="isMobile ? 'calc(100vw - 20px)' : 'min(920px, calc(100vw - 32px))'"
         :destroy-on-hidden="false"
         :style="themeVariables"
-        :styles="{ body: { maxHeight: '78dvh', overflowY: 'auto' } }"
+        :styles="modalStyles"
     >
         <template #title>
             <div class="backgroundModalTitle">自定义背景</div>

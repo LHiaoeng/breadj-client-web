@@ -30,6 +30,13 @@ const screens = useBreakpoint()
 const isMobile = computed(() => !screens.value.md)
 const btnSize = computed<SizeType>(() => (isMobile.value ? 'small' : 'middle'))
 const popoverTrigger = computed(() => (isMobile.value ? ['click'] : ['hover', 'click']))
+const infoPopoverPlacement = computed(() => (isMobile.value ? 'top' : 'topRight'))
+const infoPopoverStyles = computed(() => ({
+    root: {
+        width: isMobile.value ? 'calc(100vw - 24px)' : undefined,
+        maxWidth: isMobile.value ? 'calc(100vw - 24px)' : '360px'
+    }
+}))
 
 const store = useBackgroundStore()
 const {
@@ -168,9 +175,9 @@ const previousBackground = () => {
                 <ReloadOutlined />
             </a-button>
             <a-popover
-                placement="topRight"
+                :placement="infoPopoverPlacement"
                 :trigger="popoverTrigger"
-                :styles="{ root: { maxWidth: 'min(360px, calc(100vw - 24px))' } }"
+                :styles="infoPopoverStyles"
             >
                 <template #content>
                     <div class="museumCardCreditsContainer">
@@ -243,27 +250,33 @@ const previousBackground = () => {
     .museumCardTitleContainer {
         .museumCardTitle {
             display: inline-block;
-            margin: 2px 0;
+            margin: 0 0 6px;
             color: var(--colorText);
             font-family: inherit;
-            font-size: 16px;
+            font-size: 15px;
             font-weight: 600;
-            line-height: 22px;
+            line-height: 1.4;
             text-decoration: none;
         }
 
         .museumCardCredits {
-            margin: 8px 0 10px !important;
-            color: var(--colorText);
+            max-height: 36dvh;
+            margin: 0 0 8px !important;
+            overflow-y: auto;
+            color: var(--colorTextSecondary);
             font-size: 13px;
             line-height: 1.6;
-            opacity: 0.78;
+            white-space: pre-wrap;
+            word-break: break-word;
+            overscroll-behavior: contain;
+            scrollbar-width: thin;
+            scrollbar-color: var(--colorBorderSecondary) transparent;
         }
     }
 
     .copyrightContainer {
-        color: var(--colorText);
-        opacity: 0.65;
+        color: var(--colorTextSecondary);
+        font-size: 12px;
     }
 }
 

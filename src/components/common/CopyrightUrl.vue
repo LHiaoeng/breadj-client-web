@@ -17,7 +17,7 @@ const isValidLink = computed(() => {
 </script>
 
 <template>
-    <div>
+    <div v-if="copyright">
         <template v-if="copyright.startsWith('©')">
             <a v-if="isValidLink" :href="copyrightLink" target="_blank">
                 {{ copyright }} <ExportOutlined />
@@ -31,7 +31,7 @@ const isValidLink = computed(() => {
                 © {{ copyright }} <ExportOutlined />
             </a>
             <template v-else>
-                {{ copyright }}
+                © {{ copyright }}
             </template>
         </template>
     </div>
@@ -39,11 +39,12 @@ const isValidLink = computed(() => {
 
 <style scoped lang="scss">
 a {
-    color: rgba(255, 255, 255, 0.54);
+    color: inherit;
     text-decoration: none;
 }
 
 a:hover {
+    color: var(--primaryColor);
     cursor: pointer;
     text-decoration: underline;
 }

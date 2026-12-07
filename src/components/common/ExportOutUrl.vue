@@ -25,11 +25,12 @@ const isValidLink = computed(() => {
 
 <style scoped lang="scss">
 a {
-    color: rgb(255, 255, 255);
+    color: inherit;
     text-decoration: none;
 }
 
 a:hover {
+    color: var(--primaryColor);
     cursor: pointer;
     text-decoration: underline;
 }
