@@ -15,6 +15,23 @@ export interface ExportSectionPayload {
 }
 
 const GTIMG_HOST_RE = /^(?:https?:)?\/\/game\.gtimg\.cn\//i
+const SCREENSHOT_MESSAGE_KEY = 'lcu-screenshot-loading'
+const SCREENSHOT_MESSAGE_DURATION = {
+    info: 2.5,
+    success: 3,
+    error: 4
+} as const
+
+const notifyScreenshotStatus = (
+    type: keyof typeof SCREENSHOT_MESSAGE_DURATION,
+    content: string
+) => {
+    message[type]({
+        key: SCREENSHOT_MESSAGE_KEY,
+        content,
+        duration: SCREENSHOT_MESSAGE_DURATION[type]
+    })
+}
 
 class ScreenshotCancelledError extends Error {
     constructor() {
@@ -191,12 +208,9 @@ export function useSectionScreenshot() {
         exportAction.value = null
         exportSection.value = null
         if (silent) {
-            message.destroy('lcu-screenshot-loading')
+            message.destroy(SCREENSHOT_MESSAGE_KEY)
         } else {
-            message.info({
-                key: 'lcu-screenshot-loading',
-                content: '已取消截图生成'
-            })
+            notifyScreenshotStatus('info', '已取消截图生成')
         }
     }
 
@@ -223,25 +237,24 @@ export function useSectionScreenshot() {
         exportSection.value = section
 
         message.open({
-            key: 'lcu-screenshot-loading',
+            key: SCREENSHOT_MESSAGE_KEY,
             type: 'loading',
             duration: 0,
-            content: () =>
-                h('span', { style: 'display: inline-flex; align-items: center; gap: 10px;' }, [
-                    h('span', `正在生成「${section.label}」高清截图...`),
-                    h(
-                        'a',
-                        {
-                            style: 'color: #c89b3c; font-weight: 600; cursor: pointer;',
-                            onClick: (e: MouseEvent) => {
-                                e.preventDefault()
-                                e.stopPropagation()
-                                cancelCapture()
-                            }
-                        },
-                        '取消'
-                    )
-                ])
+            content: h('span', { style: 'display: inline-flex; align-items: center; gap: 10px;' }, [
+                h('span', `正在生成「${section.label}」高清截图...`),
+                h(
+                    'a',
+                    {
+                        style: 'color: #c89b3c; font-weight: 600; cursor: pointer;',
+                        onClick: (e: MouseEvent) => {
+                            e.preventDefault()
+                            e.stopPropagation()
+                            cancelCapture()
+                        }
+                    },
+                    '取消'
+                )
+            ])
         })
 
         try {
@@ -307,10 +320,10 @@ export function useSectionScreenshot() {
                     try {
                         await navigator.clipboard.write([new ClipboardItem({ 'image/png': blob })])
                         assertActive(runId, signal)
-                        message.success({
-                            key: 'lcu-screenshot-loading',
-                            content: `已复制「${section.label}」截图，可直接 Ctrl+V 粘贴`
-                        })
+                        notifyScreenshotStatus(
+                            'success',
+                            `已复制「${section.label}」截图，可直接 Ctrl+V 粘贴`
+                        )
                         return
                     } catch (clipErr) {
                         if (clipErr instanceof ScreenshotCancelledError) throw clipErr
@@ -320,19 +333,16 @@ export function useSectionScreenshot() {
 
                 assertActive(runId, signal)
                 triggerDownload(blob, filename)
-                message.success({
-                    key: 'lcu-screenshot-loading',
-                    content: `浏览器限制剪贴板写入，已自动下载「${section.label}」截图`
-                })
+                notifyScreenshotStatus(
+                    'success',
+                    `浏览器限制剪贴板写入，已自动下载「${section.label}」截图`
+                )
                 return
             }
 
             assertActive(runId, signal)
             triggerDownload(blob, filename)
-            message.success({
-                key: 'lcu-screenshot-loading',
-                content: `已下载「${section.label}」高清截图`
-            })
+            notifyScreenshotStatus('success', `已下载「${section.label}」高清截图`)
         } catch (err) {
             if (
                 err instanceof ScreenshotCancelledError ||
@@ -343,10 +353,7 @@ export function useSectionScreenshot() {
             }
             // eslint-disable-next-line no-console
             console.error('导出分组截图失败', err)
-            message.error({
-                key: 'lcu-screenshot-loading',
-                content: '生成截图失败，请检查图片跨域代理配置'
-            })
+            notifyScreenshotStatus('error', '生成截图失败，请检查图片跨域代理配置')
         } finally {
             if (runId === currentRunId) {
                 activeAbortController = null

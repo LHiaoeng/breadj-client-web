@@ -81,15 +81,15 @@ onMounted(() => {
                 </div>
                 <Footer />
             </div>
-            <a-float-back-top :visibility-height="200" :target="getBackTopTarget" />
         </div>
+        <a-float-back-top :visibility-height="200" :target="getBackTopTarget" />
     </div>
 </template>
 
 <style scoped lang="scss">
 .content {
     position: absolute;
-    top: 156px;
+    top: 120px;
     bottom: 0;
     z-index: $mainContent-zIndex;
     display: block;
@@ -97,14 +97,26 @@ onMounted(() => {
     overflow: hidden;
 
     .scrollCont {
+        --scroll-fade-stop-1: 16px;
+        --scroll-fade-stop-2: 34px;
+        --scroll-fade-size: 48px;
+
         position: absolute;
         bottom: 0;
         width: 100%;
         height: 100%;
         overflow-x: hidden;
         overflow-y: scroll;
-        opacity: var(--bgOpacity);
         outline: none;
+        opacity: var(--bgOpacity);
+        mask-image: linear-gradient(
+            to bottom,
+            transparent 0,
+            rgb(0 0 0 / 35%) var(--scroll-fade-stop-1),
+            rgb(0 0 0 / 82%) var(--scroll-fade-stop-2),
+            #000 var(--scroll-fade-size),
+            #000 100%
+        );
         -webkit-overflow-scrolling: touch;
         scrollbar-width: none;
         -ms-overflow-style: none;
@@ -114,7 +126,7 @@ onMounted(() => {
             top: calc(100% - (var(--controlHeight, 32) * 1px) - (var(--margin, 16) * 1px));
             width: var(--mainContentWidth);
             margin: auto;
-            padding-bottom: env(safe-area-inset-bottom, 0px);
+            padding-bottom: env(safe-area-inset-bottom, 0);
 
             .mc_caro {
                 position: relative;
@@ -166,9 +178,13 @@ onMounted(() => {
 
 @media (max-width: 767px) {
     .content {
-        top: 112px;
+        top: 102px;
 
         .scrollCont {
+            --scroll-fade-stop-1: 10px;
+            --scroll-fade-stop-2: 22px;
+            --scroll-fade-size: 32px;
+
             .vs_cont {
                 top: calc(
                     100% - (var(--controlHeight, 32) * 1px) - 12px -
