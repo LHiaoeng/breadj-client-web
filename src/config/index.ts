@@ -55,8 +55,8 @@ export const loginPath = '/login'
 
 export const enableDarkMode = true
 
-// 默认主色
-export const defaultColorPrimary = '#1890FF'
+// 默认主色（BreadJ v1.4 焦糖暖橙）
+export const defaultColorPrimary = '#D66912'
 // 默认背景透明度
 export const defaultBgOpacity = 0.8
 

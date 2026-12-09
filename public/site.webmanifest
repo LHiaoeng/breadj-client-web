@@ -1,0 +1,14 @@
+{
+  "name": "BreadJ 面包集",
+  "short_name": "面包集",
+  "icons": [
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ],
+  "theme_color": "#D66912",
+  "background_color": "#FFFBF5",
+  "display": "standalone"
+}

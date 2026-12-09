@@ -66,7 +66,7 @@ function computeAlgorithm(themeStyle: string, compactStyle: boolean, systemPrefe
 
 export const useSystemStore = defineStore('SystemStore', {
     state: (): SystemStateType => ({
-        title: '面包街',
+        title: '面包集',
         isShowMainLayout: true,
         themeStyle: 'light',
         systemPrefersDark:

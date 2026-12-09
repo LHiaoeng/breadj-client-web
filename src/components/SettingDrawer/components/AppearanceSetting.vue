@@ -94,7 +94,15 @@ const snowInteractive = computed<boolean>({
 // 主题颜色列表
 const colorList = [
     {
-        key: '拂晓蓝（默认）',
+        key: '焦糖暖橙（默认）',
+        color: '#D66912'
+    },
+    {
+        key: '蜂蜜暖金',
+        color: '#F8B25D'
+    },
+    {
+        key: '拂晓蓝',
         color: '#1890FF'
     },
     {

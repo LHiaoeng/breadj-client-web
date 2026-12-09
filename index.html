@@ -8,7 +8,10 @@
             gtag('js', new Date());
         </script>
         <meta charset="UTF-8" />
-        <link rel="icon" href="/favicon.ico" />
+        <link rel="icon" href="/favicon.ico" sizes="48x48" />
+        <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+        <link rel="manifest" href="/site.webmanifest" />
+        <meta name="theme-color" content="#D66912" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
         <meta name="referrer" content="no-referrer">
         <meta name="author" content="BreadJ">
@@ -44,6 +47,32 @@
                     padding-right: 3px;
                     padding-left: 3px;
                 }
+                .page-loading-shell {
+                    display: flex;
+                    flex-direction: column;
+                    align-items: center;
+                    justify-content: center;
+                    height: 100%;
+                    min-height: 420px;
+                    background-color: #FFFBF5;
+                    color: #2B231E;
+                }
+                .page-loading-text {
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                    font-size: 28px;
+                    color: #2B231E;
+                }
+                @media (prefers-color-scheme: dark) {
+                    .page-loading-shell {
+                        background-color: #1A1614;
+                        color: #F7E3C6;
+                    }
+                    .page-loading-text {
+                        color: #F7E3C6;
+                    }
+                }
                 .page-loading-warp {
                     display: flex;
                     align-items: center;
@@ -57,8 +86,7 @@
                     box-sizing: border-box;
                     margin: 0;
                     padding: 0;
-                    color: rgba(0, 0, 0, 0.65);
-                    color: #1890ff;
+                    color: #D66912;
                     font-size: 14px;
                     font-variant: tabular-nums;
                     line-height: 1.5;
@@ -90,7 +118,7 @@
                     display: block;
                     width: 9px;
                     height: 9px;
-                    background-color: #1890ff;
+                    background-color: #D66912;
                     border-radius: 100%;
                     -webkit-transform: scale(0.75);
                     -ms-transform: scale(0.75);
@@ -181,18 +209,8 @@
                     }
                 }
             </style>
-            <div
-                style="
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          justify-content: center;
-          height: 100%;
-          min-height: 420px;
-          background-color: #f4f7f9;
-        "
-            >
-                <img src="./src/assets/logo.svg" alt="logo" width="120" />
+            <div class="page-loading-shell">
+                <img src="./src/assets/logo.svg" alt="BreadJ 面包集" width="120" />
                 <div class="page-loading-warp">
                     <div class="load-spin load-spin-lg load-spin-spinning">
             <span class="load-spin-dot load-spin-dot-spin">
@@ -203,7 +221,7 @@
             </span>
                     </div>
                 </div>
-                <div style="display: flex; align-items: center; justify-content: center; font-size: 28px; color: rgb(0 0 0 / 65%);"  >
+                <div class="page-loading-text">
                     %HOME_LOADING_TEXT%
                 </div>
             </div>
