@@ -1,5 +1,6 @@
 import { createRouter, createWebHistory, RouteRecordRaw } from 'vue-router'
 import HomeEntry from '@/views/home/HomeEntry.vue'
+import { installAnalyticsTracking } from '@/services/analyticsTracking'
 
 const reviewMode = import.meta.env.VITE_REVIEW_MODE === 'true'
 
@@ -9,6 +10,7 @@ const routes: Array<RouteRecordRaw> = [
         path: '/',
         name: 'Home',
         component: HomeEntry,
+        meta: { analyticsPage: 'home' },
         props: (route) => ({ showNavigation: !reviewMode || route.query.mode === 'nav' })
     },
     // {
@@ -24,7 +26,8 @@ const routes: Array<RouteRecordRaw> = [
         name: 'LolMythicShop',
         component: () => import('@/views/lol/mythicShop/index.vue'),
         meta: {
-            title: '英雄联盟神话商店'
+            title: '英雄联盟神话商店',
+            analyticsPage: 'lol_mythic_shop'
         }
     },
     {
@@ -32,7 +35,8 @@ const routes: Array<RouteRecordRaw> = [
         name: 'LolPrestigeChromaHub',
         component: () => import('@/views/lol/prestigeChromaHub/index.vue'),
         meta: {
-            title: '英雄联盟臻彩藏品'
+            title: '英雄联盟臻彩藏品',
+            analyticsPage: 'lol_prestige_chroma_hub'
         }
     }
     // 可以根据需要添加更多路由
@@ -42,6 +46,19 @@ const routes: Array<RouteRecordRaw> = [
 const router = createRouter({
     history: createWebHistory(),
     routes
+})
+
+installAnalyticsTracking(router, {
+    getStorage: () => window.localStorage,
+    createId: () => crypto.randomUUID(),
+    send: (event) => {
+        fetch(`${import.meta.env.VITE_API_URL}/analytics/events`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(event),
+            keepalive: true
+        }).catch(() => undefined)
+    }
 })
 
 // 添加路由守卫来设置页面标题
